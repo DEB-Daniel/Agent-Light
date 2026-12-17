@@ -1,61 +1,132 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Light Simulator</title>
+<meta name="color-scheme" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0d11;--pan:#18161d;--line:#2b2832;--ink:#ecebf0;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
+/* Für Linus (docs/GUIDELINES.md): Terminal statt Dashboard. tmux-Leiste oben, Mono-Schrift,
+   Taster als Tastenkappe, Tastenkürzel. Grundton aus dem HSE-Blau #193058 abgedunkelt.
+   Lila gehört nur dem Agent, Signalfarben nur der LED. */
+:root{--bg:#090b12;--pan:#0f1320;--pan2:#141a2b;--line:#222a40;--ink:#e8e9f0;--mut:#9aa0b4;--dim:#6b7290;
+ --hse:#193058;--lila:#8B2BE2;--l2:#b88cf5;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:980px;margin:0 auto;padding:22px 16px 40px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
-h1{font-size:28px;margin:0;letter-spacing:-.02em}
-.mut{color:var(--mut)}.small{font-size:13px}
-#conn{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.stage{display:grid;place-items:center;gap:20px;padding:36px 12px;background:#08070a;border-radius:16px;min-height:330px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--l2)}a:hover{color:#d4b8fb}
+code,kbd,.mono{font-family:var(--mono)}
+.mut{color:var(--mut)}.small{font-size:14px}
+/* tmux-Statusleiste */
+.tmux{display:flex;gap:0;align-items:stretch;font:13px/1 var(--mono);background:var(--hse);color:#c9d3ea;white-space:nowrap;overflow:hidden}
+.tmux>*{padding:7px 12px}
+.tmux .ses{background:var(--lila);color:#fff;font-weight:600}
+.tmux .win{color:#fff}.tmux .win2{color:#8fa0c6}
+.tmux .sp{flex:1}
+#conn::before{content:"● ";color:var(--dim)}
+#conn.ok::before{color:#00E676}#conn.warn::before{color:#FFB000}
+main{max-width:1080px;margin:0 auto;padding:26px 18px 48px}
+header h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,5vw,44px);letter-spacing:-.02em;line-height:1;margin:0}
+header p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+header .path{font:13px var(--mono);color:var(--dim);margin-bottom:10px}
+header .path b{color:var(--l2);font-weight:400}
+#banner,#pair{display:none;margin-top:16px;padding:10px 14px;border-radius:8px;font-size:14px}
+#banner{background:var(--pan);border:1px dashed var(--line);border-left:3px solid var(--l2)}
+#pair{border:2px solid var(--l2);background:var(--pan2);font-size:15px;align-items:center;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:20px}
+/* Bühne: die LED ist das Bild */
+.stage{position:relative;display:grid;place-items:center;gap:18px;padding:40px 14px 26px;border-radius:12px;min-height:360px;
+ background:radial-gradient(circle at 50% 42%,#121828 0,#07080d 62%);border:1px solid var(--line)}
+.stage .tag{position:absolute;top:10px;left:14px;font:12px var(--mono);color:var(--dim)}
 #led{width:130px;height:130px;border-radius:50%;background:#222;position:relative}
 #led::after,#strip i::after{content:"";position:absolute;left:22%;top:16%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.18);filter:blur(2px)}
 /* LED-Ring wie die echte Platine: dunkler Ring, LEDs im Kreis im Uhrzeigersinn (Pixel 0 rechts neben oben) */
 #strip{position:relative;width:min(270px,62vw);aspect-ratio:1;border-radius:50%;
- background:radial-gradient(circle closest-side,transparent 56%,#1a1820 56.5%,#2a2731 62%,#1a1820 70%,transparent 70.5%)}
+ background:radial-gradient(circle closest-side,transparent 56%,#15161c 56.5%,#24252d 62%,#15161c 70%,transparent 70.5%)}
 #strip i{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#222;transform:translate(-50%,-50%);display:block}
-#strip .lbl{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+#strip .lbl{position:absolute;top:50%;transform:translateY(-50%);font:12px var(--mono);color:var(--mut)}
 #strip .lbl.r{left:100%;padding-left:12px}#strip .lbl.l{right:100%;padding-right:12px}
-#state{font-size:18px;font-weight:600;text-align:center}
-#reason{font-size:13px;color:var(--mut);text-align:center;min-height:1.4em;max-width:40ch}
-.panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px}
-.panel h2{font-size:15px;margin:0 0 8px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-button,select{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#211f27;color:var(--ink);font:inherit;cursor:pointer}
-button:hover{border-color:#4a4654}
+.readout{text-align:center;display:grid;gap:4px;justify-items:center}
+#code{font:12px var(--mono);color:var(--dim);padding:2px 8px;border:1px solid var(--line);border-radius:4px}
+#state{font-size:20px;font-weight:600}
+#reason{font:13px/1.5 var(--mono);color:var(--mut);min-height:1.5em;max-width:46ch}
+#reason:not(:empty)::before{content:"› ";color:var(--l2)}
+/* Panel */
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px}
+.panel h2{font:600 13px var(--mono);color:var(--mut);margin:0 0 10px;letter-spacing:.02em}
+.panel h2::before{content:"## ";color:var(--dim)}
+.panel h2+.row{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+button,select{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button:hover,select:hover{border-color:#3a4566}
 button:focus-visible,select:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
-.pri{background:var(--lila);border-color:var(--lila);color:#fff;font-weight:600}
-#btn{border-color:var(--lila)}
-#log{list-style:none;margin:0;padding:0;font-size:13px;max-height:220px;overflow:auto}
-#log li{display:grid;grid-template-columns:auto 12px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
-#log time{color:var(--mut);font-variant-numeric:tabular-nums}
-#log b{width:12px;height:12px;border-radius:50%;display:block}
-#pair{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;border:2px solid var(--l2);font-size:15px;align-items:center;gap:12px;flex-wrap:wrap}
-#banner{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:#1d1626;border:1px solid #3b2a55;font-size:14px}
-a{color:var(--l2)}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-</style></head><body><main>
-<header><h1>Agent Light</h1><span id="conn" class="mut">verbinde…</span></header>
-<div class="mut">Zeigt genau das, was die LED neben deinem Monitor zeigen würde.</div>
-<div id="banner">Ohne Bridge: Die Lichtlogik läuft hier direkt im Browser. Probier die Knöpfe oder spiel die Demo ab. Für echte Claude-Code-Sitzungen die Bridge starten, siehe <a href="https://github.com/DEB-Daniel/agent-tower#schnellstart">Schnellstart</a>.</div>
+.pri{background:var(--lila);border-color:var(--lila);color:#fff;font-weight:600}.pri:hover{border-color:var(--l2)}
+kbd{font-size:11px;padding:1px 5px;border-radius:4px;border:1px solid #3a4566;border-bottom-width:2px;color:var(--mut);background:var(--bg)}
+button kbd{margin-left:8px}.pri kbd{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+/* Taster = Tastenkappe einer mechanischen Tastatur */
+.taster{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+#btn{width:76px;height:70px;padding:0;border-radius:10px;font:600 13px var(--mono);color:#e9ddff;
+ background:linear-gradient(#2a2340,#1d1830);border:1px solid #4a3a74;border-bottom:7px solid #120e1f;box-shadow:0 6px 14px rgba(0,0,0,.45);
+ transition:transform .05s,border-bottom-width .05s}
+#btn:active,#btn.down{transform:translateY(4px);border-bottom-width:3px}
+.taster p{margin:0;font-size:13px;color:var(--mut)}
+#demo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#demo button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:40px;padding:6px 10px}
+select{width:100%}
+/* Verlauf wie tail -f */
+.logbox{margin-top:16px;background:#07080d;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.logbox .bar{font:12px var(--mono);color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.logbox .bar b{color:var(--l2);font-weight:400}
+#log{list-style:none;margin:0;padding:6px 12px;font:13px/1.5 var(--mono);max-height:220px;overflow:auto}
+#log li{display:grid;grid-template-columns:auto 10px minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
+#log time{color:var(--dim);font-variant-numeric:tabular-nums}
+#log b{width:10px;height:10px;border-radius:50%;display:block}
+#log:empty::before{content:"warte auf Ereignisse…";color:var(--dim)}
+/* Studiengang */
+.deb{margin-top:32px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.deb h2{font-stretch:112%;font-weight:800;font-size:24px;letter-spacing:-.01em;line-height:1.1;margin:0 0 8px}
+.deb p{margin:0 0 10px;max-width:52ch}
+.layers{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.layers li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 12px;background:var(--pan);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.layers code{color:var(--l2);font-size:13px}
+.foot{margin-top:24px;font:12px var(--mono);color:var(--dim)}
+@media(max-width:780px){.grid,.deb{grid-template-columns:minmax(0,1fr)}.tmux .win2,.tmux .host,#clock{display:none}.layers li{grid-template-columns:90px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#btn{transition:none}}
+</style></head><body>
+<div class="tmux" aria-label="Statusleiste"><span class="ses">agent-light</span><span class="win">0:simulator*</span><span class="win2">1:bridge</span><span class="win2">2:firmware</span><span class="sp"></span><span id="conn" role="status">verbinde…</span><span class="host">linus@deb</span><span id="clock"></span></div>
+<main>
+<header>
+ <div class="path">~/projekte/<b>agent-light</b> $ ./simulator</div>
+ <h1>Agent Light</h1>
+ <p>Zeigt genau das, was die LED neben deinem Monitor zeigen würde. Lila heißt: dein Agent braucht dich.</p>
+</header>
+<div id="banner">Ohne Bridge: Die Lichtlogik läuft direkt im Browser. Probier die Knöpfe oder spiel die Demo ab. Für echte Claude-Code-Sitzungen die Bridge starten (<code>start.sh</code> bzw. <code>start.bat</code>), siehe <a href="https://github.com/DEB-Daniel/agent-tower#schnellstart">Schnellstart</a>.</div>
 <div id="pair" role="status"></div>
 <div class="grid">
- <div class="stage"><div id="led"></div><div id="strip"></div><div id="state"></div><div id="reason"></div></div>
- <div class="panel">
-  <h2>Ausprobieren</h2>
-  <div class="row"><button id="demoBtn" class="pri">Demo abspielen (30 s)</button><button id="btn" title="Klick: quittieren. 2 s halten: Fokus-Modus">Taster</button></div>
+ <section class="stage" aria-label="LED"><span class="tag">/dev/led0</span><div id="led"></div><div id="strip"></div>
+  <div class="readout"><code id="code">idle</code><div id="state" aria-live="polite"></div><div id="reason"></div></div></section>
+ <section class="panel">
+  <h2>ausprobieren</h2>
+  <div class="row"><button id="demoBtn" class="pri">Demo abspielen (30 s)<kbd>D</kbd></button></div>
+  <div class="taster"><button id="btn" title="Klick: quittieren. 2 s halten: Fokus-Modus" aria-describedby="tasterhint">TASTER</button>
+   <p id="tasterhint">Kurz drücken quittiert.<br>2 s halten: Fokus-Modus.<br><kbd>Leertaste</kbd> · <kbd>⇧</kbd>+<kbd>Leertaste</kbd></p></div>
+  <h2>einzelne zustände</h2>
   <div class="row" id="demo"></div>
-  <label class="mut small" for="mode">Hardware</label>
+  <h2><label for="mode">hardware</label></h2>
   <div class="row"><select id="mode"><option value="single">1 RGB-LED</option><option value="split" selected>LED-Ring, geteilt: Agent | Build</option><option value="segments">LED-Ring, ein Abschnitt pro Agent</option></select></div>
-  <h2>Was passiert gerade</h2><ul id="log"></ul>
- </div>
+ </section>
 </div>
-<p class="mut small">Taster: kurz drücken quittiert, 2 Sekunden halten schaltet den Fokus-Modus. <a href="https://github.com/DEB-Daniel/agent-tower">Code auf GitHub</a></p>
-<p class="mut small">Ein Bausatz von Studierenden des Studiengangs <a href="https://www.hs-esslingen.de/digital-engineering">Digital Engineering</a>, Hochschule Esslingen, Campus Göppingen.</p>
+<div class="logbox"><div class="bar">$ tail -f <b>agent-light.log</b></div><ul id="log" aria-label="Verlauf"></ul></div>
+
+<section class="deb" aria-labelledby="debh">
+ <div><h2 id="debh">Gebaut im Studium</h2>
+  <p>Agent Light ist ein Bausatz von Studierenden aus <a href="https://www.hs-esslingen.de/digital-engineering">Digital Engineering (B.Eng.)</a> an der Hochschule Esslingen, Campus Göppingen.</p>
+  <p class="mut small">Du hast eh schon zehn Projekte offen? Im Studium baust du so etwas mit Team, Betreuung und am Ende einem Abschluss.</p></div>
+ <ul class="layers" aria-label="Was in diesem Projekt steckt">
+  <li><code>bridge/</code><span>Python, Webserver, lokale KI mit Ollama, Tests und CI</span></li>
+  <li><code>firmware/</code><span>C++ auf dem ESP32, WLAN, LED-Animationen</span></li>
+  <li><code>gehäuse</code><span>CAD in Fusion, 3D-Druck, Platinen einpassen</span></li>
+  <li><code>du</code><span>Software, Elektronik und Hardware in einem Projekt zusammenbringen. Genau das ist Digital Engineering.</span></li>
+ </ul>
+</section>
+<p class="foot">Tastenkürzel: <kbd>D</kbd> Demo · <kbd>1</kbd>–<kbd>8</kbd> Zustände · <kbd>M</kbd> Hardware wechseln · <kbd>Leertaste</kbd> Taster &nbsp;|&nbsp; <a href="https://github.com/DEB-Daniel/agent-tower">Code auf GitHub</a> · MIT-Lizenz</p>
 
 <!-- Lichtsprache und Demo-Geschichte: Kopie aus bridge/agent_light/states.py und demo.py (ein Test prüft den Gleichstand) -->
 <script id="looks" type="application/json">{"agent_waiting": {"priority": 100, "color": "#8B2BE2", "anim": "breathe", "period_ms": 1500, "brightness": 0.9, "ttl_s": null, "kind": "agent", "sound": "chirp", "critical": true}, "ci_failed": {"priority": 90, "color": "#FF1E1E", "anim": "double_flash", "period_ms": 3000, "brightness": 0.9, "ttl_s": null, "kind": "ci", "sound": "alarm", "critical": true}, "agent_error": {"priority": 85, "color": "#E0218A", "anim": "blink", "period_ms": 1000, "brightness": 0.8, "ttl_s": 600, "kind": "agent", "sound": "none", "critical": true}, "ci_flaky": {"priority": 80, "color": "#FF7A00", "anim": "breathe", "period_ms": 2500, "brightness": 0.7, "ttl_s": null, "kind": "ci", "sound": "none", "critical": false}, "ci_running": {"priority": 60, "color": "#FFB000", "anim": "chase", "period_ms": 1600, "brightness": 0.6, "ttl_s": 3600, "kind": "ci", "sound": "none", "critical": false}, "agent_working": {"priority": 50, "color": "#8B2BE2", "anim": "chase", "period_ms": 2000, "brightness": 0.25, "ttl_s": 900, "kind": "agent", "sound": "none", "critical": false}, "agent_done": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 0.8, "ttl_s": 8, "kind": "agent", "sound": "none", "critical": false}, "ci_passed": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 0.8, "ttl_s": 20, "kind": "ci", "sound": "none", "critical": false}, "idle": {"priority": 0, "color": "#2F6FD6", "anim": "solid", "period_ms": 1000, "brightness": 0.05, "ttl_s": null, "kind": "none", "sound": "none", "critical": false}, "offline": {"priority": -1, "color": "#FFFFFF", "anim": "blink", "period_ms": 5000, "brightness": 0.3, "ttl_s": null, "kind": "none", "sound": "none", "critical": false}}</script>
@@ -94,11 +165,11 @@ function setFrame(f){
 function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.state;
  const other=z.agent&&z.agent.state===top?z.ci:z.agent;
  const extra=mode.value!=='single'&&other&&other.state!=='idle'&&other.state!==top?` · ${NAMES[other.state]}`:'';
- $('state').textContent=(NAMES[top]||top)+extra}
+ $('state').textContent=(NAMES[top]||top)+extra;$('code').textContent=top}
 function log(l,reason){const li=document.createElement('li');const d=new Date();
  li.innerHTML='<time></time><b></b><span></span>';li.children[0].textContent=d.toLocaleTimeString('de-DE');li.children[1].style.background=l.color;
  li.children[2].textContent=(NAMES[l.state]||l.state)+(reason?' – '+reason:'');$('log').prepend(li);while($('log').children.length>30)$('log').lastChild.remove()}
-function goOffline(){offline=true;$('banner').style.display='block';$('conn').textContent='Browser-Modus';setInterval(()=>setFrame(eng.frame()),250);setFrame(eng.frame())}
+function goOffline(){offline=true;$('banner').style.display='block';$('conn').textContent='Browser-Modus';$('conn').className='';setInterval(()=>setFrame(eng.frame()),250);setFrame(eng.frame())}
 
 // ---- Animationen: gleiche Mathematik wie firmware/src/anim.h ----
 const since={};
@@ -126,8 +197,8 @@ const tok=new URLSearchParams(location.search).get('token');const auth=tok?{Auth
 function connect(){
  if(location.protocol==='file:'||location.hostname.endsWith('github.io')||new URLSearchParams(location.search).has('offline'))return goOffline();
  ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws${tok?'?token='+encodeURIComponent(tok):''}`);
- ws.onopen=()=>{everConnected=true;$('conn').textContent='mit Bridge verbunden';ws.send(JSON.stringify({v:1,type:'hello',device:'simulator',fw:'sim',leds:N,mode:mode.value}))};
- ws.onclose=()=>{if(!everConnected)return goOffline();$('conn').textContent='Bridge getrennt, neuer Versuch…';frame=null;setTimeout(connect,2000)};
+ ws.onopen=()=>{everConnected=true;$('conn').textContent='mit Bridge verbunden';$('conn').className='ok';ws.send(JSON.stringify({v:1,type:'hello',device:'simulator',fw:'sim',leds:N,mode:mode.value}))};
+ ws.onclose=()=>{if(!everConnected)return goOffline();$('conn').textContent='Bridge getrennt, neuer Versuch…';$('conn').className='warn';frame=null;setTimeout(connect,2000)};
  ws.onmessage=e=>{const f=JSON.parse(e.data);if(f.type==='frame')setFrame(f)};
 }
 connect();
@@ -156,7 +227,11 @@ let down=0;const btn=$('btn');
 function press(p){if(offline){eng.button(p);setFrame(eng.frame())}else if(ws&&ws.readyState===1)ws.send(JSON.stringify({v:1,type:'button',press:p}))}
 btn.addEventListener('pointerdown',()=>down=performance.now());
 btn.addEventListener('pointerup',()=>press(performance.now()-down>=2000?'long':'short'));
-btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(e.shiftKey?'long':'short')}});
+btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();tap(e.shiftKey?'long':'short')}});
+function tap(p){btn.classList.add('down');setTimeout(()=>btn.classList.remove('down'),120);press(p)}
+
+// Uhr in der Statusleiste
+const clock=()=>$('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});clock();setInterval(clock,10000);
 
 // Demo
 let demoTimer=null;
@@ -166,10 +241,18 @@ $('demoBtn').addEventListener('click',()=>{
 
 // Einzelne Zustände
 const D=[['Agent arbeitet','hook','UserPromptSubmit','a'],['Agent fragt','hook','PermissionRequest','a'],['Agent fertig','hook','Stop','a'],['2. Agent arbeitet','hook','UserPromptSubmit','b'],['Build läuft','ev','ci_running'],['Build rot','ev','ci_failed'],['Build grün','ev','ci_passed'],['Flaky','ev','ci_flaky']];
-$('demo').innerHTML=D.map((d,i)=>`<button data-i="${i}">${d[0]}</button>`).join('');
+$('demo').innerHTML=D.map((d,i)=>`<button data-i="${i}">${d[0]}<kbd>${i+1}</kbd></button>`).join('');
 $('demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=D[+b.dataset.i];
  if(offline){if(d[1]==='ev')eng.set('ci:demo/repo',d[2]);else eng.set('agent:claude:'+d[3],HOOKS[d[2]],d[3]==='a'?'agent-light':'side-project');setFrame(eng.frame());return}
  if(d[1]==='ev')send('/events',{source:'ci:demo/repo',state:d[2]});
  else send('/hooks/claude',{hook_event_name:d[2],session_id:'demo-'+d[3],cwd:'/home/linus/'+(d[3]==='a'?'agent-light':'side-project')})});
+// Tastenkürzel: Leertaste = Taster (mit Shift lang), D = Demo, 1–8 = Zustände, M = Hardware
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest('select,input,textarea'))return;
+ if(e.key===' '){if(e.target.closest('button'))return;e.preventDefault();return tap(e.shiftKey?'long':'short')}
+ const k=e.key.toLowerCase();
+ if(k==='d')return $('demoBtn').click();
+ if(k==='m'){mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;return showState()}
+ const n=+e.key;if(n>=1&&n<=D.length)$('demo').children[n-1].click()});
 }</script>
 </main></body></html>
