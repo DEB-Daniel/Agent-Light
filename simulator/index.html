@@ -218,7 +218,7 @@ function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.st
 function log(l,reason){const li=document.createElement('li');const d=new Date();
  li.innerHTML='<time></time><b></b><span></span>';li.children[0].textContent=d.toLocaleTimeString('de-DE');li.children[1].style.background=l.color;
  li.children[2].textContent=(NAMES[l.state]||l.state)+(reason?' – '+reason:'');const ul=$('log');ul.append(li);while(ul.children.length>30)ul.firstChild.remove();ul.scrollTop=ul.scrollHeight}
-function goOffline(){offline=true;$('banner').style.display='block';$('conn').textContent='Browser-Modus';$('conn').className='';setInterval(()=>setFrame(eng.frame()),250);setFrame(eng.frame())}
+function goOffline(){if(offline)return;offline=true;$('banner').style.display='block';$('conn').textContent='Browser-Modus';$('conn').className='';setInterval(()=>setFrame(eng.frame()),250);setFrame(eng.frame())}
 
 // ---- Animationen: gleiche Mathematik wie firmware/src/anim.h ----
 const since={};
@@ -261,7 +261,10 @@ requestAnimationFrame(draw);
 const tok=new URLSearchParams(location.search).get('token');const auth=tok?{Authorization:'Bearer '+tok}:{};
 function connect(){
  if(location.protocol==='file:'||location.hostname.endsWith('github.io')||new URLSearchParams(location.search).has('offline'))return goOffline();
- ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws${tok?'?token='+encodeURIComponent(tok):''}`);
+ // Eingebettete Vorschau (z. B. Sandbox ohne eigene Adresse) oder gesperrter WebSocket: dann Browser-Modus
+ if(!location.host)return goOffline();
+ try{ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws${tok?'?token='+encodeURIComponent(tok):''}`)}catch(e){return goOffline()}
+ setTimeout(()=>{if(!everConnected&&!offline){try{ws.close()}catch(e){}goOffline()}},2500);
  ws.onopen=()=>{everConnected=true;$('conn').textContent='mit Bridge verbunden';$('conn').className='ok';ws.send(JSON.stringify({v:1,type:'hello',device:'simulator',fw:'sim',leds:N,mode:mode.value}))};
  ws.onclose=()=>{if(!everConnected)return goOffline();$('conn').textContent='Bridge getrennt, neuer Versuch…';$('conn').className='warn';frame=null;setTimeout(connect,2000)};
  ws.onmessage=e=>{const f=JSON.parse(e.data);if(f.type==='frame')setFrame(f)};
