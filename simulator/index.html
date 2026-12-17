@@ -4,124 +4,148 @@
 <meta name="color-scheme" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Idee: Linus' Schreibtisch um zwei Uhr nachts. Der Raum ist dunkel, das einzige Licht kommt
-   von der Lampe (--glow, setzt das Skript) und vom Monitor. Bedient wird über die Tastatur.
-   Keine Akzentfarbe in der Oberfläche: Farbe hat nur die LED (docs/GUIDELINES.md, Abschnitt 5+6). */
-:root{--glow:rgb(20,40,80);--room:#0b0a0c;--ink:#ebe8e1;--mut:#a7a39a;--dim:#77736b;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
+/* Gestaltung (Fach Nutzerverhalten, siehe docs/GUIDELINES.md):
+   - Farben vom Gerät: Sockel schwarz, Diffusor weiß. Bunt ist nur das Licht.
+   - Natürliches Mapping: Build-Knöpfe links, Agent-Knöpfe rechts, genau wie die Hälften der Lampe.
+   - Rückmeldung: jeder Zustand sagt, was er heißt und was zu tun ist. Taster zeigt beim Halten, wann der Fokus-Modus kommt.
+   - Wiedererkennen statt Erinnern: die ganze Lichtsprache steht unten, der aktuelle Zustand ist markiert. */
+:root{--glow:#000;--gl:#000;--gr:#000;--room:#0e0d0f;--pan:#17161a;--line:#2b292f;--ink:#efece6;--mut:#aba69d;--dim:#7d786f;--white:#e9e7e2;
+ --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 Archivo,system-ui,"Segoe UI",sans-serif}
-a{color:var(--ink);text-underline-offset:3px}a:hover{color:#fff}
-code,pre{font-family:var(--mono)}
-.room{position:relative;overflow:hidden;padding:18px max(4vw,16px) 34px;
- background:radial-gradient(ellipse 60% 55% at 76% 62%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 70%),
- radial-gradient(ellipse 50% 50% at 30% 40%,rgba(120,140,170,.07),transparent 70%),var(--room)}
+
+a{color:var(--ink);text-underline-offset:3px}
+code,pre,kbd{font-family:var(--mono)}
+kbd{font-size:12px;padding:0 5px;border:1px solid #3d3b42;border-bottom-width:2px;border-radius:4px;color:var(--mut)}
 .w{max-width:1180px;margin:0 auto}
+.room{overflow:hidden;padding:20px max(4vw,16px) 36px;background:radial-gradient(ellipse 46% 60% at 50% 44%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 72%),var(--room)}
 header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}
-header h1{margin:0;font-size:22px;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
-header h1 span{font-weight:400;font-stretch:100%;color:var(--mut)}
+h1{margin:0;font-size:22px;font-weight:800;font-stretch:112%;letter-spacing:-.01em}h1 span{font-weight:400;font-stretch:100%;color:var(--mut)}
 header nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
-.lead{margin:6px 0 0;color:var(--mut);max-width:62ch}
-#banner{display:none;margin:4px 0 0;color:var(--dim);font-size:14px;max-width:80ch}
-#pair{display:none;margin-top:14px;padding:10px 14px;border-radius:8px;border:2px solid var(--ink);font-size:15px;align-items:center;gap:12px;flex-wrap:wrap}
-#pair button{min-height:40px;padding:6px 14px;border-radius:6px;border:0;background:var(--ink);color:#111;font:600 15px Archivo,sans-serif;cursor:pointer}
-/* Schreibtisch: Monitor links, Lampe rechts */
-.desk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:26px}
-.mon{position:relative;background:#050506;border:9px solid #19191b;border-bottom-width:16px;border-radius:9px;aspect-ratio:16/10;
- box-shadow:0 0 90px rgba(130,150,190,.08),0 30px 40px -20px #000}
-.mon::after{content:"";position:absolute;left:50%;bottom:-46px;width:22%;height:30px;transform:translateX(-50%);
- background:linear-gradient(#141416,#0c0c0d);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
-.term{position:absolute;inset:0;display:flex;flex-direction:column;font:13px/1.55 var(--mono);color:#d8d4cb}
-.term .tl{display:flex;justify-content:space-between;padding:6px 12px;color:var(--dim);border-bottom:1px solid #1b1b1e}
-#log{list-style:none;margin:0;padding:8px 12px;flex:1;overflow:auto;scrollbar-width:thin}
-#log li{display:grid;grid-template-columns:auto 9px minmax(0,1fr);gap:10px;align-items:baseline}
-#log time{color:var(--dim);font-variant-numeric:tabular-nums}
-#log b{width:9px;height:9px;border-radius:50%;display:block;align-self:center}
-#log:empty::before{content:"$ agent-light --sim  # warte auf Ereignisse";color:var(--dim)}
-#reason{padding:0 12px 6px;color:var(--mut);min-height:1.55em}
-#reason:not(:empty)::before{content:"> ";color:var(--dim)}
-.status{display:flex;gap:12px;align-items:center;padding:5px 12px;background:#d8d4cb;color:#111;font-weight:600;white-space:nowrap;overflow:hidden}
-#code{font-weight:400}#state{flex:1;overflow:hidden;text-overflow:ellipsis}#conn{font-weight:400}
-/* Lampe: schwarzer Sockel, LED-Ring, weißer Diffusor (wie das Gehäuse V3) */
-.lampbox{display:grid;justify-items:center;gap:10px;padding-bottom:4px}
-.lamp{position:relative;width:min(320px,82vw);aspect-ratio:300/230}
-.lamp::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-6%;height:34%;border-radius:50%;
- background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 45%,transparent),transparent)}
-.base{position:absolute;left:5%;right:5%;top:64%;bottom:6%;clip-path:polygon(2.5% 0,97.5% 0,100% 100%,0 100%);
- background:linear-gradient(90deg,#0b0b0c,#26262a 38%,#151517 70%,#09090a)}
-.base::after{content:"";position:absolute;left:50%;top:44%;width:7%;height:14%;transform:translateX(-50%);border-radius:5px;background:#030303;box-shadow:inset 0 1px 0 #2a2a2d}
-.rim{position:absolute;left:5%;right:5%;top:55%;height:18%;border-radius:50%;background:#1d1d20}
-#strip{position:absolute;left:13%;width:74%;top:8%;aspect-ratio:1;transform:scaleY(.25);border-radius:50%;
- background:radial-gradient(circle closest-side,transparent 56%,#121214 56.5%,#202024 62%,#121214 70%,transparent 70.5%)}
-#strip i{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#222;transform:translate(-50%,-50%);display:block}
+#banner{display:none;margin:6px 0 0;color:var(--dim);font-size:14px}
+#pair{display:none;margin-top:14px;padding:10px 14px;border-radius:8px;border:2px solid var(--white);font-size:15px;align-items:center;gap:12px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.pri{min-height:48px;padding:10px 20px;border:0;border-radius:8px;background:var(--white);color:#141316;font-weight:600}
+.pri:hover{background:#fff}
+/* Einstieg */
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:18px}
+.start p{margin:0;color:var(--mut)}
+#prog{flex-basis:100%;height:3px;background:var(--line);border-radius:2px;overflow:hidden;visibility:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--white)}
+/* Bühne: Build | Lampe | Agent */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:22px}
+.grp h2{margin:0 0 2px;font-size:18px;font-weight:600}
+.grp p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.grp .keys{display:grid;gap:8px}
+.grp.b{text-align:right}.grp.b .keys button{flex-direction:row-reverse;text-align:right}
+.keys button{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);text-align:left}
+.keys button:hover{border-color:#47444d;background:#1d1c21}
+.keys button.down,.keys button:active{transform:translateY(1px);background:#222126}
+.keys b{width:12px;height:12px;border-radius:50%;flex:none}
+.keys span{flex:1}
+.lampcol{display:grid;justify-items:center;gap:6px}
+.lamp{position:relative;width:min(300px,74vw);aspect-ratio:1}
+.lamp>*{position:absolute}
+.lamp .pool{left:-25%;right:-25%;top:78%;height:30%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent)}
+.lamp .base{left:13%;right:13%;top:56%;height:34%;clip-path:polygon(2.4% 0,97.6% 0,100% 100%,0 100%);
+ background:linear-gradient(90deg,#070708,#232326 35%,#18181a 62%,#070708)}
+.lamp .bot{left:13%;right:13%;top:84%;height:11%;border-radius:50%;background:linear-gradient(90deg,#070708,#1e1e21 35%,#141416 62%,#070708)}
+.lamp .usb{left:46%;width:8%;top:72%;height:6%;border-radius:4px;background:#020202;box-shadow:0 0 0 2px #0c0c0d,inset 0 -1px 0 #2a2a2e}
+/* Diffusor: weißer Zylinder, links leuchtet die Build-Hälfte, rechts die Agent-Hälfte */
+.lamp .diff{left:14.5%;right:14.5%;top:16%;height:46%;border-radius:0 0 50% 50%/0 0 16% 16%;
+ background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.06) 30%,rgba(255,255,255,.1) 45%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.45)),
+ linear-gradient(90deg,var(--gl) 30%,var(--gr) 70%),#3a3a3e;background-blend-mode:normal,screen}
+.lamp .cap{left:14.5%;right:14.5%;top:6%;height:20%;border-radius:50%;overflow:hidden;
+ background:linear-gradient(90deg,var(--gl) 35%,var(--gr) 65%),#4a4a4f;background-blend-mode:screen;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+#strip{left:7%;width:86%;top:-158%;aspect-ratio:1;transform:scaleY(.23);filter:blur(5px);border-radius:50%}
+#strip i{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:block}
 #strip .lbl{display:none!important}
-#led{position:absolute;left:50%;top:55%;width:18%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scaleY(.5)}
-.dome{position:absolute;left:8%;right:8%;top:7%;height:62%;border-radius:50% 50% 47% 47%/86% 86% 18% 18%;
- background:linear-gradient(100deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),
- radial-gradient(ellipse 85% 85% at 50% 88%,color-mix(in srgb,var(--glow) 80%,transparent),transparent 85%);
- -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.25)}
-.dome::before{content:"";position:absolute;left:18%;top:12%;width:22%;height:30%;border-radius:50%;background:rgba(255,255,255,.08);filter:blur(4px)}
-#halves{display:flex;justify-content:space-between;width:min(260px,70vw);font-size:14px;color:var(--mut)}
-.hw{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
-select{min-height:40px;padding:6px 10px;border-radius:6px;border:1px solid #333236;background:#151417;color:var(--ink);font:15px Archivo,sans-serif}
-/* Tastatur: graue PBT-Kappen, Demo-Taste als helle Akzent-Kappe, Leertaste = Taster */
-.kb{margin-top:40px;padding:12px;border-radius:14px;background:linear-gradient(#202023,#151517);
- box-shadow:0 1px 0 #2c2c30 inset,0 24px 40px -18px #000;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-#demo{display:contents}
-.k{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px;min-height:66px;padding:7px 9px 12px;
- border:0;border-radius:7px;background:linear-gradient(#3a393e,#2d2c31);color:#e9e6df;font:14px/1.2 Archivo,sans-serif;text-align:left;cursor:pointer;
- box-shadow:inset 0 -6px 0 #1d1c20,inset 0 1px 0 #4a494f,0 2px 0 #0b0b0c;transition:transform .05s,box-shadow .05s}
-.k small{font:600 13px var(--mono);color:#b9b5ac}
-.k:hover{background:linear-gradient(#424147,#323137)}
-.k:active,.k.down{transform:translateY(3px);box-shadow:inset 0 -3px 0 #1d1c20,inset 0 1px 0 #4a494f,0 0 0 #0b0b0c}
-.k:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.k.acc{background:linear-gradient(#e2ddd0,#cfc9ba);color:#16151a;box-shadow:inset 0 -6px 0 #a8a294,inset 0 1px 0 #f4f0e6,0 2px 0 #0b0b0c}
-.k.acc small{color:#4a463e}
-.k.acc:active,.k.acc.down{box-shadow:inset 0 -3px 0 #a8a294,0 0 0 #0b0b0c}
-.s2{grid-column:span 2}.s6{grid-column:span 6}
-#btn{align-items:center;justify-content:center;text-align:center}
-.kbhint{margin:10px 2px 0;font-size:14px;color:var(--dim)}
+#led{left:30%;width:40%;top:5%;height:90%;border-radius:50%;filter:blur(10px)}
+.lamp .side{top:36%;font-size:13px;color:var(--mut)}.lamp .side.l{left:-2%}.lamp .side.r{right:-2%}
+/* Zustand: was heißt das, was tun */
+.read{text-align:center;max-width:36ch}
+#state{font-size:22px;font-weight:600;line-height:1.25}
+#meaning{margin:4px 0 0;color:var(--mut)}
+#todo{margin:8px auto 0;display:inline-block;padding:4px 12px;border-radius:99px;background:var(--pan);border:1px solid var(--line);font-size:15px}
+#todo::before{content:"Was tun? ";color:var(--mut)}
+#reason{margin-top:8px;font:13px/1.5 var(--mono);color:var(--dim);min-height:1.5em}
+/* Taster: runder Druckknopf, beim Halten läuft der Ring voll (2 s = Fokus-Modus) */
+.taster{display:flex;align-items:center;gap:14px;margin-top:10px}
+#btn{position:relative;width:76px;height:76px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 40%,#2c2c30,#111113 70%);
+ box-shadow:0 0 0 6px #1a191d,0 0 0 7px #34323a,0 8px 18px rgba(0,0,0,.6);transition:transform .06s}
+#btn:active,#btn.down{transform:scale(.95)}
+#btn svg{position:absolute;inset:-9px;width:94px;height:94px;transform:rotate(-90deg);pointer-events:none}
+#btn circle{fill:none;stroke:var(--white);stroke-width:3;stroke-dasharray:283;stroke-dashoffset:283}
+#btn.hold circle{transition:stroke-dashoffset 2s linear;stroke-dashoffset:0}
+.taster p{margin:0;font-size:14px;color:var(--mut);max-width:24ch}
+.taster p b{color:var(--ink);font-weight:600}
+#focus{display:none;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--white);color:var(--white);margin-top:6px}
+/* Lichtsprache */
+.legend{margin-top:34px}
+.legend h2,.tools h2{font-size:18px;margin:0 0 10px;font-weight:600}
+#legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+#legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan);font-size:14px;transition:border-color .2s}
+#legend li.on{border-color:var(--white);background:#201f24}
+#legend b{width:14px;height:14px;border-radius:50%;margin-top:3px}
+#legend span{color:var(--mut);grid-column:2;font-size:13px}
+/* Verlauf + Hardware */
+.tools{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:30px}
+#log{list-style:none;margin:0;padding:10px 14px;height:168px;overflow:auto;background:#080809;border:1px solid var(--line);border-radius:8px;font:13px/1.6 var(--mono);color:#d6d2c9}
+#log li{display:grid;grid-template-columns:auto 9px minmax(0,1fr);gap:10px;align-items:baseline}
+#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log b{width:9px;height:9px;border-radius:50%;align-self:center}
+#log:empty::before{content:"Noch nichts passiert.";color:var(--dim)}
+.seg{display:grid;gap:6px}
+.seg button{min-height:48px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);text-align:left}
+.seg button[aria-pressed=true]{border-color:var(--white);background:#201f24}
+.seg small{display:block;color:var(--mut);font-size:13px}
+.conn{margin-top:10px;font-size:14px;color:var(--dim)}
+.keyhint{margin-top:22px;font-size:14px;color:var(--dim)}
 /* Studium */
-.deb{padding:44px max(4vw,16px) 56px;background:#121114;border-top:1px solid #1f1e22}
+.deb{padding:44px max(4vw,16px) 52px;background:#131215;border-top:1px solid #222125}
 .deb .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;align-items:start}
 .deb h2{margin:0 0 10px;font-size:clamp(26px,3.4vw,36px);line-height:1.05;font-weight:800;font-stretch:112%;letter-spacing:-.015em}
 .deb p{margin:0 0 12px;max-width:56ch}
 .deb pre{margin:4px 0 0;padding:18px 20px;border-radius:8px;background:#0a0a0b;font-size:14px;line-height:1.7;color:#cfcbc2;overflow-x:auto}
 .deb pre b{color:#fff;font-weight:600}.deb pre i{font-style:normal;color:var(--dim)}
-footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#121114}
-@media(max-width:820px){
- .desk{grid-template-columns:minmax(0,1fr)}.lampbox{order:-1}.mon{aspect-ratio:auto;height:300px}.mon::after{display:none}
- .kb{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}.s6{grid-column:span 2}.deb .w{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.k{transition:none}}
+footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#131215}
+@media(max-width:900px){#legend{grid-template-columns:repeat(2,minmax(0,1fr))}.tools,.deb .w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lampcol{grid-column:1/-1;order:-1}.grp.b{text-align:left}.grp.b .keys button{flex-direction:row;text-align:left}}
+@media(hover:none){.keys kbd,.keyhint{display:none}}
+@media(prefers-reduced-motion:reduce){#btn.hold circle{transition:none}}
 </style></head><body>
 <div class="room"><div class="w">
 <header><h1>Agent Light <span>Simulator</span></h1>
  <nav><a href="https://github.com/DEB-Daniel/agent-tower">GitHub</a><a href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md">Bauanleitung</a></nav></header>
-<p class="lead">Die Lampe neben deinem Monitor. Lila heißt: dein Agent braucht dich. Rot heißt: der Build ist kaputt.</p>
-<p id="banner">Läuft gerade ohne Bridge, die Lichtlogik rechnet hier im Browser. Für echte Claude-Code-Sitzungen <code>start.sh</code> bzw. <code>start.bat</code> starten, siehe <a href="https://github.com/DEB-Daniel/agent-tower#schnellstart">Schnellstart</a>.</p>
+<p id="banner">Läuft ohne Bridge, die Lichtlogik rechnet hier im Browser. Für echte Claude-Code-Sitzungen <code>start.sh</code> bzw. <code>start.bat</code> starten, siehe <a href="https://github.com/DEB-Daniel/agent-tower#schnellstart">Schnellstart</a>.</p>
 <div id="pair" role="status"></div>
 
-<div class="desk">
- <div class="mon"><div class="term">
-  <div class="tl"><span>linus@deb: ~/agent-light</span><span id="clock"></span></div>
-  <ul id="log" aria-label="Verlauf"></ul>
-  <div id="reason"></div>
-  <div class="status"><span id="code">idle</span><span id="state" aria-live="polite"></span><span id="conn" role="status">verbinde…</span></div>
- </div></div>
- <div class="lampbox">
-  <div class="lamp" aria-hidden="true"><div class="base"></div><div class="rim"></div><div id="strip"></div><div id="led"></div><div class="dome"></div></div>
-  <div id="halves"><span>Build</span><span>Agent</span></div>
-  <label class="hw" for="mode">Hardware <select id="mode"><option value="single">1 RGB-LED</option><option value="split" selected>LED-Ring, geteilt: Agent | Build</option><option value="segments">LED-Ring, ein Abschnitt pro Agent</option></select></label>
+<div class="start"><button id="demoBtn" class="pri">Demo abspielen (30 s)</button>
+ <p>Eine kurze Claude-Code-Sitzung mit kaputtem Build. Oder probier selbst: links Build, rechts Agent.</p>
+ <div id="prog" aria-hidden="true"><i></i></div></div>
+
+<div class="stage" id="demo">
+ <section class="grp b" aria-labelledby="hb"><h2 id="hb">Build</h2><p>GitHub Actions, linke Hälfte</p><div class="keys" id="buildKeys"></div></section>
+ <div class="lampcol">
+  <div class="lamp" aria-hidden="true"><div class="pool"></div><div class="base"></div><div class="bot"></div><div class="usb"></div><div class="diff"></div><div class="cap"><div id="strip"></div><div id="led"></div></div>
+   <span class="side l" id="sl">Build</span><span class="side r" id="sr">Agent</span></div>
+  <div class="read" aria-live="polite"><div id="state"></div><p id="meaning"></p><div id="todo"></div><div id="reason"></div><div id="focus">Fokus-Modus an</div></div>
+  <div class="taster"><button id="btn" aria-label="Taster" aria-describedby="th"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg></button>
+   <p id="th"><b>Taster</b>: kurz drücken quittiert. 2 Sekunden halten schaltet den Fokus-Modus.</p></div>
  </div>
+ <section class="grp a" aria-labelledby="ha"><h2 id="ha">Agent</h2><p>Claude Code, rechte Hälfte</p><div class="keys" id="agentKeys"></div></section>
 </div>
 
-<div class="kb" role="group" aria-label="Bedienung">
- <div id="demo"></div>
- <button id="demoBtn" class="k acc s2"><small>D</small>Demo abspielen</button>
- <button id="mKey" class="k s2"><small>M</small>Hardware wechseln</button>
- <button id="btn" class="k s6" title="Klick: quittieren. 2 s halten: Fokus-Modus"><small>Leertaste</small>Taster</button>
- <button id="longKey" class="k s2"><small>⇧ + Leertaste</small>Fokus-Modus</button>
+<section class="legend" aria-labelledby="hl"><h2 id="hl">Die Lichtsprache</h2><ul id="legend"></ul></section>
+
+<div class="tools">
+ <section aria-labelledby="hv"><h2 id="hv">Verlauf</h2><ul id="log" aria-label="Verlauf"></ul></section>
+ <section aria-labelledby="hh"><h2 id="hh">Deine Hardware</h2>
+  <select id="mode" hidden><option value="single">1 RGB-LED</option><option value="split" selected>LED-Ring, geteilt</option><option value="segments">LED-Ring, pro Agent</option></select>
+  <div class="seg" id="seg"></div>
+  <div class="conn">Status: <span id="conn" role="status">verbinde…</span></div></section>
 </div>
-<p class="kbhint">Taster kurz drücken quittiert das, was gerade leuchtet. Lang halten schaltet den Fokus-Modus: dann meldet sich die Lampe nur noch, wenn du wirklich gebraucht wirst.</p>
+<p class="keyhint">Für die Tastatur: <kbd>D</kbd> Demo · <kbd>1</kbd>–<kbd>8</kbd> Zustände · <kbd>Leertaste</kbd> Taster, mit <kbd>⇧</kbd> lang · <kbd>M</kbd> Hardware</p>
 </div></div>
 
 <section class="deb" aria-labelledby="debh"><div class="w">
@@ -146,8 +170,20 @@ const $=id=>document.getElementById(id);
 const LOOKS=JSON.parse($('looks').textContent), STORY=JSON.parse($('story').textContent);
 const NAMES={agent_waiting:'Agent wartet auf dich',ci_failed:'Build fehlgeschlagen',agent_error:'Agent abgestürzt',ci_flaky:'Test schlägt nur manchmal fehl',ci_running:'Build läuft',agent_working:'Agent arbeitet',agent_done:'Agent fertig',ci_passed:'Tests bestanden',idle:'Nichts los',offline:'Keine Verbindung'};
 const HOOKS={UserPromptSubmit:'agent_working',PreToolUse:'agent_working',PostToolUse:'agent_working',PermissionRequest:'agent_waiting',Stop:'agent_done',StopFailure:'agent_error',SessionEnd:null};
+// Was heißt das, was tun? (Nutzerverhalten: jeder Zustand gibt eine klare Handlung vor)
+const HELP={agent_waiting:['Claude fragt dich etwas oder will einen Befehl ausführen.','Ins Terminal wechseln und antworten'],
+ ci_failed:['Ein Test oder der Build ist auf GitHub rot.','Fehler lesen, die KI-Analyse hilft'],
+ agent_error:['Die Claude-Sitzung ist mit einem Fehler abgebrochen.','Terminal ansehen, neu starten'],
+ ci_flaky:['Ein Test schlägt nur manchmal fehl.','Kein Notfall, später ansehen'],
+ ci_running:['GitHub Actions baut und testet deinen Code.','Nichts, weiterarbeiten'],
+ agent_working:['Claude arbeitet gerade für dich.','Nichts, Kaffee holen'],
+ agent_done:['Claude ist fertig.','Ergebnis ansehen'],
+ ci_passed:['Alle Tests sind grün.','Nichts, freuen'],
+ idle:['Gerade läuft nichts.','Nichts'],
+ offline:['Keine Verbindung zur Bridge.','start.sh bzw. start.bat starten']};
+const PATTERN={breathe:'atmet langsam',blink:'blinkt',double_flash:'blitzt doppelt',chase:'läuft im Kreis',flash_then_dim:'blitzt einmal, dann ruhig',solid:'ganz schwach, ruhig'};
 const led=$('led'),strip=$('strip'),mode=$('mode'),N=8;
-mode.addEventListener('change',()=>showState());
+mode.addEventListener('change',()=>{showState();syncSeg()});
 strip.innerHTML='<i></i>'.repeat(N)+'<span class="lbl r">Agent</span><span class="lbl l">Build</span>';
 const px=[...strip.querySelectorAll('i')],lbls=[...strip.querySelectorAll('.lbl')];
 // Im Kreis anordnen: halber Schritt Versatz, damit „Agent“ genau die rechte und „Build“ die linke Hälfte ist
@@ -175,7 +211,10 @@ function setFrame(f){
 function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.state;
  const other=z.agent&&z.agent.state===top?z.ci:z.agent;
  const extra=mode.value!=='single'&&other&&other.state!=='idle'&&other.state!==top?` · ${NAMES[other.state]}`:'';
- $('state').textContent=(NAMES[top]||top)+extra;$('code').textContent=top}
+ $('state').textContent=(NAMES[top]||top)+extra;
+ const h=HELP[top]||['',''];$('meaning').textContent=h[0];$('todo').textContent=h[1];
+ $('focus').style.display=f.focus?'inline-block':'none';
+ legendEls.forEach(li=>li.classList.toggle('on',li.dataset.s===top))}
 function log(l,reason){const li=document.createElement('li');const d=new Date();
  li.innerHTML='<time></time><b></b><span></span>';li.children[0].textContent=d.toLocaleTimeString('de-DE');li.children[1].style.background=l.color;
  li.children[2].textContent=(NAMES[l.state]||l.state)+(reason?' – '+reason:'');const ul=$('log');ul.append(li);while(ul.children.length>30)ul.firstChild.remove();ul.scrollTop=ul.scrollHeight}
@@ -193,16 +232,29 @@ function level(Ls,t,key,i=0,n=1){const p=(t%Ls.period_ms)/Ls.period_ms;
 function rgb(h,k){const v=parseInt(h.slice(1),16);return`rgb(${(v>>16&255)*k|0},${(v>>8&255)*k|0},${(v&255)*k|0})`}
 function paint(el,Ls,t,key,i=0,n=1){const k=Math.max(.03,Ls.brightness*level(Ls,t,key,i,n));el.style.background=rgb(Ls.color,k);el.style.boxShadow=`0 0 ${8+44*k}px ${rgb(Ls.color,k)}`}
 const OFF={state:'offline',color:'#FFFFFF',anim:'blink',period_ms:5000,brightness:.3};
+const sl=$('sl'),sr=$('sr'),root=document.documentElement.style;
 function draw(){const t=performance.now()-t0,m=mode.value;
- led.style.display=m==='single'?'':'none';strip.style.display=m==='single'?'none':'block';lbls.forEach(l=>l.style.display=m==='split'?'':'none');
+ led.style.display=m==='single'?'':'none';strip.style.display=m==='single'?'none':'block';
+ sl.style.display=sr.style.display=m==='split'?'':'none';
  const f=frame||{light:OFF,zones:{agent:OFF,ci:OFF},agents:[]};
  if(m==='single')paint(led,f.light,t,'main');
  else if(m==='split')px.forEach((p,i)=>paint(p,i<N/2?f.zones.agent:f.zones.ci,t,i<N/2?'agent':'ci',i%(N/2),N/2));
  else{const a=f.agents.length?f.agents:[f.zones.agent];px.forEach((p,i)=>{if(i===N-1)return paint(p,f.zones.ci,t,'ci');const s=Math.floor(i*a.length/(N-1));paint(p,a[s],t,'a'+s,i,N-1)})}
- $('halves').style.visibility=m==='split'?'visible':'hidden';
- // Raumlicht: der Raum nimmt die Farbe der Lampe an
- document.documentElement.style.setProperty('--glow',rgb(f.light.color,Math.max(.12,f.light.brightness*level(f.light,t,'glow'))));
+ // Diffusor-Seiten und Raumlicht: links Build, rechts Agent (bei 1 LED beide gleich)
+ const c=(Ls,key)=>rgb(Ls.color,Math.max(.03,Ls.brightness*level(Ls,t,key)));
+ const left=m==='split'?c(f.zones.ci,'gl'):c(f.light,'gm'),right=m==='split'?c(f.zones.agent,'gr'):left;
+ root.setProperty('--gl',left);root.setProperty('--gr',right);root.setProperty('--glow',c(f.light,'glow'));
+ // Legende: gleiche Muster, etwas heller, damit auch schwache Zustände erkennbar sind
+ legendEls.forEach(li=>{const Ls=L(li.dataset.s);li.firstChild.style.background=rgb(Ls.color,Math.max(.3,level(Ls,t,'lg'+li.dataset.s)))});
+ // Demo-Fortschritt
+ if(demoStart){const p=Math.min(1,(performance.now()-demoStart)/DEMO_MS);$('prog').firstChild.style.width=p*100+'%';$('prog').style.visibility=p<1?'visible':'hidden';if(p>=1)demoStart=0}
  requestAnimationFrame(draw)}
+// Lichtsprache: alle Zustände, nach Wichtigkeit
+const ORDER=Object.keys(LOOKS).sort((a,b)=>LOOKS[b].priority-LOOKS[a].priority);
+$('legend').innerHTML=ORDER.map(s=>`<li data-s="${s}"><b></b>${NAMES[s]}<span>${PATTERN[LOOKS[s].anim]||''}</span></li>`).join('');
+const legendEls=[...$('legend').children];
+let demoStart=0;const DEMO_MS=STORY.reduce((a,s)=>a+s[0],0)*1000;
+requestAnimationFrame(draw);
 requestAnimationFrame(draw);
 
 // ---- Verbindung zur Bridge (falls vorhanden) ----
@@ -235,39 +287,46 @@ setInterval(checkDevices,3000);
 function send(path,body){if(offline)return;fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...auth},body:JSON.stringify(body)})}
 let ac=null;function beep(kind){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=kind==='alarm'?440:1320;g.gain.value=.04;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(kind==='alarm'?.3:.08))}catch(e){}}
 
-// Taster
+// Taster: kurz = quittieren, 2 s halten = Fokus-Modus. Der Ring füllt sich beim Halten (sichtbare Rückmeldung).
 let down=0;const btn=$('btn');
 function press(p){if(offline){eng.button(p);setFrame(eng.frame())}else if(ws&&ws.readyState===1)ws.send(JSON.stringify({v:1,type:'button',press:p}))}
-btn.addEventListener('pointerdown',()=>down=performance.now());
-btn.addEventListener('pointerup',()=>press(performance.now()-down>=2000?'long':'short'));
+btn.addEventListener('pointerdown',()=>{down=performance.now();btn.classList.add('hold')});
+btn.addEventListener('pointerup',()=>{btn.classList.remove('hold');press(performance.now()-down>=2000?'long':'short')});
+btn.addEventListener('pointerleave',()=>btn.classList.remove('hold'));
 btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();tap(e.shiftKey?'long':'short')}});
 function tap(p){btn.classList.add('down');setTimeout(()=>btn.classList.remove('down'),120);press(p)}
 
-// Uhr in der Statusleiste
-const clock=()=>$('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});clock();setInterval(clock,10000);
-
 // Demo
 let demoTimer=null;
-$('demoBtn').addEventListener('click',()=>{
+$('demoBtn').addEventListener('click',()=>{demoStart=performance.now();
  if(!offline)return fetch('/demo',{method:'POST',headers:auth});
  clearTimeout(demoTimer);let i=0;const step=()=>{if(i>=STORY.length)return;const [w,src,st,txt]=STORY[i++];eng.set(src,st,txt);setFrame(eng.frame());demoTimer=setTimeout(step,w*1000)};step()});
 
-// Einzelne Zustände
+// Einzelne Zustände: Agent-Knöpfe rechts, Build-Knöpfe links (wie die Lampenhälften)
 const D=[['Agent arbeitet','hook','UserPromptSubmit','a'],['Agent fragt','hook','PermissionRequest','a'],['Agent fertig','hook','Stop','a'],['2. Agent arbeitet','hook','UserPromptSubmit','b'],['Build läuft','ev','ci_running'],['Build rot','ev','ci_failed'],['Build grün','ev','ci_passed'],['Flaky','ev','ci_flaky']];
-$('demo').innerHTML=D.map((d,i)=>`<button class="k" data-i="${i}"><small>${i+1}</small>${d[0]}</button>`).join('');
-$('demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=D[+b.dataset.i];
+const key=(d,i)=>`<button data-i="${i}"><b style="background:${LOOKS[d[1]==='ev'?d[2]:HOOKS[d[2]]].color}"></b><span>${d[0]}</span><kbd>${i+1}</kbd></button>`;
+$('agentKeys').innerHTML=D.slice(0,4).map((d,i)=>key(d,i)).join('');
+$('buildKeys').innerHTML=D.slice(4).map((d,i)=>key(d,i+4)).join('');
+$('demo').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=D[+b.dataset.i];
  if(offline){if(d[1]==='ev')eng.set('ci:demo/repo',d[2]);else eng.set('agent:claude:'+d[3],HOOKS[d[2]],d[3]==='a'?'agent-light':'side-project');setFrame(eng.frame());return}
  if(d[1]==='ev')send('/events',{source:'ci:demo/repo',state:d[2]});
  else send('/hooks/claude',{hook_event_name:d[2],session_id:'demo-'+d[3],cwd:'/home/linus/'+(d[3]==='a'?'agent-light':'side-project')})});
+
+// Hardware als sichtbare Auswahl statt Dropdown
+const HW=[['single','1 RGB-LED','die einfachste Variante'],['split','LED-Ring, geteilt','links Build, rechts Agent'],['segments','LED-Ring, pro Agent','jeder Agent bekommt ein Stück']];
+$('seg').innerHTML=HW.map(h=>`<button data-v="${h[0]}" aria-pressed="false">${h[1]}<small>${h[2]}</small></button>`).join('');
+function syncSeg(){[...$('seg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode.value))}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode.value=b.dataset.v;mode.dispatchEvent(new Event('change'))});
+syncSeg();
+
 // Tastenkürzel: Leertaste = Taster (mit Shift lang), D = Demo, 1–8 = Zustände, M = Hardware
 const flash=el=>{el.classList.add('down');setTimeout(()=>el.classList.remove('down'),120)};
-$('mKey').addEventListener('click',()=>{mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;showState()});
-$('longKey').addEventListener('click',()=>tap('long'));
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest('select,input,textarea'))return;
- if(e.key===' '){if(e.target.closest('button'))return;e.preventDefault();if(e.shiftKey)flash($('longKey'));return tap(e.shiftKey?'long':'short')}
+ if(e.key===' '){if(e.target.closest('button'))return;e.preventDefault();return tap(e.shiftKey?'long':'short')}
  const k=e.key.toLowerCase(),n=+e.key;
- const el=k==='d'?$('demoBtn'):k==='m'?$('mKey'):(n>=1&&n<=D.length?$('demo').children[n-1]:null);
+ if(k==='m'){mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;return mode.dispatchEvent(new Event('change'))}
+ const el=k==='d'?$('demoBtn'):(n>=1&&n<=D.length?document.querySelector(`[data-i="${n-1}"]`):null);
  if(el){flash(el);el.click()}});
 }</script>
 </body></html>
