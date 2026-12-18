@@ -7,7 +7,8 @@
 /* Gestaltung (Fach Nutzerverhalten, siehe docs/GUIDELINES.md):
    - Farben vom Gerät: Sockel schwarz, Diffusor weiß. Bunt ist nur das Licht.
    - Natürliches Mapping: Build-Knöpfe links, Agent-Knöpfe rechts, genau wie die Hälften der Lampe.
-   - Rückmeldung: jeder Zustand sagt, was er heißt und was zu tun ist. Taster zeigt beim Halten, wann der Fokus-Modus kommt.
+   - Rückmeldung: jeder Zustand sagt, was er heißt und was zu tun ist.
+   - Weniger ist mehr: kein Taster, eine Anzeige (Ring geteilt), nur die Zustände, die man wirklich braucht.
    - Wiedererkennen statt Erinnern: die ganze Lichtsprache steht unten, der aktuelle Zustand ist markiert. */
 :root{--glow:#000;--gl:#000;--gr:#000;--room:#0e0d0f;--pan:#17161a;--line:#2b292f;--ink:#efece6;--mut:#aba69d;--dim:#7d786f;--white:#e9e7e2;
  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
@@ -70,35 +71,20 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 #todo{margin:8px auto 0;display:inline-block;padding:4px 12px;border-radius:99px;background:var(--pan);border:1px solid var(--line);font-size:15px}
 #todo::before{content:"Was tun? ";color:var(--mut)}
 #reason{margin-top:8px;font:13px/1.5 var(--mono);color:var(--dim);min-height:1.5em}
-/* Taster: runder Druckknopf, beim Halten läuft der Ring voll (2 s = Fokus-Modus) */
-.taster{display:flex;align-items:center;gap:14px;margin-top:10px}
-#btn{position:relative;width:76px;height:76px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 40%,#2c2c30,#111113 70%);
- box-shadow:0 0 0 6px #1a191d,0 0 0 7px #34323a,0 8px 18px rgba(0,0,0,.6);transition:transform .06s}
-#btn:active,#btn.down{transform:scale(.95)}
-#btn svg{position:absolute;inset:-9px;width:94px;height:94px;transform:rotate(-90deg);pointer-events:none}
-#btn circle{fill:none;stroke:var(--white);stroke-width:3;stroke-dasharray:283;stroke-dashoffset:283}
-#btn.hold circle{transition:stroke-dashoffset 2s linear;stroke-dashoffset:0}
-.taster p{margin:0;font-size:14px;color:var(--mut);max-width:24ch}
-.taster p b{color:var(--ink);font-weight:600}
-#focus{display:none;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--white);color:var(--white);margin-top:6px}
 /* Lichtsprache */
 .legend{margin-top:34px}
 .legend h2,.tools h2{font-size:18px;margin:0 0 10px;font-weight:600}
-#legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+#legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
 #legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan);font-size:14px;transition:border-color .2s}
 #legend li.on{border-color:var(--white);background:#201f24}
 #legend b{width:14px;height:14px;border-radius:50%;margin-top:3px}
 #legend span{color:var(--mut);grid-column:2;font-size:13px}
 /* Verlauf + Hardware */
-.tools{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:30px}
+.tools{margin-top:30px}
 #log{list-style:none;margin:0;padding:10px 14px;height:168px;overflow:auto;background:#080809;border:1px solid var(--line);border-radius:8px;font:13px/1.6 var(--mono);color:#d6d2c9}
 #log li{display:grid;grid-template-columns:auto 9px minmax(0,1fr);gap:10px;align-items:baseline}
 #log time{color:var(--dim);font-variant-numeric:tabular-nums}#log b{width:9px;height:9px;border-radius:50%;align-self:center}
 #log:empty::before{content:"Noch nichts passiert.";color:var(--dim)}
-.seg{display:grid;gap:6px}
-.seg button{min-height:48px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);text-align:left}
-.seg button[aria-pressed=true]{border-color:var(--white);background:#201f24}
-.seg small{display:block;color:var(--mut);font-size:13px}
 .conn{margin-top:10px;font-size:14px;color:var(--dim)}
 .keyhint{margin-top:22px;font-size:14px;color:var(--dim)}
 /* Studium */
@@ -109,10 +95,9 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 .deb pre{margin:4px 0 0;padding:18px 20px;border-radius:8px;background:#0a0a0b;font-size:14px;line-height:1.7;color:#cfcbc2;overflow-x:auto}
 .deb pre b{color:#fff;font-weight:600}.deb pre i{font-style:normal;color:var(--dim)}
 footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#131215}
-@media(max-width:900px){#legend{grid-template-columns:repeat(2,minmax(0,1fr))}.tools,.deb .w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){#legend{grid-template-columns:repeat(2,minmax(0,1fr))}.deb .w{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lampcol{grid-column:1/-1;order:-1}.grp.b{text-align:left}.grp.b .keys button{flex-direction:row;text-align:left}}
 @media(hover:none){.keys kbd,.keyhint{display:none}}
-@media(prefers-reduced-motion:reduce){#btn.hold circle{transition:none}}
 </style></head><body>
 <div class="room"><div class="w">
 <header><h1>Agent Light <span>Simulator</span></h1>
@@ -129,9 +114,7 @@ footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#13
  <div class="lampcol">
   <div class="lamp" aria-hidden="true"><div class="pool"></div><div class="base"></div><div class="bot"></div><div class="usb"></div><div class="diff"></div><div class="cap"><div id="strip"></div><div id="led"></div></div>
    <span class="side l" id="sl">Build</span><span class="side r" id="sr">Agent</span></div>
-  <div class="read" aria-live="polite"><div id="state"></div><p id="meaning"></p><div id="todo"></div><div id="reason"></div><div id="focus">Fokus-Modus an</div></div>
-  <div class="taster"><button id="btn" aria-label="Taster" aria-describedby="th"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg></button>
-   <p id="th"><b>Taster</b>: kurz drücken quittiert. 2 Sekunden halten schaltet den Fokus-Modus.</p></div>
+  <div class="read" aria-live="polite"><div id="state"></div><p id="meaning"></p><div id="todo"></div><div id="reason"></div></div>
  </div>
  <section class="grp a" aria-labelledby="ha"><h2 id="ha">Agent</h2><p>Claude Code, rechte Hälfte</p><div class="keys" id="agentKeys"></div></section>
 </div>
@@ -139,13 +122,11 @@ footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#13
 <section class="legend" aria-labelledby="hl"><h2 id="hl">Die Lichtsprache</h2><ul id="legend"></ul></section>
 
 <div class="tools">
- <section aria-labelledby="hv"><h2 id="hv">Verlauf</h2><ul id="log" aria-label="Verlauf"></ul></section>
- <section aria-labelledby="hh"><h2 id="hh">Deine Hardware</h2>
-  <select id="mode" hidden><option value="single">1 RGB-LED</option><option value="split" selected>LED-Ring, geteilt</option><option value="segments">LED-Ring, pro Agent</option></select>
-  <div class="seg" id="seg"></div>
-  <div class="conn">Status: <span id="conn" role="status">verbinde…</span></div></section>
+ <h2 id="hv">Verlauf</h2><ul id="log" aria-label="Verlauf"></ul>
+ <select id="mode" hidden><option value="split" selected>LED-Ring, geteilt</option></select>
+ <p class="conn">Status: <span id="conn" role="status">verbinde…</span></p>
 </div>
-<p class="keyhint">Für die Tastatur: <kbd>D</kbd> Demo · <kbd>1</kbd>–<kbd>8</kbd> Zustände · <kbd>Leertaste</kbd> Taster, mit <kbd>⇧</kbd> lang · <kbd>M</kbd> Hardware</p>
+<p class="keyhint">Für die Tastatur: <kbd>D</kbd> Demo · <kbd>1</kbd>–<kbd>6</kbd> Zustände</p>
 </div></div>
 
 <section class="deb" aria-labelledby="debh"><div class="w">
@@ -183,7 +164,7 @@ const HELP={agent_waiting:['Claude fragt dich etwas oder will einen Befehl ausf�
  offline:['Keine Verbindung zur Bridge.','start.sh bzw. start.bat starten']};
 const PATTERN={breathe:'atmet langsam',blink:'blinkt',double_flash:'blitzt doppelt',chase:'läuft im Kreis',flash_then_dim:'blitzt einmal, dann ruhig',solid:'ganz schwach, ruhig'};
 const led=$('led'),strip=$('strip'),mode=$('mode'),N=8;
-mode.addEventListener('change',()=>{showState();syncSeg()});
+
 strip.innerHTML='<i></i>'.repeat(N)+'<span class="lbl r">Agent</span><span class="lbl l">Build</span>';
 const px=[...strip.querySelectorAll('i')],lbls=[...strip.querySelectorAll('.lbl')];
 // Im Kreis anordnen: halber Schritt Versatz, damit „Agent“ genau die rechte und „Build“ die linke Hälfte ist
@@ -213,7 +194,6 @@ function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.st
  const extra=mode.value!=='single'&&other&&other.state!=='idle'&&other.state!==top?` · ${NAMES[other.state]}`:'';
  $('state').textContent=(NAMES[top]||top)+extra;
  const h=HELP[top]||['',''];$('meaning').textContent=h[0];$('todo').textContent=h[1];
- $('focus').style.display=f.focus?'inline-block':'none';
  legendEls.forEach(li=>li.classList.toggle('on',li.dataset.s===top))}
 function log(l,reason){const li=document.createElement('li');const d=new Date();
  li.innerHTML='<time></time><b></b><span></span>';li.children[0].textContent=d.toLocaleTimeString('de-DE');li.children[1].style.background=l.color;
@@ -250,7 +230,8 @@ function draw(){const t=performance.now()-t0,m=mode.value;
  if(demoStart){const p=Math.min(1,(performance.now()-demoStart)/DEMO_MS);$('prog').firstChild.style.width=p*100+'%';$('prog').style.visibility=p<1?'visible':'hidden';if(p>=1)demoStart=0}
  requestAnimationFrame(draw)}
 // Lichtsprache: alle Zustände, nach Wichtigkeit
-const ORDER=Object.keys(LOOKS).sort((a,b)=>LOOKS[b].priority-LOOKS[a].priority);
+// Nur was man wirklich braucht: Flaky und Absturz kommen in der Legende nicht vor
+const ORDER=Object.keys(LOOKS).filter(s=>s!=='ci_flaky'&&s!=='agent_error').sort((a,b)=>LOOKS[b].priority-LOOKS[a].priority);
 $('legend').innerHTML=ORDER.map(s=>`<li data-s="${s}"><b></b>${NAMES[s]}<span>${PATTERN[LOOKS[s].anim]||''}</span></li>`).join('');
 const legendEls=[...$('legend').children];
 let demoStart=0;const DEMO_MS=STORY.reduce((a,s)=>a+s[0],0)*1000;
@@ -290,15 +271,6 @@ setInterval(checkDevices,3000);
 function send(path,body){if(offline)return;fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...auth},body:JSON.stringify(body)})}
 let ac=null;function beep(kind){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=kind==='alarm'?440:1320;g.gain.value=.04;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(kind==='alarm'?.3:.08))}catch(e){}}
 
-// Taster: kurz = quittieren, 2 s halten = Fokus-Modus. Der Ring füllt sich beim Halten (sichtbare Rückmeldung).
-let down=0;const btn=$('btn');
-function press(p){if(offline){eng.button(p);setFrame(eng.frame())}else if(ws&&ws.readyState===1)ws.send(JSON.stringify({v:1,type:'button',press:p}))}
-btn.addEventListener('pointerdown',()=>{down=performance.now();btn.classList.add('hold')});
-btn.addEventListener('pointerup',()=>{btn.classList.remove('hold');press(performance.now()-down>=2000?'long':'short')});
-btn.addEventListener('pointerleave',()=>btn.classList.remove('hold'));
-btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();tap(e.shiftKey?'long':'short')}});
-function tap(p){btn.classList.add('down');setTimeout(()=>btn.classList.remove('down'),120);press(p)}
-
 // Demo
 let demoTimer=null;
 $('demoBtn').addEventListener('click',()=>{demoStart=performance.now();
@@ -306,29 +278,20 @@ $('demoBtn').addEventListener('click',()=>{demoStart=performance.now();
  clearTimeout(demoTimer);let i=0;const step=()=>{if(i>=STORY.length)return;const [w,src,st,txt]=STORY[i++];eng.set(src,st,txt);setFrame(eng.frame());demoTimer=setTimeout(step,w*1000)};step()});
 
 // Einzelne Zustände: Agent-Knöpfe rechts, Build-Knöpfe links (wie die Lampenhälften)
-const D=[['Agent arbeitet','hook','UserPromptSubmit','a'],['Agent fragt','hook','PermissionRequest','a'],['Agent fertig','hook','Stop','a'],['2. Agent arbeitet','hook','UserPromptSubmit','b'],['Build läuft','ev','ci_running'],['Build rot','ev','ci_failed'],['Build grün','ev','ci_passed'],['Flaky','ev','ci_flaky']];
+const D=[['Agent arbeitet','hook','UserPromptSubmit','a'],['Agent fragt','hook','PermissionRequest','a'],['Agent fertig','hook','Stop','a'],['Build läuft','ev','ci_running'],['Build rot','ev','ci_failed'],['Build grün','ev','ci_passed']];
 const key=(d,i)=>`<button data-i="${i}"><b style="background:${LOOKS[d[1]==='ev'?d[2]:HOOKS[d[2]]].color}"></b><span>${d[0]}</span><kbd>${i+1}</kbd></button>`;
-$('agentKeys').innerHTML=D.slice(0,4).map((d,i)=>key(d,i)).join('');
-$('buildKeys').innerHTML=D.slice(4).map((d,i)=>key(d,i+4)).join('');
+$('agentKeys').innerHTML=D.slice(0,3).map((d,i)=>key(d,i)).join('');
+$('buildKeys').innerHTML=D.slice(3).map((d,i)=>key(d,i+3)).join('');
 $('demo').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=D[+b.dataset.i];
  if(offline){if(d[1]==='ev')eng.set('ci:demo/repo',d[2]);else eng.set('agent:claude:'+d[3],HOOKS[d[2]],d[3]==='a'?'agent-light':'side-project');setFrame(eng.frame());return}
  if(d[1]==='ev')send('/events',{source:'ci:demo/repo',state:d[2]});
  else send('/hooks/claude',{hook_event_name:d[2],session_id:'demo-'+d[3],cwd:'/home/linus/'+(d[3]==='a'?'agent-light':'side-project')})});
 
-// Hardware als sichtbare Auswahl statt Dropdown
-const HW=[['single','1 RGB-LED','die einfachste Variante'],['split','LED-Ring, geteilt','links Build, rechts Agent'],['segments','LED-Ring, pro Agent','jeder Agent bekommt ein Stück']];
-$('seg').innerHTML=HW.map(h=>`<button data-v="${h[0]}" aria-pressed="false">${h[1]}<small>${h[2]}</small></button>`).join('');
-function syncSeg(){[...$('seg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode.value))}
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode.value=b.dataset.v;mode.dispatchEvent(new Event('change'))});
-syncSeg();
-
-// Tastenkürzel: Leertaste = Taster (mit Shift lang), D = Demo, 1–8 = Zustände, M = Hardware
+// Tastenkürzel: D = Demo, 1–6 = Zustände
 const flash=el=>{el.classList.add('down');setTimeout(()=>el.classList.remove('down'),120)};
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest('select,input,textarea'))return;
- if(e.key===' '){if(e.target.closest('button'))return;e.preventDefault();return tap(e.shiftKey?'long':'short')}
  const k=e.key.toLowerCase(),n=+e.key;
- if(k==='m'){mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;return mode.dispatchEvent(new Event('change'))}
  const el=k==='d'?$('demoBtn'):(n>=1&&n<=D.length?document.querySelector(`[data-i="${n-1}"]`):null);
  if(el){flash(el);el.click()}});
 }</script>
