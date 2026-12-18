@@ -6,9 +6,9 @@
 <style>
 /* Gestaltung (Fach Nutzerverhalten, siehe docs/GUIDELINES.md):
    - Farben vom Gerät: Sockel schwarz, Diffusor weiß. Bunt ist nur das Licht.
-   - Natürliches Mapping: Build-Knöpfe links, Agent-Knöpfe rechts, genau wie die Hälften der Lampe.
+   - Ringlicht: der ganze Ring zeigt immer nur den wichtigsten Zustand.
    - Rückmeldung: jeder Zustand sagt, was er heißt und was zu tun ist.
-   - Weniger ist mehr: kein Taster, eine Anzeige (Ring geteilt), nur die Zustände, die man wirklich braucht.
+   - Weniger ist mehr: kein Taster, eine Anzeige (ganzer Ring), nur die Zustände, die man wirklich braucht.
    - Wiedererkennen statt Erinnern: die ganze Lichtsprache steht unten, der aktuelle Zustand ist markiert. */
 :root{--glow:#000;--gl:#000;--gr:#000;--room:#0e0d0f;--pan:#17161a;--line:#2b292f;--ink:#efece6;--mut:#aba69d;--dim:#7d786f;--white:#e9e7e2;
  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
  background:linear-gradient(90deg,#070708,#232326 35%,#18181a 62%,#070708)}
 .lamp .bot{left:13%;right:13%;top:84%;height:11%;border-radius:50%;background:linear-gradient(90deg,#070708,#1e1e21 35%,#141416 62%,#070708)}
 .lamp .usb{left:46%;width:8%;top:72%;height:6%;border-radius:4px;background:#020202;box-shadow:0 0 0 2px #0c0c0d,inset 0 -1px 0 #2a2a2e}
-/* Diffusor: weißer Zylinder, links leuchtet die Build-Hälfte, rechts die Agent-Hälfte */
+/* Diffusor: weißer Zylinder, leuchtet in der Farbe des Rings */
 .lamp .diff{left:14.5%;right:14.5%;top:16%;height:46%;border-radius:0 0 50% 50%/0 0 16% 16%;
  background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.06) 30%,rgba(255,255,255,.1) 45%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.45)),
  linear-gradient(90deg,var(--gl) 30%,var(--gr) 70%),#3a3a3e;background-blend-mode:normal,screen}
@@ -106,24 +106,24 @@ footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#13
 <div id="pair" role="status"></div>
 
 <div class="start"><button id="demoBtn" class="pri">Demo abspielen (30 s)</button>
- <p>Eine kurze Claude-Code-Sitzung mit kaputtem Build. Oder probier selbst: links Build, rechts Agent.</p>
+ <p>Eine kurze Claude-Code-Sitzung mit kaputtem Build. Oder probier selbst einzelne Zustände aus.</p>
  <div id="prog" aria-hidden="true"><i></i></div></div>
 
 <div class="stage" id="demo">
- <section class="grp b" aria-labelledby="hb"><h2 id="hb">Build</h2><p>GitHub Actions, linke Hälfte</p><div class="keys" id="buildKeys"></div></section>
+ <section class="grp b" aria-labelledby="hb"><h2 id="hb">Build</h2><p>GitHub Actions</p><div class="keys" id="buildKeys"></div></section>
  <div class="lampcol">
   <div class="lamp" aria-hidden="true"><div class="pool"></div><div class="base"></div><div class="bot"></div><div class="usb"></div><div class="diff"></div><div class="cap"><div id="strip"></div><div id="led"></div></div>
-   <span class="side l" id="sl">Build</span><span class="side r" id="sr">Agent</span></div>
+   </div>
   <div class="read" aria-live="polite"><div id="state"></div><p id="meaning"></p><div id="todo"></div><div id="reason"></div></div>
  </div>
- <section class="grp a" aria-labelledby="ha"><h2 id="ha">Agent</h2><p>Claude Code, rechte Hälfte</p><div class="keys" id="agentKeys"></div></section>
+ <section class="grp a" aria-labelledby="ha"><h2 id="ha">Agent</h2><p>Claude Code</p><div class="keys" id="agentKeys"></div></section>
 </div>
 
 <section class="legend" aria-labelledby="hl"><h2 id="hl">Die Lichtsprache</h2><ul id="legend"></ul></section>
 
 <div class="tools">
  <h2 id="hv">Verlauf</h2><ul id="log" aria-label="Verlauf"></ul>
- <select id="mode" hidden><option value="split" selected>LED-Ring, geteilt</option></select>
+ <select id="mode" hidden><option value="ring" selected>LED-Ring</option></select>
  <p class="conn">Status: <span id="conn" role="status">verbinde…</span></p>
 </div>
 <p class="keyhint">Für die Tastatur: <kbd>D</kbd> Demo · <kbd>1</kbd>–<kbd>6</kbd> Zustände</p>
@@ -167,7 +167,7 @@ const led=$('led'),strip=$('strip'),mode=$('mode'),N=8;
 
 strip.innerHTML='<i></i>'.repeat(N)+'<span class="lbl r">Agent</span><span class="lbl l">Build</span>';
 const px=[...strip.querySelectorAll('i')],lbls=[...strip.querySelectorAll('.lbl')];
-// Im Kreis anordnen: halber Schritt Versatz, damit „Agent“ genau die rechte und „Build“ die linke Hälfte ist
+// LEDs im Kreis anordnen
 px.forEach((p,i)=>{const a=(i+.5)/N*2*Math.PI;p.style.left=(50+31.5*Math.sin(a))+'%';p.style.top=(50-31.5*Math.cos(a))+'%'});
 const t0=performance.now();const now=()=>(performance.now()-t0)/1000;
 const L=s=>({state:s,color:LOOKS[s].color,anim:LOOKS[s].anim,period_ms:LOOKS[s].period_ms,brightness:LOOKS[s].brightness});
@@ -188,10 +188,10 @@ function setFrame(f){
  if(!frame)log(f.light,f.reason);
  frame=f;showState();$('reason').textContent=(f.reason||'')+(f.focus?' · Fokus-Modus':'');
 }
-// Mit Ring: auch die zweite Hälfte nennen, sonst wirkt z. B. "Build grün" unter "Agent arbeitet" wie kaputt
+// Zustand, Bedeutung und Handlungshinweis anzeigen
 function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.state;
  const other=z.agent&&z.agent.state===top?z.ci:z.agent;
- const extra=mode.value!=='single'&&other&&other.state!=='idle'&&other.state!==top?` · ${NAMES[other.state]}`:'';
+ const extra='';
  $('state').textContent=(NAMES[top]||top)+extra;
  const h=HELP[top]||['',''];$('meaning').textContent=h[0];$('todo').textContent=h[1];
  legendEls.forEach(li=>li.classList.toggle('on',li.dataset.s===top))}
@@ -212,17 +212,17 @@ function level(Ls,t,key,i=0,n=1){const p=(t%Ls.period_ms)/Ls.period_ms;
 function rgb(h,k){const v=parseInt(h.slice(1),16);return`rgb(${(v>>16&255)*k|0},${(v>>8&255)*k|0},${(v&255)*k|0})`}
 function paint(el,Ls,t,key,i=0,n=1){const k=Math.max(.03,Ls.brightness*level(Ls,t,key,i,n));el.style.background=rgb(Ls.color,k);el.style.boxShadow=`0 0 ${8+44*k}px ${rgb(Ls.color,k)}`}
 const OFF={state:'offline',color:'#FFFFFF',anim:'blink',period_ms:5000,brightness:.3};
-const sl=$('sl'),sr=$('sr'),root=document.documentElement.style;
+const root=document.documentElement.style;
 function draw(){const t=performance.now()-t0,m=mode.value;
  led.style.display=m==='single'?'':'none';strip.style.display=m==='single'?'none':'block';
- sl.style.display=sr.style.display=m==='split'?'':'none';
  const f=frame||{light:OFF,zones:{agent:OFF,ci:OFF},agents:[]};
  if(m==='single')paint(led,f.light,t,'main');
- else if(m==='split')px.forEach((p,i)=>paint(p,i<N/2?f.zones.agent:f.zones.ci,t,i<N/2?'agent':'ci',i%(N/2),N/2));
+ // Ringlicht: der ganze Ring zeigt den wichtigsten Zustand
+ else if(m==='ring')px.forEach((p,i)=>paint(p,f.light,t,'main',i,N));
  else{const a=f.agents.length?f.agents:[f.zones.agent];px.forEach((p,i)=>{if(i===N-1)return paint(p,f.zones.ci,t,'ci');const s=Math.floor(i*a.length/(N-1));paint(p,a[s],t,'a'+s,i,N-1)})}
  // Diffusor-Seiten und Raumlicht: links Build, rechts Agent (bei 1 LED beide gleich)
  const c=(Ls,key)=>rgb(Ls.color,Math.max(.03,Ls.brightness*level(Ls,t,key)));
- const left=m==='split'?c(f.zones.ci,'gl'):c(f.light,'gm'),right=m==='split'?c(f.zones.agent,'gr'):left;
+ const left=c(f.light,'gm'),right=left;
  root.setProperty('--gl',left);root.setProperty('--gr',right);root.setProperty('--glow',c(f.light,'glow'));
  // Legende: gleiche Muster, etwas heller, damit auch schwache Zustände erkennbar sind
  legendEls.forEach(li=>{const Ls=L(li.dataset.s);li.firstChild.style.background=rgb(Ls.color,Math.max(.3,level(Ls,t,'lg'+li.dataset.s)))});
@@ -277,7 +277,7 @@ $('demoBtn').addEventListener('click',()=>{demoStart=performance.now();
  if(!offline)return fetch('/demo',{method:'POST',headers:auth});
  clearTimeout(demoTimer);let i=0;const step=()=>{if(i>=STORY.length)return;const [w,src,st,txt]=STORY[i++];eng.set(src,st,txt);setFrame(eng.frame());demoTimer=setTimeout(step,w*1000)};step()});
 
-// Einzelne Zustände: Agent-Knöpfe rechts, Build-Knöpfe links (wie die Lampenhälften)
+// Einzelne Zustände: Build und Agent getrennt gruppiert
 const D=[['Agent arbeitet','hook','UserPromptSubmit','a'],['Agent fragt','hook','PermissionRequest','a'],['Agent fertig','hook','Stop','a'],['Build läuft','ev','ci_running'],['Build rot','ev','ci_failed'],['Build grün','ev','ci_passed']];
 const key=(d,i)=>`<button data-i="${i}"><b style="background:${LOOKS[d[1]==='ev'?d[2]:HOOKS[d[2]]].color}"></b><span>${d[0]}</span><kbd>${i+1}</kbd></button>`;
 $('agentKeys').innerHTML=D.slice(0,3).map((d,i)=>key(d,i)).join('');
