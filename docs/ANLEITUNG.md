@@ -130,30 +130,19 @@ Optional: Erklärung auch auf Discord. Im Discord-Kanal unter *Integrationen →
 
 Standard ist der **Grove-LED-Ring** mit 20 LEDs: ein Stecker, kein Löten, er passt ins gedruckte Gehäuse. Die einzelne RGB-LED ist die Minimal-Variante ohne Gehäuse.
 
-Hast du etwas schon zu Hause, musst du es nicht kaufen. Fast alles gibt es bei einem Shop (BerryBase), Filament bei Bambu Lab.
+Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Gehäuse hat für jedes eine Kassette.
 
-**Elektronik** (ein Board reicht, das Gehäuse hat für jedes eine Kassette):
-
-| Teil | Anzahl | Kaufen | ca. | Achte auf |
+| Teil | Anzahl | Amazon | Sonst | Achte auf |
 |---|---|---|---|---|
-| **Board A (empfohlen):** ESP32 30-Pin, USB-C | 1 | [Amazon](https://www.amazon.de/dp/B0DB8CYQBS) | | ESP-WROOM-32, CH340C. Kein 38-Pin-Board, das passt nicht in die Kassette |
-| **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | | Stiftleiste im 2,0-mm-Raster, Dupont-Kabel passen nicht |
-| **Board C:** D1 mini ESP8266, USB-C | 1 | [BerryBase](https://www.berrybase.de/en/d1-mini-esp8266-development-board-usb-c) | 4,60 € | Stiftleisten liegen bei und müssen gelötet werden |
-| Seeed Grove RGB LED Ring, 20× WS2813 Mini | 1 | [BerryBase](https://www.berrybase.de/en/seeed-grove-rgb-led-ring-20x-ws2813) | 9,90 € | Grove-Kabel liegt bei |
-| Adapterkabel Grove → 4× Dupont-Buchse | 1 (5er-Pack) | [BerryBase](https://www.berrybase.de/seeed-grove-adapterkabel-4-pin-dupont-female-4-pin-grove-stecker-5er-pack) | 3,90 € | verbindet Ring und Board ohne Löten |
+| **Board A (empfohlen):** ESP32 30-Pin, USB-C | 1 | [ESP32 USB-C](https://www.amazon.de/dp/B0DB8CYQBS) | | ESP-WROOM-32, CH340C. Kein 38-Pin-Board, das passt nicht in die Kassette |
+| **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | Stiftleiste im 2,0-mm-Raster, Dupont-Kabel passen nicht |
+| **Board C:** D1 mini ESP8266, USB-C | 1 | [AZDelivery D1 Mini V4](https://www.amazon.de/-/en/AZDelivery-D1-Mini-Connection-Compatible/dp/B0D8WHG48C) | [BerryBase](https://www.berrybase.de/en/d1-mini-esp8266-development-board-usb-c) | Stiftleisten müssen gelötet werden |
+| Seeed Grove RGB LED Ring, 20× WS2813 Mini | 1 | | [BerryBase](https://www.berrybase.de/en/seeed-grove-rgb-led-ring-20x-ws2813) | Grove-Kabel liegt bei |
+| *alternativ:* LED-Band WS2812B, 60 LED/m, 10 mm breit | 1 m | [BTF-Lighting IP30](https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B01CDTED80) | | für den Band-Träger, 10 LEDs abschneiden, Kabel anlöten |
+| Adapterkabel Grove → 4× Dupont-Buchse | 1 (5er-Pack) | [Seeed 5er-Pack](https://www.amazon.de/Bluetooth-Grove-4-polige-Buchse-Konvertierungskabel/dp/B01AD62W56) | [BerryBase](https://www.berrybase.de/seeed-grove-adapterkabel-4-pin-dupont-female-4-pin-grove-stecker-5er-pack) | verbindet Ring und Board ohne Löten |
 | USB-C-Kabel | 1 | hast du wahrscheinlich | | muss **Daten** übertragen, nicht nur laden |
-| *optional:* NFC-Sticker NTAG215, Ø 25 mm | 1 | [BerryBase](https://www.berrybase.de/en/rfid/nfc-tags-ntag215-25mm-selbstklebend-weiss-10-stueck?c=88) · [Amazon](https://www.amazon.de/s?k=NFC+Sticker+NTAG215+25mm) | 4,40 € (10 St.) | klebt innen an der Sockelwand |
-
-**Gehäuse** (keine Schrauben, kein Kleber):
-
-| Teil | Material | Kaufen | Hinweis |
-|---|---|---|---|
-| Sockel, Boden, Kassette | PLA schwarz | [Bambu PLA Basic](https://eu.store.bambulab.com/de/products/pla-basic-filament) | |
-| Diffusor, DEB-Einlage | PLA weiß | [Bambu PLA Basic](https://eu.store.bambulab.com/de/products/pla-basic-filament) | 0 % Infill |
-| Fugenring | PLA lila (Basic Purple) | [Bambu PLA Basic](https://eu.store.bambulab.com/de/products/pla-basic-filament) | Farbakzent, jede Farbe geht |
-| 4 Gummifüße | TPU 95A | [Bambu TPU 95A HF](https://eu.store.bambulab.com/de/products/tpu-95a-hf) | Presssitz in der Mulde |
-
-Kein TPU? Dann 4 runde, selbstklebende Gummifüße mit Ø 10 mm kaufen, ideal 3 mm hoch ([Amazon](https://www.amazon.de/s?k=Gummif%C3%BC%C3%9Fe+selbstklebend+10x3+mm+rund+schwarz)). Die 4,5 mm hohen von [BerryBase](https://www.berrybase.de/en/fix-fasten-selbstklebender-fuss-rund-oben-9-5mm-unten-10mm-hoehe-4-5mm-gummi-schwarz?c=157) passen auch, die Lampe steht dann 1,5 mm höher. Die Mulde im Boden ist Ø 10,5 × 1,5 mm.
+| *optional:* NFC-Sticker NTAG215, Ø 25 mm | 1 | [11er-Pack](https://amazon.de/NFC-Tag-NFC-Tag-Aufkleber-Speicher-kompatibel-NFC-Telefonen/dp/B07Q3763MT) | [BerryBase](https://www.berrybase.de/en/rfid/nfc-tags-ntag215-25mm-selbstklebend-weiss-10-stueck?c=88) | klebt innen an der Sockelwand |
+| Gummifüße, rund, selbstklebend, Ø 10 × 3 mm | 4 | [Delock 50er-Pack](https://www.amazon.de/Delock-Gummif%C3%BC%C3%9Fe-selbstklebend-St%C3%BCck-schwarz/dp/B084K36TCJ) | | statt gedruckter TPU-Füße, passen in die Mulden im Boden |
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
