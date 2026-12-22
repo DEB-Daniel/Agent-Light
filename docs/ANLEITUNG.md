@@ -128,28 +128,25 @@ Optional: Erklärung auch auf Discord. Im Discord-Kanal unter *Integrationen →
 
 ### Teile
 
-Standard ist ein **LED-Ring**: drei Kabel, kein Widerstand, und er zeigt Agent und Build gleichzeitig (eine Hälfte Agent, die andere Build). Die einzelne RGB-LED ist die Minimal-Variante, sie zeigt immer nur das Wichtigste.
+Standard ist der **Grove-LED-Ring** mit 20 LEDs: ein Stecker, kein Löten, er passt ins gedruckte Gehäuse. Die einzelne RGB-LED ist die Minimal-Variante ohne Gehäuse.
 
-| Teil | Anzahl | Hinweis |
-|---|---|---|
-| ESP32-C3 (empfohlen) oder ESP8266 (z. B. D1 mini) | 1 | auf **„Stiftleisten angelötet“** achten, sonst sind 2 × 8 Lötpunkte nötig. Dazu ein USB-Kabel, das Daten überträgt |
-| **WS2812-Ring** (Standard) | 1 Ring, 8 LEDs | mit angelöteten Kabeln kaufen. Zusammen mit vorgelöteten Stiftleisten ist alles **lötfrei** |
-| Widerstand 330 Ω | 1 | optional, schützt die Datenleitung |
-| Taster | 1 | optional, die BOOT-Taste am Board geht auch |
-| Steckbrett, Jumper-Kabel | | |
-| *Minimal-Variante:* RGB-LED, gemeinsame Kathode | 1 | + 3 Widerstände 220 Ω |
+Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Gehäuse hat für jedes eine Kassette.
 
-Kosten: etwa 5 € bei Bestellung aus China (2 bis 4 Wochen Lieferzeit), etwa 10 bis 15 € bei schnellen Händlern. Ein Gehäuse mit Diffusor zum Drucken ist in Arbeit ([#10](https://github.com/DEB-Daniel/agent-tower/issues/10)).
+| Teil | Anzahl | Amazon | Sonst | Achte auf |
+|---|---|---|---|---|
+| **Board A (empfohlen):** ESP32 30-Pin, USB-C | 1 | [ESP32 USB-C](https://www.amazon.de/dp/B0DB8CYQBS) | | ESP-WROOM-32, CH340C. Kein 38-Pin-Board, das passt nicht in die Kassette |
+| **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | |
+| **Board C:** D1 mini ESP8266, USB-C | 1 | [AZDelivery D1 Mini V4](https://www.amazon.de/-/en/AZDelivery-D1-Mini-Connection-Compatible/dp/B0D8WHG48C) | [BerryBase](https://www.berrybase.de/en/d1-mini-esp8266-development-board-usb-c) | Stiftleisten müssen gelötet werden |
+| Seeed Grove RGB LED Ring, 20× WS2813 Mini | 1 | | [BerryBase](https://www.berrybase.de/en/seeed-grove-rgb-led-ring-20x-ws2813) | Grove-Kabel liegt bei |
+| *alternativ zum Ring:* LED-Band WS2812B, 60 LED/m, 10 mm breit | 1 m | [BTF-Lighting IP30](https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B01CDTED80) | | für den Band-Träger, 10 LEDs abschneiden. Kabel selbst anlöten oder Jumperkabel nehmen (hat man meist zu Hause) |
+| Adapterkabel Grove → 4× Dupont-Buchse | 1 (5er-Pack) | [Seeed 5er-Pack](https://www.amazon.de/Bluetooth-Grove-4-polige-Buchse-Konvertierungskabel/dp/B01AD62W56) | [BerryBase](https://www.berrybase.de/seeed-grove-adapterkabel-4-pin-dupont-female-4-pin-grove-stecker-5er-pack) | verbindet Ring und Board ohne Löten |
+| USB-C-Kabel | 1 | hast du wahrscheinlich | | muss **Daten** übertragen, nicht nur laden |
+| *optional:* NFC-Sticker NTAG215, Ø 25 mm | 1 | [11er-Pack](https://amazon.de/NFC-Tag-NFC-Tag-Aufkleber-Speicher-kompatibel-NFC-Telefonen/dp/B07Q3763MT) | [BerryBase](https://www.berrybase.de/en/rfid/nfc-tags-ntag215-25mm-selbstklebend-weiss-10-stueck?c=88) | klebt innen an der Sockelwand |
+| Gummifüße, rund, selbstklebend, Ø 10 × 3 mm | 4 | [Delock 50er-Pack](https://www.amazon.de/Delock-Gummif%C3%BC%C3%9Fe-selbstklebend-St%C3%BCck-schwarz/dp/B084K36TCJ) | | statt gedruckter TPU-Füße, passen in die Mulden im Boden |
 
-**Einkaufsliste** (Suchlinks, weil sich Angebote ständig ändern):
+**Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-| Was | Suchbegriff | Achte auf |
-|---|---|---|
-| ESP32-C3 Super Mini | [eBay](https://www.ebay.de/sch/i.html?_nkw=ESP32-C3+Super+Mini) · [Amazon](https://www.amazon.de/s?k=ESP32-C3+Super+Mini) · [AliExpress](https://de.aliexpress.com/w/wholesale-ESP32-C3-Super-Mini.html) | USB-C, „Stiftleisten gelötet“ (sonst selbst löten), 4 MB Flash |
-| LED-Ring 8 LEDs | [eBay](https://www.ebay.de/sch/i.html?_nkw=WS2812B+Ring+8+LED) · [Amazon](https://www.amazon.de/s?k=WS2812B+Ring+8+LED) · [AliExpress](https://de.aliexpress.com/w/wholesale-WS2812B-ring-8.html) | WS2812B oder SK6812, 5 V. Lötfrei nur mit **angelöteten Kabeln mit Dupont-Steckern** (Suchbegriff „mit Kabel“ ergänzen). Sonst 3 Drähte anlöten, die einfachste Lötarbeit, die es gibt |
-| Jumper-Kabel Buchse–Buchse | [eBay](https://www.ebay.de/sch/i.html?_nkw=Jumper+Kabel+female+female) | 3 Stück reichen, ohne Steckbrett direkt Board an Ring |
-| USB-C-Kabel | hast du wahrscheinlich | muss **Daten** übertragen, nicht nur laden |
-| *optional:* Widerstand 330 Ω | [eBay](https://www.ebay.de/sch/i.html?_nkw=Widerstand+330+Ohm) | nur, falls der Ring flackert (vor DIN) |
+> Die Firmware ist noch auf 8 LEDs, ESP32-C3 und ESP8266 eingestellt. Der 20er-Ring und das ESP32-Board kommen mit dem nächsten Firmware-Update.
 
 ### Standard: LED-Ring
 
