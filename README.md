@@ -18,7 +18,7 @@ Ein Bausatz zum Selbermachen zu Hause, gebaut von Studierenden des Studiengangs 
 
 Ohne Claude Code funktioniert alles andere trotzdem: Demo, Builds von GitHub, KI-Analyse, und jedes eigene Skript kann das Licht über `POST /events` steuern.
 
-Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Commits. Wie wir es gestalten: [Richtlinien](docs/GUIDELINES.md) · [Architektur-Canvas](docs/ARCHITECTURE_CANVAS.md).
+Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Commits. Wie wir es gestalten: [Richtlinien](docs/GUIDELINES.md) · [Farben und Schrift](docs/brand/BRAND.md) · [Architektur-Canvas](docs/ARCHITECTURE_CANVAS.md).
 
 ## Lichtsprache
 
