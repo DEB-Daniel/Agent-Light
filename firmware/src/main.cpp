@@ -5,8 +5,13 @@
 #include <WebSocketsClient.h>
 #if defined(ESP32)
   #include <WiFi.h>
-  #define DEVICE_NAME "esp32c3"
-  #define CHIP_NAME "ESP32-C3"
+  #if defined(CONFIG_IDF_TARGET_ESP32C3)
+    #define DEVICE_NAME "esp32c3"
+    #define CHIP_NAME "ESP32-C3"
+  #else
+    #define DEVICE_NAME "esp32"
+    #define CHIP_NAME "ESP32"
+  #endif
 #else
   #include <ESP8266WiFi.h>
   #define DEVICE_NAME "esp8266"
@@ -129,8 +134,13 @@ static void handleButton() {
 
 // ---------- Rendern ----------
 static void paint(int i, const Light& L, uint32_t t, int idx, int n) {
-  // Gleiche Rechnung wie im Simulator: linear, mit 3 % Mindesthelligkeit
+  // Gleiche Rechnung wie im Simulator: linear, mit 3 % Mindesthelligkeit.
+  // LED_FULL_BRIGHTNESS (Test): Helligkeit der Bridge ignorieren, nur die Animation zählt.
+#ifdef LED_FULL_BRIGHTNESS
+  float k = fmaxf(0.03f, level(L, t, idx, n));
+#else
   float k = fmaxf(0.03f, L.brightness * level(L, t, idx, n));
+#endif
   driver.set(i, (uint8_t)(L.r * k), (uint8_t)(L.g * k), (uint8_t)(L.b * k));
 }
 
