@@ -2,12 +2,14 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Light Simulator</title>
 <style>
-:root{--bg:#0e0d11;--pan:#18161d;--line:#2b2832;--ink:#ecebf0;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
+/* Farben und Schrift: docs/brand/BRAND.md */
+@font-face{font-family:"D-DIN";src:url("../fonts/D-DIN.otf") format("opentype");font-weight:400;font-display:swap}@font-face{font-family:"D-DIN";src:url("../fonts/D-DIN-Bold.otf") format("opentype");font-weight:700;font-display:swap}@font-face{font-family:"D-DIN Condensed";src:url("../fonts/D-DINCondensed-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+:root{--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "D-DIN",Arial,sans-serif}
 main{max-width:980px;margin:0 auto;padding:22px 16px 40px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
-h1{font-size:28px;margin:0;letter-spacing:-.02em}
+h1{font:700 32px/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;margin:0;letter-spacing:.02em;text-transform:uppercase}
 .mut{color:var(--mut)}.small{font-size:13px}
 #conn{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
