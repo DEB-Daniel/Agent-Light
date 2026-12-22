@@ -135,7 +135,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 | Teil | Anzahl | Amazon | Sonst | Achte auf |
 |---|---|---|---|---|
 | **Board A (empfohlen):** ESP32 30-Pin, USB-C | 1 | [ESP32 USB-C](https://www.amazon.de/dp/B0DB8CYQBS) | | ESP-WROOM-32, CH340C. Kein 38-Pin-Board, das passt nicht in die Kassette |
-| **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | Stiftleiste im 2,0-mm-Raster, Dupont-Kabel passen nicht |
+| **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | 2,0-mm-Raster: Kabel zum Ring notfalls anlöten |
 | **Board C:** D1 mini ESP8266, USB-C | 1 | [AZDelivery D1 Mini V4](https://www.amazon.de/-/en/AZDelivery-D1-Mini-Connection-Compatible/dp/B0D8WHG48C) | [BerryBase](https://www.berrybase.de/en/d1-mini-esp8266-development-board-usb-c) | Stiftleisten müssen gelötet werden |
 | Seeed Grove RGB LED Ring, 20× WS2813 Mini | 1 | | [BerryBase](https://www.berrybase.de/en/seeed-grove-rgb-led-ring-20x-ws2813) | Grove-Kabel liegt bei |
 | *alternativ:* LED-Band WS2812B, 60 LED/m, 10 mm breit | 1 m | [BTF-Lighting IP30](https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B01CDTED80) | | für den Band-Träger, 10 LEDs abschneiden, Kabel anlöten |
