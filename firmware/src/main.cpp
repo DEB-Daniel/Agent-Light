@@ -1,4 +1,4 @@
-// Agent Light Firmware: verbindet sich per WebSocket mit der Bridge und zeigt deren Zustand.
+// Agent Light Firmware: zeigt den Zustand der Bridge. Verbindung per USB-Kabel oder WLAN (WebSocket).
 // Die Logik (welcher Zustand gewinnt) liegt in der Bridge, das Gerät rendert nur.
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -39,13 +39,15 @@ Light top, zoneAgent, zoneCi, agents[MAX_AGENTS];
 int agentCount = 0;
 bool connected = false;
 uint32_t lastSeen = 0;
+uint32_t lastUsb = 0;            // letzte Nachricht der Bridge über das USB-Kabel (0 = noch keine)
 bool wsStarted = false;          // WebSocket erst starten, wenn WLAN da und Bridge gefunden
 bool bridgeFound = false;        // Adresse kam per mDNS (dann bei Problemen neu suchen)
 uint32_t wsSince = 0;
 String deviceId, deviceKey;
 improv::SerialSetup improvSerial;
 // Anzeige-Modus bei Streifen: 0 = alles eine Farbe, 1 = geteilt (Agent | CI), 2 = Segment pro Agent
-uint8_t mode = 1;
+// Standard: der ganze Ring zeigt den wichtigsten Zustand, wie im Simulator.
+uint8_t mode = 0;
 
 // ---------- Frame lesen ----------
 static void hexToRgb(const char* h, Light& L) {
@@ -80,9 +82,7 @@ static void beep(const char* kind) {
 #endif
 }
 
-static void onFrame(const uint8_t* payload, size_t len) {
-  JsonDocument doc;
-  if (deserializeJson(doc, payload, len)) return;
+static void onFrame(JsonDocument& doc) {
   if (strcmp(doc["type"] | "", "frame") != 0) return;
   char before[24];
   strlcpy(before, top.state, sizeof(before));
@@ -95,23 +95,46 @@ static void onFrame(const uint8_t* payload, size_t len) {
     if (agentCount >= MAX_AGENTS) break;
     readLight(a, agents[agentCount++]);
   }
-  if (strcmp(before, top.state) != 0) beep(doc["sound"] | "none");
+  if (strcmp(before, top.state) != 0) {
+    Serial.printf("Zustand: %s, LED %02X%02X%02X, %d %%\n", top.state, top.r, top.g, top.b, (int)(top.brightness * 100 + 0.5f));
+    beep(doc["sound"] | "none");
+  }
   lastSeen = millis();
+}
+
+static String helloMessage() {
+  JsonDocument hello;
+  hello["v"] = 1; hello["type"] = "hello"; hello["device"] = DEVICE_NAME; hello["id"] = deviceId;
+  hello["fw"] = FW_VERSION; hello["leds"] = driver.count();
+  hello["mode"] = driver.count() == 1 ? "single" : (mode == 2 ? "segments" : (mode == 1 ? "split" : "single"));
+  String s; serializeJson(hello, s);
+  return s;
+}
+
+// Bridge am USB-Kabel: gleiche Nachrichten wie im WLAN, eine pro Zeile
+static bool usbActive() { return lastUsb != 0 && millis() - lastUsb < 30000; }
+
+static void onUsbLine(const char* line, size_t len) {
+  JsonDocument doc;
+  if (deserializeJson(doc, line, len)) return;
+  const char* type = doc["type"] | "";
+  if (!strcmp(type, "hello?")) Serial.println(helloMessage());
+  else if (!strcmp(type, "frame")) { lastUsb = millis(); onFrame(doc); }
 }
 
 static void onWsEvent(WStype_t type, uint8_t* payload, size_t len) {
   switch (type) {
     case WStype_CONNECTED: {
       connected = true;
-      JsonDocument hello;
-      hello["v"] = 1; hello["type"] = "hello"; hello["device"] = DEVICE_NAME; hello["id"] = deviceId;
-      hello["fw"] = FW_VERSION; hello["leds"] = driver.count();
-      hello["mode"] = driver.count() == 1 ? "single" : (mode == 2 ? "segments" : (mode == 1 ? "split" : "single"));
-      String s; serializeJson(hello, s); ws.sendTXT(s);
+      String s = helloMessage(); ws.sendTXT(s);
       break;
     }
     case WStype_DISCONNECTED: connected = false; break;
-    case WStype_TEXT: onFrame(payload, len); break;
+    case WStype_TEXT: {
+      JsonDocument doc;
+      if (!deserializeJson(doc, payload, len)) onFrame(doc);
+      break;
+    }
     default: break;
   }
 }
@@ -184,7 +207,7 @@ static void render() {
   Light offline;
   // Offline nur, wenn die Verbindung weg ist (Heartbeat erkennt Abbrüche). Die Bridge
   // schickt zusätzlich alle ~10 s ein Lebenszeichen.
-  bool isOffline = !connected || (lastSeen != 0 && t - lastSeen > 30000);
+  bool isOffline = !usbActive() && (!connected || (lastSeen != 0 && t - lastSeen > 30000));
   if (isOffline) {
     // Kein WLAN: weiß blinkt. WLAN da, aber Bridge fehlt oder Freigabe steht aus: weiß atmet.
     bool wifi = WiFi.status() == WL_CONNECTED;
@@ -237,6 +260,9 @@ static void startBridge() {
 }
 
 void setup() {
+#if defined(ESP32)
+  Serial.setRxBufferSize(1024);          // Bridge-Nachrichten gehen sonst verloren, wenn kurz etwas blockiert
+#endif
   Serial.begin(115200);
   driver.begin();
   pinMode(PIN_BUTTON, INPUT_PULLUP);
@@ -252,6 +278,7 @@ void setup() {
   Serial.printf("\nAgent Light %s (%s) %s\n", FW_VERSION, DEVICE_NAME, deviceId.c_str());
   improvSerial.begin(Serial, "Agent Light", FW_VERSION, CHIP_NAME, deviceId.c_str());
   improvSerial.connect = wifiConnect;
+  improvSerial.onLine = onUsbLine;
   ws.onEvent(onWsEvent);
   ws.setReconnectInterval(3000);
   ws.enableHeartbeat(15000, 3000, 2);   // erkennt abgerissene Verbindungen
@@ -264,7 +291,7 @@ void loop() {
   if (online && !mdnsUp) { discover::begin(deviceId); mdnsUp = true; }
   discover::update();
   static uint32_t lastTry = 0;
-  if (online && !wsStarted && millis() - lastTry > 5000) { lastTry = millis(); startBridge(); }
+  if (online && !wsStarted && !usbActive() && millis() - lastTry > 5000) { lastTry = millis(); startBridge(); }
   if (wsStarted) ws.loop();
   // Verbunden, aber 30 s keine Frames (Bridge hat uns verworfen): neu verbinden
   if (connected && lastSeen != 0 && millis() - lastSeen > 30000) {

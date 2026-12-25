@@ -29,6 +29,28 @@ def test_claude_hook_flow():
         assert light(c) == want, ev
 
 
+def test_question_and_abort():
+    c = client()
+    hook(c, "PreToolUse", tool_name="AskUserQuestion")
+    assert light(c) == "agent_waiting"
+    hook(c, "Interrupt", source="user")      # Esc: niemand wartet mehr
+    assert light(c) == "idle"
+    hook(c, "StopFailure")                   # z. B. Limit erreicht: nachsehen
+    assert light(c) == "agent_waiting"
+
+
+def test_late_pre_tool_use_does_not_hide_waiting():
+    """Hintergrund-Hooks können sich überholen."""
+    t = [0.0]
+    c = TestClient(create_app(Engine(clock=lambda: t[0]), token="", tick_s=0, provider=None, repos=[]))
+    hook(c, "PermissionRequest")
+    hook(c, "PreToolUse", tool_name="Bash")
+    assert light(c) == "agent_waiting"
+    t[0] = 5
+    hook(c, "PreToolUse", tool_name="Bash")
+    assert light(c) == "agent_working"
+
+
 def test_notification_waiting():
     c = client()
     hook(c, "Notification", notification_type="auth_success", message="ok")
