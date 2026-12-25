@@ -8,3 +8,4 @@ __pycache__/
 venv/
 test_improv
 devices.json
+settings.json

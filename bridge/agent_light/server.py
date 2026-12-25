@@ -9,6 +9,7 @@ Endpunkte
   GET  /state          aktueller Frame + alle Quellen (Debug)
   GET  /devices        gekoppelte und wartende Geräte; POST /devices/allow, /devices/forget
   WS   /ws             Geräte und Simulator: bekommen Frames, schicken hello
+  GET  /einstellen     Einstellseite fürs Handy; GET/PUT /settings, GET /settings/qr (settings_page.py)
   GET  /               Web-Simulator
 """
 from __future__ import annotations
@@ -26,12 +27,13 @@ from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocke
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import demo, discovery, sinks_serial
+from . import demo, discovery, settings_page, sinks_serial
 from .ai import providers
 from .ai.analysis import Analysis, analyze
 from .ai.history import History
 from .engine import Engine
 from .pairing import Pairing
+from .settings import Settings
 from .sources import claude_hooks, codex_hooks, gemini_hooks
 from .sources.github_poll import GitHubPoller, Run, fetch_failed_log
 
@@ -139,8 +141,10 @@ def _own_page(origin: str) -> bool:
 def create_app(engine: Engine | None = None, token: str | None = None,
                tick_s: float = 0.5, provider="env", repos: list[str] | None = None,
                pairing: Pairing | None = None, announce_port: int | None = None,
-               serial_port: str = "off") -> FastAPI:
+               serial_port: str = "off", settings: Settings | None = None) -> FastAPI:
     engine = engine or Engine()
+    settings = settings or Settings(os.environ.get("AGENT_LIGHT_SETTINGS") or None)
+    engine.dim = settings.factor
     token = token if token is not None else os.environ.get("AGENT_LIGHT_TOKEN", "")
     hub = Hub(engine)
     pairing = pairing or Pairing(os.environ.get("AGENT_LIGHT_DEVICES") or None)
@@ -194,6 +198,11 @@ def create_app(engine: Engine | None = None, token: str | None = None,
     app = FastAPI(title="Agent Light Bridge", lifespan=lifespan, default_response_class=Utf8JSON)
     app.state.engine, app.state.hub, app.state.analyst = engine, hub, analyst
 
+    def from_this_pc(request: Request) -> bool:
+        return (is_local(request.client.host if request.client else "")
+                and is_local(_hostname(request.headers.get("host", "")))
+                and _own_page(request.headers.get("origin", "")))
+
     def check(auth: str | None, request: Request | None = None):
         if not token:
             return
@@ -202,9 +211,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         # Zusätzlich muss der Host-Header localhost sein: sonst könnte eine fremde Webseite per
         # DNS-Rebinding über den Browser auf diesem PC die Bridge steuern. Aus demselben Grund
         # zählt eine Anfrage nicht als lokal, wenn sie von einer fremden Seite kommt (Origin).
-        if (request is not None and is_local(request.client.host if request.client else "")
-                and is_local(_hostname(request.headers.get("host", "")))
-                and _own_page(request.headers.get("origin", ""))):
+        if request is not None and from_this_pc(request):
             return
         if not hmac.compare_digest((auth or "").encode(), f"Bearer {token}".encode()):
             raise HTTPException(401, "falsches oder fehlendes Token")
@@ -337,6 +344,8 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         check(authorization, request)
         pairing.forget(body.device)
         return {"ok": True}
+
+    settings_page.add_routes(app, settings, token, from_this_pc, hub.push)
 
     @app.get("/")
     async def index():
