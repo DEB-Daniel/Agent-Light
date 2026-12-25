@@ -1,7 +1,7 @@
 """HTTP/WebSocket-Server der Bridge.
 
 Endpunkte
-  POST /hooks/claude   rohes Claude-Code-Hook-JSON (/hooks/gemini für Gemini CLI)
+  POST /hooks/claude   rohes Claude-Code-Hook-JSON
   POST /events         generisches Event {"source","state","detail"} (z.B. aus Skripten/CI)
   POST /demo           Messe-Demo abspielen
   POST /reset          Licht zurücksetzen (alle Zustände vergessen)
@@ -26,13 +26,13 @@ from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocke
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import demo, discovery, sinks_discord, sinks_serial
+from . import demo, discovery, sinks_serial
 from .ai import providers
 from .ai.analysis import Analysis, analyze
 from .ai.history import History
 from .engine import Engine
 from .pairing import Pairing
-from .sources import claude_hooks, gemini_hooks
+from .sources import claude_hooks
 from .sources.github_poll import GitHubPoller, Run, fetch_failed_log
 
 log_ = logging.getLogger("agent_light")
@@ -70,14 +70,14 @@ class AnalyzeIn(BaseModel):
 
 
 class Analyst:
-    """Verbindet KI-Analyse, Licht, Verlauf (Flaky-Gedächtnis) und Discord."""
+    """Verbindet KI-Analyse, Licht und Verlauf (Flaky-Gedächtnis). Die Erklärung steht danach im Simulator."""
 
-    def __init__(self, engine: Engine, provider, webhook: str = "", history: History | None = None):
-        self.engine, self.provider, self.webhook = engine, provider, webhook
+    def __init__(self, engine: Engine, provider, history: History | None = None):
+        self.engine, self.provider = engine, provider
         self.history = history or History(":memory:")
         self.last: dict | None = None
 
-    async def handle(self, repo: str, log: str, meta: str, url: str = "",
+    async def handle(self, repo: str, log: str, meta: str,
                      still_current=lambda: True) -> Analysis | None:
         if not self.provider:
             return None
@@ -90,11 +90,6 @@ class Analyst:
         self.last = {"repo": repo, **a.model_dump()}
         if still_current():  # inzwischen neuer Build? Dann Licht nicht mehr anfassen
             self.engine.set(f"ci:{repo}", "ci_failed", a.summary)  # auch ein wackelnder Test ist erst mal rot
-        if self.webhook:
-            try:
-                await sinks_discord.post(self.webhook, sinks_discord.embed(a, repo, url, meta))
-            except Exception as e:
-                log_.warning("Discord: %s", e)
         return a
 
 
@@ -152,8 +147,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
     if provider == "env":
         provider = providers.from_env()
     gh_token = os.environ.get("GITHUB_TOKEN", "")
-    analyst = Analyst(engine, provider, os.environ.get("DISCORD_WEBHOOK_URL", ""),
-                      History(os.environ.get("AGENT_LIGHT_DB", ":memory:")))
+    analyst = Analyst(engine, provider, History(os.environ.get("AGENT_LIGHT_DB", ":memory:")))
     if repos is None:
         repos = [r.strip() for r in os.environ.get("AGENT_LIGHT_REPOS", "").split(",") if r.strip()]
 
@@ -165,7 +159,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         except Exception as e:
             log_.warning("Logs von %s nicht abrufbar: %s", run.repo, e)
             return
-        await analyst.handle(run.repo, text, f"{run.name} @ {run.branch} ({run.sha})", run.url,
+        await analyst.handle(run.repo, text, f"{run.name} @ {run.branch} ({run.sha})",
                              # gleicher Run und noch angezeigt
                              still_current=lambda: poller._seen.get(run.repo, (None,))[0] == run.id
                              and f"ci:{run.repo}" in engine.entries)
@@ -220,10 +214,9 @@ def create_app(engine: Engine | None = None, token: str | None = None,
     @app.post("/hooks/{tool}")
     async def agent_hook(tool: str, payload: dict, request: Request, authorization: str | None = Header(None)):
         check(authorization, request)
-        mapper = {"claude": claude_hooks, "gemini": gemini_hooks}.get(tool)
-        if mapper is None:
+        if tool != "claude":
             raise HTTPException(404, "unbekannter Agent")
-        state, known = mapper.to_state(payload)
+        state, known = claude_hooks.to_state(payload)
         if known:
             claude_hooks.apply(engine, payload, tool, state, ended)
             await hub.push()

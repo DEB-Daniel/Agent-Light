@@ -68,13 +68,7 @@ Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claud
 
 Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
 
-**Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
-
-```bash
-uv run python -m agent_light.install_hooks --gemini
-```
-
-Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder im Simulator auf „Licht zurücksetzen“ klickst (Taste 0, für Skripte: `POST /reset`). Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+Bleibt das Licht nach einem Absturz auf Lila stehen: im Simulator „Licht zurücksetzen“ klicken (Taste 0, für Skripte: `POST /reset`).
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 
@@ -108,14 +102,12 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:7b
    ```
-3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator (und optional auf Discord).
+3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
 > **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
 >
 > **Kein eigenes Repo mit roten Builds?** Leg dir ein Test-Repo mit einem absichtlich kaputten Test an, oder probier die KI direkt mit `uv run python -m agent_light.eval` aus.
-
-Optional: Erklärung auch auf Discord. Im Discord-Kanal unter *Integrationen → Webhooks* eine URL erstellen und als `DISCORD_WEBHOOK_URL` in `.env` eintragen.
 
 ## 4. Hardware
 

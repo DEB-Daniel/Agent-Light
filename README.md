@@ -6,7 +6,7 @@
 [![CI](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml/badge.svg)](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml)
 
 **Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.**
-Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator, auf Wunsch auch auf Discord).
+Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/agent-tower/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/agent-tower/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
@@ -17,7 +17,7 @@ Ein Bausatz zum Selbermachen zu Hause, gebaut von Studierenden des Studiengangs 
 | Nur ausprobieren (Simulator, Notebooks) | 0 € | 2 bis 30 min |
 | Lokale KI-Fehleranalyse mit [Ollama](https://ollama.com) | 0 € | 15 min, ca. 2 bis 5 GB Download |
 | Echtes Licht: ESP32-C3 + LED-Ring, [im Browser flashen](https://deb-daniel.github.io/agent-tower/flash/) | ca. 5 bis 15 € | ein Abend + Lieferzeit |
-| Claude Code oder Gemini CLI (für „Agent wartet auf dich“) | Claude: Abo, Gemini CLI: kostenlos, **optional** | 2 min |
+| Claude Code (für „Agent wartet auf dich“) | Abo, **optional** | 2 min |
 
 Ohne Claude Code funktioniert alles andere trotzdem: Demo, Builds von GitHub, KI-Analyse, und jedes eigene Skript kann das Licht über `POST /events` steuern.
 
@@ -42,11 +42,10 @@ Gestaltungsregeln: Lila gehört nur dem Agenten. Bewegung heißt „läuft“, r
 ## Architektur
 
 ```
-Claude Code ─(HTTP-Hook)─┐
-Gemini CLI ──(Hook)──────┤─► bridge/  (Python, läuft auf dem PC) ─WebSocket─► ESP32 + LED-Ring
+Claude Code ─(Hook)──────┐
+                         ├─► bridge/  (Python, läuft auf dem PC) ─WebSocket─► ESP32 + LED-Ring
 GitHub Actions ─(Poll)───┘      ├─► KI-Analyse: Ollama lokal (kostenlos) / Gemini / OpenAI / Claude
-                                ├─► Discord-Webhook (optional)
-                                └─► simulator/  (Browser, gleiches Protokoll)
+                                └─► simulator/  (Browser, gleiches Protokoll, zeigt die Erklärung)
 ```
 
 Der Mikrocontroller zeigt nur an. Logik, Schlüssel und KI bleiben auf dem PC: Das hält die Firmware klein und das Projekt sicher.
@@ -54,7 +53,7 @@ Der Mikrocontroller zeigt nur an. Logik, Schlüssel und KI bleiben auf dem PC: D
 | Ordner | Inhalt |
 |---|---|
 | [`protocol/`](protocol/schema.json) | Nachrichtenformat (JSON-Schema) |
-| [`bridge/`](bridge/) | Statusmaschine, Hooks, GitHub-Polling, KI-Analyse, Discord, Tests |
+| [`bridge/`](bridge/) | Statusmaschine, Hooks, GitHub-Polling, KI-Analyse, Tests |
 | [`simulator/`](simulator/index.html) | Web-Vorschau der LED, ersetzt die Hardware beim Entwickeln |
 | [`firmware/`](firmware/) | PlatformIO, ESP32-C3 (Ziel) und ESP8266, WS2812-Ring (Standard) oder einzelne RGB-LED |
 | [`examples/`](examples/claude-settings.json) | Hook-Konfiguration für Claude Code |
@@ -78,7 +77,7 @@ uv run pytest                    # alle Tests
 
 Ohne uv geht auch `pip install -r bridge/requirements.txt` und `python -m agent_light` im Ordner `bridge/`.
 
-Claude Code verbinden: `uv run python -m agent_light.install_hooks` (ohne uv: venv aktivieren, dann `python -m …`) trägt die Hooks ein (deine Einstellungen bleiben erhalten). Ab jetzt leuchtet der Simulator, sobald Claude arbeitet oder dich fragt. Für die kostenlose [Gemini CLI](https://github.com/google-gemini/gemini-cli): `--gemini` anhängen.
+Claude Code verbinden: `uv run python -m agent_light.install_hooks` (ohne uv: venv aktivieren, dann `python -m …`) trägt die Hooks ein (deine Einstellungen bleiben erhalten). Ab jetzt leuchtet der Simulator, sobald Claude arbeitet oder dich fragt.
 
 Mit ESP-Gerät im WLAN: Firmware [im Browser flashen](https://deb-daniel.github.io/agent-tower/flash/), WLAN dort eintragen, im Simulator auf „Erlauben“ klicken. Die Bridge findet das Gerät von selbst, kein Token abtippen. Einstellungen wie Repos und KI-Anbieter stehen in `bridge/.env` (Vorlage: `.env.example`).
 
