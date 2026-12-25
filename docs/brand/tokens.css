@@ -16,6 +16,7 @@
   --mut:#a29fae;   /* leiser Text */
   --lila:#8B2BE2;  /* Agent: Licht, Knöpfe (weißer Text darauf) */
   --l2:#b57cf2;    /* Agent als Text/Link auf Dunkel */
+  --aus:#46424e;   /* LED aus: Ringpunkte in Logo, Favicon und Seiten */
 
   /* Bildschirm, hell (Druck, Flyer, helle Projektseite) */
   --bg-hell:#ffffff;
@@ -24,6 +25,7 @@
   --ink-hell:#141316;
   --mut-hell:#5f5b69;
   --l2-hell:#8B2BE2;
+  --aus-hell:#d9d6de;
 
   /* Licht der LED (bridge/agent_light/states.py) */
   --licht-lila:#8B2BE2;

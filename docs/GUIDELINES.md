@@ -27,14 +27,16 @@ Daraus folgt: **professionell, aber nie abschreckend.** Er soll in 30 Sekunden e
 - **Lila gehört dem Agent.** Keine andere Bedeutung bekommt Lila.
 - Bewegung = läuft, ruhiges Licht = Ergebnis, Blinken nur bei Handlungsbedarf.
 - Muster statt nur Farbe (Rot-Grün-Schwäche): Rot blitzt doppelt, Grün blitzt einmal kurz und wird dann ruhig.
-- Nachts nicht nerven: gedimmte Grundhelligkeit, Fokus-Modus per langem Tastendruck.
+- Nicht nerven: nur der wichtigste Zustand leuchtet, Arbeit ist gedimmt, volle Helligkeit nur bei Handlungsbedarf.
+- Kein Taster, keine Einstellungen am Gerät: Die Lampe zeigt nur an.
 
 ## 6. Oberflächen (Simulator, Doku-Seiten)
 - Farben und Schrift stehen in [brand/BRAND.md](brand/BRAND.md), die Werte in [brand/tokens.css](brand/tokens.css). Neue Seiten übernehmen genau diese Werte.
 - Dark Mode als Standard (Fläche `#141316`), hoher Kontrast, Schrift mindestens 14 px.
 - Eine Akzentfarbe (Lila `#8B2BE2`, als Text auf Dunkel `#b57cf2`), Signalfarben nur für Zustände.
 - Schrift: D-DIN, Titel in D-DIN Condensed Bold und VERSALIEN.
-- Keine Spielerei ohne Funktion. Die LED ist das Bild.
+- Formensprache wie auf der [NFC-Seite](site/nfc/index.html): Links als Zeilen, kleine Abschnittstitel in VERSALIEN, Haarlinien statt Kästen. Keine Kachel-Raster, keine Icon-Kreise, keine Verläufe.
+- Keine Spielerei ohne Funktion. Die LED ist das Bild, der Ring ist das einzige Leuchten auf der Seite.
 
 ## 7. Professionell arbeiten, sichtbar machen
 - Issues, Branches, Pull Requests, CI mit Tests und Lint, wie im echten Team (siehe [CONTRIBUTING](../CONTRIBUTING.md)).
