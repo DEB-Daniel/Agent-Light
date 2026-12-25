@@ -52,6 +52,7 @@ ALTE_ADRESSEN = {
     "https://github.com/DEB-Daniel/agent-tower": LINKS["{{HAUPTREPO}}"],
     "https://github.com/deb-daniel/agent-tower": LINKS["{{HAUPTREPO}}"],
 }
+TEXT_ENDUNGEN = {".html", ".md", ".py", ".json", ".ini", ".h", ".cpp", ".toml"}
 IGNORIEREN = shutil.ignore_patterns("__pycache__", ".pio", ".venv", "*.pyc", ".env", "devices.json", "*.db")
 
 
@@ -78,7 +79,7 @@ def bauen_starter(ziel: Path, loesungen: Path | None) -> None:
     for teil in WEGLASSEN:
         (ziel / teil).unlink(missing_ok=True)
     for datei in ziel.rglob("*"):
-        if datei.is_file() and ".git" not in datei.parts and datei.suffix in {".html", ".md", ".py", ".json", ".ini", ".h", ".cpp", ".toml"}:
+        if datei.is_file() and ".git" not in datei.parts and datei.suffix in TEXT_ENDUNGEN:
             text = datei.read_text(encoding="utf-8")
             neu_text = text
             for alt, neu in ALTE_ADRESSEN.items():
