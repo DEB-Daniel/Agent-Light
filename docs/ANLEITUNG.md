@@ -108,14 +108,12 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:7b
    ```
-3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator (und optional auf Discord).
+3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
 > **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
 >
 > **Kein eigenes Repo mit roten Builds?** Leg dir ein Test-Repo mit einem absichtlich kaputten Test an, oder probier die KI direkt mit `uv run python -m agent_light.eval` aus.
-
-Optional: Erklärung auch auf Discord. Im Discord-Kanal unter *Integrationen → Webhooks* eine URL erstellen und als `DISCORD_WEBHOOK_URL` in `.env` eintragen.
 
 ## 4. Hardware
 

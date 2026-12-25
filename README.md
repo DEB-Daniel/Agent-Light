@@ -6,7 +6,7 @@
 [![CI](https://github.com/DEB-Daniel/Agent-Light/actions/workflows/ci.yml/badge.svg)](https://github.com/DEB-Daniel/Agent-Light/actions/workflows/ci.yml)
 
 **Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.**
-Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator, auf Wunsch auch auf Discord).
+Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/Agent-Light/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/Agent-Light/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
@@ -45,8 +45,7 @@ Gestaltungsregeln: Lila gehört nur dem Agenten. Bewegung heißt „läuft“, r
 Claude Code ─(HTTP-Hook)─┐
 Gemini CLI ──(Hook)──────┤─► bridge/  (Python, läuft auf dem PC) ─WebSocket─► ESP32 + LED-Ring
 GitHub Actions ─(Poll)───┘      ├─► KI-Analyse: Ollama lokal (kostenlos) / Gemini / OpenAI / Claude
-                                ├─► Discord-Webhook (optional)
-                                └─► simulator/  (Browser, gleiches Protokoll)
+                                └─► simulator/  (Browser, gleiches Protokoll, zeigt die Erklärung)
 ```
 
 Der Mikrocontroller zeigt nur an. Logik, Schlüssel und KI bleiben auf dem PC: Das hält die Firmware klein und das Projekt sicher.
@@ -54,7 +53,7 @@ Der Mikrocontroller zeigt nur an. Logik, Schlüssel und KI bleiben auf dem PC: D
 | Ordner | Inhalt |
 |---|---|
 | [`protocol/`](protocol/schema.json) | Nachrichtenformat (JSON-Schema) |
-| [`bridge/`](bridge/) | Statusmaschine, Hooks, GitHub-Polling, KI-Analyse, Discord, Tests |
+| [`bridge/`](bridge/) | Statusmaschine, Hooks, GitHub-Polling, KI-Analyse, Tests |
 | [`simulator/`](simulator/index.html) | Web-Vorschau der LED, ersetzt die Hardware beim Entwickeln |
 | [`firmware/`](firmware/) | PlatformIO, ESP32-C3 (Ziel) und ESP8266, WS2812-Ring (Standard) oder einzelne RGB-LED |
 | [`examples/`](examples/claude-settings.json) | Hook-Konfiguration für Claude Code |
