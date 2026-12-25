@@ -69,7 +69,7 @@ Test: Claude Code starten, eine Aufgabe geben. Der Simulator wird lila gedimmt. 
 uv run python -m agent_light.install_hooks --gemini
 ```
 
-Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder kurz den Taster drückst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 
@@ -95,18 +95,6 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8787/events -ContentType ap
 
 Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](../bridge/agent_light/states.py).
 
-### Sprachansage
-
-Der ESP hat keinen Lautsprecher, dein PC schon. Wartet ein Agent auf dich, ist er fertig oder ist ein Build kaputt, sagt der PC das an („fertig“ nur nach mindestens 30 Sekunden Arbeit, damit nicht jede kurze Antwort angesagt wird), zum Beispiel „Claude wartet auf dich, agent-tower.“ Das ist ab Werk an und nutzt die Stimme deines Betriebssystems (Windows und macOS haben eine eingebaut, unter Linux `sudo apt install speech-dispatcher`). Ausprobieren:
-
-```bash
-uv run python -m agent_light.sinks_voice
-```
-
-Ausschalten mit `AGENT_LIGHT_VOICE=off` in `bridge/.env`. Im Fokus-Modus (Taster lang drücken) sagt er nur noch „wartet“ und „Build kaputt“.
-
-**Amazon Echo:** Am einfachsten koppelst du den Echo per Bluetooth mit dem PC („Alexa, koppeln“, dann am PC verbinden). Dann kommt die Ansage aus dem Echo. Den Leuchtring kann man leider nicht ansteuern, Amazon gibt ihn nicht frei. Ohne Bluetooth geht es nur über den Fremddienst [Voice Monkey](https://voicemonkey.io) (Konto nötig, je nach Tarif kostenpflichtig): Skill aktivieren, Gerät anlegen und `VOICEMONKEY_TOKEN` und `VOICEMONKEY_DEVICE` eintragen.
-
 ## 3. KI-Fehleranalyse mit Ollama (kostenlos, lokal)
 
 1. [Ollama](https://ollama.com) installieren, dann `ollama pull qwen2.5:7b` (ca. 5 GB; schwächerer Rechner: `qwen2.5:3b`).
@@ -115,7 +103,7 @@ Ausschalten mit `AGENT_LIGHT_VOICE=off` in `bridge/.env`. Im Fokus-Modus (Taster
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:7b
    ```
-3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und färbt das Licht rot (oder orange, wenn der Test nur manchmal fehlschlägt).
+3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator (und optional auf Discord).
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
 > **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
@@ -171,7 +159,6 @@ Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Be
 | Rot | GPIO 3 | D6 (GPIO 12) |
 | Grün | GPIO 4 | D7 (GPIO 13) |
 | Blau | GPIO 5 | D5 (GPIO 14) |
-| Taster | GPIO 9 (BOOT-Taste) | D3 (GPIO 0, FLASH-Taste) |
 
 Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `config.h` `RGB_COMMON_ANODE 1` setzen.
 
@@ -204,7 +191,7 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 
 - Eigene Animation bauen: [Notebook 2](../notebooks/02_animation.ipynb)
 - Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues), wie es geht steht in [CONTRIBUTING](../CONTRIBUTING.md)
-- Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/digital-engineering), Campus Göppingen
+- Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng), Campus Göppingen
 
 ## Häufige Probleme
 
