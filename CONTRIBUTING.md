@@ -9,7 +9,7 @@ Jede Hilfe ist willkommen, auch von dir, wenn du nicht im Team bist. So arbeiten
 5. **CI muss grün sein:** Lint (ruff), Tests (pytest), Firmware-Build für ESP32-C3 und ESP8266.
 6. **Review** durch jemanden aus dem Team, dann Squash-Merge nach `main`.
 
-Dein erster Beitrag? Such dir ein Issue mit dem Label [`good first issue`](https://github.com/DEB-Daniel/agent-tower/labels/good%20first%20issue) aus, schreib „Ich mach das“ als Kommentar und leg los. Forken, Branch, Pull Request: mehr braucht es nicht.
+Dein erster Beitrag? Such dir ein Issue mit dem Label [`good first issue`](https://github.com/DEB-Daniel/Agent-Light/labels/good%20first%20issue) aus, schreib „Ich mach das“ als Kommentar und leg los. Forken, Branch, Pull Request: mehr braucht es nicht.
 
 ## Lokal entwickeln
 
