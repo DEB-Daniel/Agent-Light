@@ -10,6 +10,7 @@ Alle Links auf andere Repos stehen nur hier in LINKS.
 """
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -32,9 +33,9 @@ UEBERNEHMEN = ["bridge", "firmware", "simulator", "protocol", "examples", "docs/
 # Dateien der fertigen Lösung, die es im Lern-Repo nicht geben soll
 WEGLASSEN: list[str] = []
 
-# Die Lernfassung kennt nur EINEN Agenten. Mehrere Agenten sind die Abschlussaufgabe (Notebook 8),
-# die fertige Lösung im Hauptrepo ist die Musterlösung dafür.
-EIN_AGENT = [
+# Änderungen am übernommenen Code (Datei, alt, neu). Vor allem: Die Lernfassung kennt nur EINEN Agenten.
+# Mehrere Agenten sind die Abschlussaufgabe (Notebook 8), die fertige Lösung im Hauptrepo ist die Musterlösung.
+ANPASSEN = [
     ("bridge/agent_light/sources/claude_hooks.py",
      '''    """Unteragenten teilen sich die session_id. Jeder bekommt eine eigene Quelle, sonst
     überschreibt die Arbeit des einen die offene Frage des anderen."""
@@ -44,7 +45,14 @@ EIN_AGENT = [
      '''    """Lernfassung: ein Agent, eine Quelle. Mehrere Fenster überschreiben sich gegenseitig.
     Das zu lösen ist deine Abschlussaufgabe in Notebook 8 (08_dein_projekt.ipynb)."""
     return f"agent:{tool}"'''),
-    ("bridge/tests/test_gemini.py", '["source"] == "agent:gemini:g1234567"', '["source"].startswith("agent:gemini")'),
+    # Im Lern-Repo ist PlatformIO nicht installiert, uvx holt es selbst
+    # Die Lichtsprache-Tabelle im Lern-README sieht anders aus als im Hauptrepo
+    ("bridge/tests/test_reihenfolge.py",
+     '"README.md": ["| Lila | atmet", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],',
+     '"README.md": [f\'alt="{a}\' for a in ("Lila, atmet", "Rot, blitzt", "Grün, blitzt", "Gelb, Lauflicht",\n'
+     '                                           "Lila, Lauflicht", "Blau, steht", "Weiß, blinkt")],'),
+    ("firmware/lampe.ini", "pio run -t upload", "uvx platformio run -t upload"),
+    (".gitignore", "devices.json\n", "devices.json\n.ipynb_checkpoints/\n"),
 ]
 # Alte Adressen des Hauptrepos, die im übernommenen Code noch stehen können
 ALTE_ADRESSEN = {
@@ -86,10 +94,17 @@ def bauen_starter(ziel: Path, loesungen: Path | None) -> None:
                 neu_text = neu_text.replace(alt, neu)
             if neu_text != text:
                 datei.write_text(neu_text, encoding="utf-8")
-    for datei, alt, neu in EIN_AGENT:
+    # Tests, die eine Quelle pro Sitzung erwarten (agent:gemini:g1234567), prüfen nur noch den Anfang.
+    # So laufen sie in der Lernfassung und nach der Abschlussaufgabe.
+    for test in (ziel / "bridge" / "tests").glob("test_*.py"):
+        text = test.read_text(encoding="utf-8")
+        neu_text = re.sub(r'\["source"\] == "(agent:\w+):\w+"', r'["source"].startswith("\1")', text)
+        if neu_text != text:
+            test.write_text(neu_text, encoding="utf-8")
+    for datei, alt, neu in ANPASSEN:
         text = (ziel / datei).read_text(encoding="utf-8")
         if alt not in text:
-            sys.exit(f"{datei} hat sich geändert, EIN_AGENT in starter_bauen.py anpassen.")
+            sys.exit(f"{datei} hat sich geändert, ANPASSEN in starter_bauen.py nachziehen.")
         (ziel / datei).write_text(text.replace(alt, neu), encoding="utf-8")
     for datei in (LERNPFAD / "starter").rglob("*"):
         if datei.is_file():

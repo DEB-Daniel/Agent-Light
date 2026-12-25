@@ -52,14 +52,14 @@ def filtern(log):
     return "\n".join(z for z in log.splitlines() if any(s in z.lower() for s in SIGNALE))  # LÖSUNG
     #12? behalten = []
     #12? for zeile in log.splitlines():
-    #12?     if ...:              # TODO: kommt ein Signalwort in zeile.lower() vor?
+    #12?     if False:            # TODO: False ersetzen. Kommt ein Signalwort in zeile.lower() vor?
     #12?         behalten.append(zeile)
     #12? return "\n".join(behalten)
     #3? ...   # TODO: nur Zeilen behalten, die ein Wort aus SIGNALE enthalten
 
 # %% code
 kurz = filtern(log)
-print(kurz, "\n")
+print(kurz[:1500], "\n")
 pruefe("Deutlich kürzer", len(kurz.splitlines()) < 20, f"Noch {len(kurz.splitlines())} Zeilen.")
 pruefe("Ursache noch drin", "assert 4 == 3" in kurz)
 print(f"Von {len(log)} auf {len(kurz)} Zeichen: {100 - 100 * len(kurz) / len(log):.1f} % gespart")
@@ -160,7 +160,11 @@ def auslesen(text):
     #3? ...   # TODO
 
 # %% code
-pruefe("Sauberes JSON", auslesen(antworten[0]).category == "test_failure")
+try:
+    ok = auslesen(antworten[0]).category == "test_failure"
+except Exception:
+    ok = False
+pruefe("Sauberes JSON", ok, "Schneide mit text[start:ende + 1], sonst fehlt die letzte }.")
 try:
     ok = auslesen(antworten[1]).category == "lint"
 except Exception:

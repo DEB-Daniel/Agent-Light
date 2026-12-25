@@ -78,7 +78,7 @@ Entwirf eine eigene Animation `herzschlag`: **zwei kurze Schläge**, dann Pause.
 Regeln:
 - Werte zwischen 0,1 und 1,0 (nie ganz aus)
 - genau zwei helle Spitzen pro Periode
-- eine Periode von mindestens 1000 ms. Warum so viel? WCAG zählt in *jedem* Fenster von einer Sekunde. Bei kürzerer Periode passen zwei Schläge plus der erste der nächsten Periode in eine Sekunde, das wären schon drei.
+- eine Periode von mindestens 1000 ms. Warum so viel? WCAG zählt in *jedem* Fenster von einer Sekunde. Bei deutlich kürzerer Periode passen zwei Schläge plus die beiden der nächsten Periode in eine Sekunde, das wären vier. Mit 1000 ms bleiben es sicher höchstens drei.
 
 TIPP: Ein Schlag ist ein schmales Dreieck: `max(0, 1 - abs(p - mitte) / 0.06)`. Zwei davon mit `max()` kombinieren, bei `mitte` = 0,1 und 0,3. Die Prüfung zählt nur Spitzen, die heller als 0,8 sind.
 
@@ -102,7 +102,7 @@ pruefe("Nie ganz aus", min(werte) >= 0.1 - 1e-9)
 pruefe("Nicht heller als 1", max(werte) <= 1.0 + 1e-9)
 spitzen = sum(1 for i in range(1, 400) if werte[i] > 0.8 and werte[i] >= werte[i - 1] and werte[i] > werte[i + 1])
 pruefe("Zwei Schläge", spitzen == 2, f"Gefunden: {spitzen} Spitzen über 0.8.")
-pruefe("Nicht zu schnell", periode_ms >= 1000, f"periode_ms ist {periode_ms}. Mindestens 1000, sonst sind es mehr als 3 Blitze in einer Sekunde.")
+pruefe("Nicht zu schnell", periode_ms >= 1000, f"periode_ms ist {periode_ms}. Mindestens 1000, dann sind es sicher höchstens 3 Blitze in einer Sekunde.")
 kurve(herzschlag, "herzschlag", "#FF1E1E")
 vorschau(herzschlag, "#FF1E1E", periode_ms)
 
@@ -119,11 +119,12 @@ Deine Funktionen gibt es fast 1:1 auf dem ESP. In `firmware/src/anim.h` steht `b
 case BREATHE: return 0.15f + 0.85f * (0.5f - 0.5f * cosf(2 * PI * p));
 ```
 
-Willst du `herzschlag` wirklich einbauen, brauchst du drei Stellen:
+Willst du `herzschlag` wirklich einbauen, brauchst du vier Stellen:
 
 1. `firmware/src/anim.h`: neuer Wert im `enum Anim`, in `parseAnim` und ein `case` in `level`
 2. `simulator/index.html`: dieselbe Formel in der Funktion `level`
-3. `bridge/agent_light/states.py`: einem Zustand die Animation geben
+3. `protocol/schema.json`: den neuen Namen bei `anim` eintragen
+4. `bridge/agent_light/states.py`: einem Zustand die Animation geben
 
 Dann Pull Request aufmachen. Die CI baut die Firmware und prüft, dass Simulator und Bridge zusammenpassen.
 
