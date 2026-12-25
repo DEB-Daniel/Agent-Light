@@ -74,7 +74,15 @@ Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Cl
 uv run python -m agent_light.install_hooks --gemini
 ```
 
-Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder im Simulator auf „Licht zurücksetzen“ klickst (Taste 0, für Skripte: `POST /reset`). Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder im Simulator auf „Licht zurücksetzen“ klickst (Taste 0, für Skripte: `POST /reset`). Mehrere Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+
+**Codex CLI (ChatGPT)?** Geht genauso, [Codex CLI](https://developers.openai.com/codex/cli) läuft mit einem ChatGPT-Konto:
+
+```bash
+uv run python -m agent_light.install_hooks --codex
+```
+
+Danach Codex neu starten und einmal `/hooks` eingeben: Codex führt neue Hooks erst aus, wenn du sie dort freigibst. Lila atmet, wenn Codex um Erlaubnis fragt, Grün heißt fertig. Getestet ist das bisher nur mit nachgebauten Meldungen laut Codex-Doku, nicht mit der echten Codex CLI.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 
