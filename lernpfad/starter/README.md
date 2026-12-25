@@ -1,0 +1,107 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo/logo-dunkel.svg">
+  <img alt="Agent Light · Digital Engineering · DEB" src="docs/brand/logo/logo-hell.svg" width="360">
+</picture>
+
+[![CI]({{LERNREPO}}/actions/workflows/ci.yml/badge.svg)]({{LERNREPO}}/actions/workflows/ci.yml)
+
+**Bau dir das Licht, das dir sagt, wann dein KI-Agent dich braucht. Und lern dabei, wie es funktioniert.**
+
+Lila atmen heißt „Claude wartet auf dich“, Rot blitzen heißt „Build kaputt“. Dieses Repo ist die **Lernfassung** von Agent Light: halb fertig, mit Lücken zum Selbstfüllen. Du forkst es, arbeitest dich durch neun Notebooks und hast am Ende eine Lampe auf dem Tisch, deren wichtigste Teile du selbst verstanden und gebaut hast.
+
+Gemacht von Studierenden des Studiengangs **[Digital Engineering (DEB)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** an der Hochschule Esslingen, Campus Göppingen. Die Aufgaben sind so aufgebaut wie bei uns im Studium: Theorie kurz erklärt, dann selbst rechnen und programmieren, am Ende ein offenes Projekt.
+
+**[Simulator im Browser]({{SEITE}}/simulator/)** · **[Erste Schritte](docs/01_ERSTE_SCHRITTE.md)** · **[Notebooks](notebooks/)** · **[Hardware](docs/02_HARDWARE.md)** · **[Fertige Lösung]({{HAUPTREPO}})**
+
+## In 5 Minuten starten
+
+1. Oben rechts auf **Fork** klicken. Jetzt hast du deine eigene Kopie.
+2. [uv installieren](docs/01_ERSTE_SCHRITTE.md#1-uv-installieren) (ein Befehl, holt sich Python selbst).
+3. Deinen Fork klonen und starten:
+
+```bash
+git clone https://github.com/DEIN-NAME/DEB-Agent-Light
+cd DEB-Agent-Light
+uv sync                  # richtet alles ein, 1 bis 2 Minuten
+uv run jupyter lab       # öffnet die Notebooks im Browser
+```
+
+Kein Git? Dann **Code → Download ZIP**. Mehr Hilfe, auch für VS Code und Windows: [Erste Schritte](docs/01_ERSTE_SCHRITTE.md).
+
+## Der Lernpfad
+
+| | Notebook | Darum geht es | Im Studium (DEB) |
+|---|---|---|---|
+| 0 | [Start: Dein Bausatz](notebooks/1-einfach/00_start.ipynb) | Wie die Notebooks funktionieren, Teile auswählen | |
+| 1 | [Die Lichtsprache](notebooks/1-einfach/01_lichtsprache.ipynb) | Welcher Zustand gewinnt? Farben als Zahlen, eigener Zustand | Informatik 1 · NutzerInnenverhalten |
+| 2 | [Strom und LED](notebooks/1-einfach/02_strom_und_led.ipynb) | Photonen, Vorwiderstand, reicht USB für 20 LEDs? | Elektrotechnik 1 · Elektronik |
+| 3 | [Die Datenleitung](notebooks/1-einfach/03_datenleitung.ipynb) | 24 Bit pro LED, Impulse in Mikrosekunden | Elektronik · Technische Informatik |
+| 4 | [PWM und das Auge](notebooks/1-einfach/04_pwm_und_auge.ipynb) | Dimmen durch schnelles Schalten, warum halb nicht halb hell ist | Elektronik · NutzerInnenverhalten |
+| 5 | [Licht in Bewegung](notebooks/1-einfach/05_animation.ipynb) | Atmen als Schwingung, eigener Herzschlag | Physik |
+| 6 | [Woher weiß das Licht, was Claude tut?](notebooks/1-einfach/06_hooks.ipynb) | Hooks, JSON, HTTP, Zustandsautomat | Technische Informatik |
+| 7 | [Eine KI, die Fehler erklärt](notebooks/1-einfach/07_ki_analyse.ipynb) | Logs filtern, Regeln, JSON-Schema, KI messen | KI & Data Analytics · KI-Systeme |
+| 8 | [Dein Projekt](notebooks/1-einfach/08_dein_projekt.ipynb) | Die Abschlussaufgabe: mehrere Agenten, ein Licht. Der letzte Teil ist offen. | Digitales Projekt A/B |
+
+Zusammen etwa 4 Stunden. Jedes Notebook steht für sich, du kannst also springen.
+
+### Drei Stufen, du wählst
+
+| Ordner | Für wen |
+|---|---|
+| [`notebooks/1-einfach/`](notebooks/1-einfach/) | Du hast noch nie programmiert. Das Gerüst steht, du füllst Lücken, Tipps stehen offen da. Notebook 0 bringt dir das nötige Python in 5 Minuten bei. |
+| [`notebooks/2-normal/`](notebooks/2-normal/) | Du hast schon ein paar kleine Projekte gemacht. Gleiches Gerüst, Tipps sind eingeklappt. |
+| [`notebooks/3-schwer/`](notebooks/3-schwer/) | Du programmierst gern. Nur Funktionskopf und Aufgabe, den Rest schreibst du selbst. |
+
+Die Prüfzellen sind in allen Stufen gleich. Wechseln geht jederzeit. Die Musterlösungen liegen im Branch [`loesungen`]({{LERNREPO}}/tree/loesungen/loesungen), erst selbst probieren.
+
+**Fortschritt:** Jedes Mal, wenn du in deinen Fork pushst, rechnet GitHub aus, wie viele Prüfungen schon grün sind (Tab **Actions → Fortschritt**). Lokal geht das mit `uv run python werkzeug/fortschritt.py notebooks/1-einfach` (oder deine Stufe).
+
+## Was du brauchst
+
+| Ziel | Hardware | Kosten |
+|---|---|---|
+| Notebooks und Simulator | nur deinen PC | 0 € |
+| Echtes Licht | ESP32-Board, LED-Ring, USB-Kabel | ca. 20 bis 30 € |
+| Mit Gehäuse | Zugang zu einem 3D-Drucker | ca. 2 € Filament |
+| Agent wartet auf dich | [Claude Code](https://claude.com/claude-code) (Abo) oder [Gemini CLI](https://github.com/google-gemini/gemini-cli) (kostenlos) | optional |
+
+Genaue Liste mit Links: [Voraussetzungen](docs/00_VORAUSSETZUNGEN.md). Der Bausatz ist modular: drei Boards, Ring, LED-Band oder einzelne RGB-LED, mit oder ohne Gehäuse. Was du gebaut hast, stellst du in einer einzigen Datei ein, [`firmware/lampe.ini`](firmware/lampe.ini).
+
+## Lichtsprache
+
+**Je heller, desto wichtiger.** Rot, Gelb und Grün kennst du von der Ampel, Lila gehört dem Agenten.
+
+| Licht | Bedeutung | Muster |
+| :-: | --- | --- |
+| <img src="docs/farbplan/agent_waiting.svg" width="56" alt="Lila, atmet"> | **Agent wartet auf dich** | Lila, atmet |
+| <img src="docs/farbplan/ci_failed.svg" width="56" alt="Rot, blitzt doppelt"> | **Build kaputt** | Rot, blitzt doppelt |
+| <img src="docs/farbplan/agent_done.svg" width="56" alt="Grün, blitzt einmal"> | **Agent fertig, Build grün** | Grün, blitzt einmal, dann ruhig |
+| <img src="docs/farbplan/ci_running.svg" width="56" alt="Gelb, Lauflicht"> | **Build läuft** | Gelb, Lauflicht |
+| <img src="docs/farbplan/agent_working.svg" width="56" alt="Lila, Lauflicht"> | **Agent arbeitet** | Lila, Lauflicht, gedimmt |
+| <img src="docs/farbplan/idle.svg" width="56" alt="Blau, steht still"> | **Ruhe** | Blau, ganz schwach |
+| <img src="docs/farbplan/offline.svg" width="56" alt="Weiß, blinkt"> | **Keine Verbindung** | Weiß, blinkt langsam |
+
+Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Warum es genau diese Farben sind, steht im [Farbplan](docs/FARBPLAN.md). Klebst du einen NFC-Sticker in die Lampe ([Hardware](docs/02_HARDWARE.md#extra-lichtsprache-am-handy)), zeigt dein Handy beim Dranhalten dieselbe Tabelle.
+
+## So arbeiten wir
+
+Das Repo ist aufgebaut wie unsere Projekte im Studium: **uv** für Python, **Tests** mit pytest, **CI** auf GitHub, jede Änderung über **Issue → Branch → Pull Request**. Was das ist und warum man das so macht: [So arbeiten wir](docs/03_SO_ARBEITEN_WIR.md).
+
+| Ordner | Inhalt |
+|---|---|
+| [`notebooks/`](notebooks/) | Der Lernpfad in drei Stufen |
+| [`bridge/`](bridge/) | Python-Programm auf deinem PC: Hooks, Zustände, Simulator-Server, Tests |
+| [`firmware/`](firmware/) | Code für den ESP (PlatformIO) |
+| [`simulator/`](simulator/index.html) | Das Licht im Browser, ersetzt die Hardware |
+| [`examples/`](examples/) | Beispiel für die Hook-Einstellungen von Claude Code |
+| [`docs/`](docs/) | Anleitungen |
+| [`werkzeug/`](werkzeug/) | Fortschritt prüfen |
+| [`PROJEKT.md`](PROJEKT.md) | Deine offene Aufgabe, von dir ausgefüllt |
+
+## Und dann?
+
+Dein Fork zeigt, was du gebaut hast. Er darf in deine [Bewerbung](https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben), einen Vorteil bei der Zulassung gibt es dafür aber nicht. Oder bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit und frag uns, wie es im Studium weitergeht. Alles zum Studiengang: [Digital Engineering (B.Eng.)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng).
+
+Fragen oder einen Fehler gefunden? [Issue aufmachen]({{LERNREPO}}/issues), wir antworten.
+
+Lizenz: [MIT](LICENSE). Die Modulnamen stammen aus der [Studien- und Prüfungsordnung DEB 2.0](https://www2.hs-esslingen.de/public/Bekanntmachungen/_public/Studierende/SPO/Studiengaenge/Digital%20Engineering%20DEB%20(B.Eng.)/2.0_DEB_Stand_2026-02-03_ab_SoSe2026.pdf), die Inhalte aus dem [Modulhandbuch DEB](https://www.hs-esslingen.de/fileadmin/media/Fakultaeten/wt/Studienangebot/Bachelorstudiengaenge/DEB/Modulhandbuch_DEB-V1.2.pdf).

@@ -1,0 +1,104 @@
+# Hardware: das echte Licht bauen
+
+Alle Notebooks funktionieren ohne Hardware. Wenn du das Licht wirklich auf dem Tisch haben willst, kommt hier der Weg in sechs Schritten. Rechne mit einem Abend, plus Lieferzeit.
+
+## 1. Teile aussuchen
+
+Der Bausatz ist modular: **ein Board** plus **ein Licht**, optional ein gedrucktes Gehäuse. Hast du schon etwas zu Hause, nimm das.
+
+| Teil | Empfehlung | Alternativen |
+|---|---|---|
+| Board | **ESP32 30-Pin mit USB-C** (ESP-WROOM-32, CH340C) | ESP32-C3 (Bambu Lab Controller Core, SuperMini) · D1 mini (ESP8266, Stiftleisten löten) |
+| Licht | **Seeed Grove RGB LED Ring, 20× WS2813 Mini** | LED-Band WS2812B (so viele LEDs, wie du abschneidest) · eine RGB-LED mit gemeinsamer Kathode + 3 × 220 Ω auf dem Steckbrett |
+| Kabel | Grove → 4× Dupont-Buchse, USB-C-Kabel **mit Datenleitung** | Jumperkabel |
+| Gehäuse | 3D-Druck in PLA: Sockel + Kassette schwarz, Diffusor weiß | ohne Gehäuse |
+| Extras | NFC-Sticker NTAG215 (Ø 25 mm), 4 Gummifüße Ø 10 mm | |
+
+Die Einkaufsliste mit Shop-Links steht in [Was du brauchst](00_VORAUSSETZUNGEN.md#einkaufsliste-mit-links).
+
+> Warum gerade diese Teile? Der Ring braucht keinen Lötkolben und regelt den Strom in jeder LED selbst. Das ESP32-Board hat WLAN und USB-C. Wie viel Strom das alles zieht und ob USB reicht, rechnest du in [Notebook 2](../notebooks/1-einfach/02_strom_und_led.ipynb) selbst aus.
+
+## 2. Gehäuse drucken (optional)
+
+Das Gehäuse besteht aus Sockel, Boden mit Bajonett, einer Kassette pro Board und dem Diffusor mit Gewinde. Der Diffusor wird mit 2 Wänden und 0 % Füllung gedruckt, damit das Licht weich durchscheint.
+
+Die Druckdateien bekommst du über die [fertige Lösung]({{HAUPTREPO}}). Ohne Drucker: Ring und Board einfach auf den Tisch legen, ein Blatt Papier darüber wirkt schon als Diffusor.
+
+## 3. Verkabeln
+
+**LED-Ring** (Standard): Das Grove-Kabel hat vier Adern. Rot an **5 V** (beim ESP32 heißt der Pin `VIN`), Schwarz an **GND**, Gelb (Daten) an den Daten-Pin deines Boards, Weiß bleibt frei.
+
+| Board | Daten-Pin (Standard) |
+|---|---|
+| ESP32 30-Pin | GPIO 4 (D4) |
+| ESP32-C3 | GPIO 7 |
+| D1 mini (ESP8266) | D2 (GPIO 4) |
+
+Achte auf **DIN** (Daten rein), nicht DOUT. Schaltpläne für Ring und einzelne RGB-LED: [`docs/img/`](img/).
+
+**LED-Band:** genauso wie der Ring: 5 V, GND und DIN an den Daten-Pin. Die Pfeile auf dem Band zeigen, wo die Daten hinfließen, angeschlossen wird am Anfang.
+
+**Eine RGB-LED** (Minimal-Variante): längstes Bein an GND, die drei anderen je über 220 Ω an drei Pins (Standard siehe unten). Warum Grün und Blau dann dunkler wirken als Rot, findest du in Notebook 2 heraus.
+
+Du nimmst andere Pins? Kein Problem, das stellst du im nächsten Schritt ein.
+
+## 4. Deine Lampe einstellen
+
+Weil der Bausatz modular ist, sagst du der Firmware, was du gebaut hast. Das passiert an **einer** Stelle: in der Datei [`firmware/lampe.ini`](../firmware/lampe.ini). Öffne sie in VS Code, jede Zeile ist dort erklärt.
+
+| Zeile | Was | Mögliche Werte |
+|---|---|---|
+| `board` | dein Mikrocontroller | `esp32` · `esp32c3` · `esp8266` |
+| `licht` | was leuchtet | `ring` · `band` · `rgb` |
+| `led_anzahl` | wie viele LEDs (Ring und Band) | Zahl, z. B. `20` für den Grove-Ring, oder `auto` |
+| `pin_daten` | GPIO der Datenleitung (Ring und Band) | Zahl oder `auto` (Tabelle oben) |
+| `farbfolge` | Reihenfolge der Farben | `GRB` (fast immer) · `RGB`, wenn Rot und Grün vertauscht sind |
+| `helligkeit` | hellste Stufe | `1` bis `255` oder `auto` |
+| `strom_ma` | Strombremse in Milliampere | `auto` (700) · `350` für einen alten USB-2.0-Anschluss |
+| `pin_rot`, `pin_gruen`, `pin_blau` | GPIOs der RGB-LED | Zahlen oder `auto` |
+| `langes_bein` | woran das längste Bein der RGB-LED hängt | `minus` (an GND) · `plus` (an 3,3 V) |
+
+`auto` heißt: passender Standardwert für dein Board. Im Zweifel einfach so lassen. Ein Beispiel für ein Band mit 12 LEDs am ESP32-C3:
+
+```ini
+[lampe]
+board = esp32c3
+licht = band
+led_anzahl = 12
+```
+
+Warum gerade 350 mA für USB 2.0? Das rechnest du in [Notebook 2](../notebooks/1-einfach/02_strom_und_led.ipynb) selbst aus.
+
+## 5. Firmware aufspielen
+
+**Am einfachsten: im Browser.** Öffne die [Flash-Seite]({{SEITE}}/flash/) in Chrome oder Edge, steck das Board per USB an, wähle deine Variante und klick auf „Auf das Board spielen“. Keine Installation nötig. Das geht für die Standard-Bausätze. Hast du etwas in `lampe.ini` geändert, nimm den zweiten Weg.
+
+**Selbst bauen** (mit deiner `lampe.ini`, und für die Abschlussaufgabe): Im Hauptordner deines Forks einmal
+
+```bash
+cd firmware
+uvx platformio run -t upload
+```
+
+`uvx` holt PlatformIO beim ersten Mal selbst (dauert ein paar Minuten), danach geht es schnell. Das Board und alles andere liest PlatformIO aus `lampe.ini`. Passt ein Pin nicht zum Board, bricht der Build mit einer verständlichen Meldung ab.
+
+**WLAN beim Selbstbauen:** Lass die WLAN-Zeilen leer, dann trägst du das WLAN nach dem Aufspielen im Browser ein: Flash-Seite öffnen, Board verbinden, sie erkennt die Agent-Light-Firmware und bietet an, nur das WLAN einzurichten. Oder du kopierst `firmware/src/config.example.h` nach `config.h` und trägst Name und Passwort dort ein. `config.h` lädt Git nie mit hoch, dein Passwort bleibt also auf deinem PC.
+
+## 6. Mit dem PC verbinden
+
+Das Licht zeigt nur an. Was es zeigt, entscheidet die **Bridge**, ein kleines Programm auf deinem PC (`start.bat` bzw. `sh start.sh`). Es gibt zwei Wege, wie die beiden sich finden:
+
+**A) Per USB-Kabel** (am einfachsten): Lampe am PC lassen, Bridge starten. Nach ein paar Sekunden findet die Bridge die Lampe selbst. Kein WLAN, kein Passwort. Solange die Bridge läuft, ist der USB-Anschluss belegt, zum Neu-Flashen also kurz beenden.
+
+**B) Per WLAN** (Lampe steht woanders, z. B. an einem USB-Netzteil):
+1. Nach dem Aufspielen fragt die Flash-Seite nach **WLAN-Name und Passwort**. Die landen nur auf deinem Board. Der ESP kann nur 2,4-GHz-WLAN.
+2. Bridge am PC starten. PC und Lampe müssen im selben WLAN sein.
+3. Im Simulator (http://127.0.0.1:8787) erscheint „Neues Gerät … möchte sich verbinden“. Auf **Erlauben** klicken, fertig. Ab dann erkennen sich beide wieder.
+
+Was das Licht dir ohne Verbindung sagt: **blinkt weiß** = kein WLAN, **atmet weiß** = WLAN ok, aber keine Bridge gefunden.
+
+Hakt es? [Probleme und Lösungen](04_PROBLEME.md)
+
+## Extra: Lichtsprache am Handy
+
+Klebst du einen NFC-Sticker innen an die Sockelwand und beschreibst ihn mit einer App wie „NFC Tools“ mit dem Link [{{SEITE}}/nfc/]({{SEITE}}/nfc/), zeigt dein Handy beim Dranhalten, was welche Farbe bedeutet.
