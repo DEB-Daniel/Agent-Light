@@ -45,13 +45,11 @@ ANPASSEN = [
      '''    """Lernfassung: ein Agent, eine Quelle. Mehrere Fenster überschreiben sich gegenseitig.
     Das zu lösen ist deine Abschlussaufgabe in Notebook 8 (08_dein_projekt.ipynb)."""
     return f"agent:{tool}"'''),
-    # Im Lern-Repo ist PlatformIO nicht installiert, uvx holt es selbst
     # Die Lichtsprache-Tabelle im Lern-README sieht anders aus als im Hauptrepo
     ("bridge/tests/test_reihenfolge.py",
      '"README.md": ["| Lila | atmet", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],',
      '"README.md": [f\'alt="{a}\' for a in ("Lila, atmet", "Rot, blitzt", "Grün, blitzt", "Gelb, Lauflicht",\n'
      '                                           "Lila, Lauflicht", "Blau, steht", "Weiß, blinkt")],'),
-    ("firmware/lampe.ini", "pio run -t upload", "uvx platformio run -t upload"),
     (".gitignore", "devices.json\n", "devices.json\n.ipynb_checkpoints/\n"),
 ]
 # Alte Adressen des Hauptrepos, die im übernommenen Code noch stehen können
