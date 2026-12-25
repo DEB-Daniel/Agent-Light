@@ -16,7 +16,7 @@ Ein Bausatz zum Selbermachen zu Hause, gebaut von Studierenden des Studiengangs 
 |---|---|---|
 | Nur ausprobieren (Simulator, Notebooks) | 0 € | 2 bis 30 min |
 | Lokale KI-Fehleranalyse mit [Ollama](https://ollama.com) | 0 € | 15 min, ca. 2 bis 5 GB Download |
-| Echtes Licht: ESP32-C3 + LED-Ring, [im Browser flashen](https://deb-daniel.github.io/Agent-Light/flash/) | ca. 5 bis 15 € | ein Abend + Lieferzeit |
+| Echtes Licht: ESP32 + LED-Ring, [im Browser flashen](https://deb-daniel.github.io/Agent-Light/flash/) | ca. 15 bis 30 € | ein Abend + Lieferzeit |
 | Ein KI-Agent im Terminal: Claude Code, Gemini CLI oder Codex CLI (ChatGPT) | Claude/ChatGPT: Abo, Gemini CLI: kostenlos, **optional** | 2 min |
 
 Ohne Claude Code funktioniert alles andere trotzdem: Demo, Builds von GitHub, KI-Analyse, und jedes eigene Skript kann das Licht über `POST /events` steuern.
@@ -79,13 +79,13 @@ Ohne uv geht auch `pip install -r bridge/requirements.txt` und `python -m agent_
 
 Claude Code verbinden: `uv run python -m agent_light.install_hooks` (ohne uv: venv aktivieren, dann `python -m …`) trägt die Hooks ein (deine Einstellungen bleiben erhalten). Ab jetzt leuchtet der Simulator, sobald Claude arbeitet oder dich fragt. Für die kostenlose [Gemini CLI](https://github.com/google-gemini/gemini-cli): `--gemini` anhängen, für [Codex CLI](https://developers.openai.com/codex/cli) (ChatGPT): `--codex`. Alle drei nutzen dieselbe Lichtsprache.
 
-Mit ESP-Gerät im WLAN: Firmware [im Browser flashen](https://deb-daniel.github.io/Agent-Light/flash/), WLAN dort eintragen, im Simulator auf „Erlauben“ klicken. Die Bridge findet das Gerät von selbst, kein Token abtippen. Einstellungen wie Repos und KI-Anbieter stehen in `bridge/.env` (Vorlage: `.env.example`).
+Mit Lampe im WLAN: Firmware [im Browser flashen](https://deb-daniel.github.io/Agent-Light/flash/), WLAN dort eintragen, im Simulator auf „Erlauben“ klicken. Die Lampe findet die Bridge von selbst, kein Token abtippen. Einstellungen wie Repos und KI-Anbieter stehen in `bridge/.env` (Vorlage: `.env.example`).
 
 Bonus: Claude kann das Licht auch selbst steuern, über MCP, eine Art Steckdose, mit der KI-Assistenten Werkzeuge benutzen. Den Befehl dafür (`claude mcp add …`) gibt `install_hooks` am Ende fertig aus, dann kann Claude dich mit lila Licht rufen, wenn es eine Entscheidung braucht.
 
 Wie gut ist die KI? `uv run python -m agent_light.eval` legt ihr 20 typische Build-Fehler vor und zählt, wie oft sie die Ursache richtig erkennt. So lassen sich Modelle ehrlich vergleichen.
 
-Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:7b` (schwächerer Laptop: `qwen2.5:3b`), fertig. Kein API-Key (Zugangsschlüssel für einen Online-Dienst) nötig.
+Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:3b` (stärkerer PC: `qwen2.5:7b`, trifft öfter), fertig. Kein API-Key (Zugangsschlüssel für einen Online-Dienst) nötig.
 
 Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bauanleitung](docs/ANLEITUNG.md).
 
@@ -95,11 +95,11 @@ Wer Agent Light baut, hat ein bisschen von allem gemacht, was im Studiengang Dig
 
 | Im Projekt | Im Studium |
 |---|---|
-| Firmware für den ESP32, LED-Ring, Schaltplan | Elektrotechnik, Embedded Systems (Computer in Geräten) |
-| Bridge in Python, WebSocket, Tests, CI | Programmieren, Software-Projekte im Team |
-| KI-Fehleranalyse, Eval mit echten Zahlen | Künstliche Intelligenz, Daten |
-| Gehäuse in CAD, 3D-Druck | Konstruktion, Produktentwicklung |
-| Lichtsprache, Farben, Bedienung | Nutzerverhalten, Ergonomie |
+| Firmware für den ESP32, LED-Ring, Schaltplan | Elektrotechnik 1 und 2, Elektronik, Technische Informatik |
+| Bridge in Python, WebSocket, Tests, CI | Informatik 1 und 2, Produktentwicklung 1 |
+| KI-Fehleranalyse, Eval mit echten Zahlen | KI & Data Analytics 1, KI-Systeme |
+| Gehäuse in CAD, 3D-Druck | Konstruieren und Entwerfen 1 und 2 |
+| Lichtsprache, Farben, Bedienung | NutzerInnenverhalten |
 
 **Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Zulassungsfrei, also ohne NC. Einschreibung fürs Wintersemester ab Ende April. Alles Aktuelle, Bewerbung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
 

@@ -56,7 +56,7 @@ def main() -> None:
     lan = host != "127.0.0.1"
     print(f"\nAgent Light Bridge: http://localhost:{port}")
     if lan:
-        print(f"Im WLAN unter {local_ip()}:{port}. Gerät mit config.h: BRIDGE_TOKEN \"{token}\"")
+        print(f"Im WLAN unter {local_ip()}:{port}. Lampe mit config.h: BRIDGE_TOKEN \"{token}\"")
         print("Windows fragt evtl. nach der Firewall: „Private Netzwerke“ erlauben.\n")
     os.environ.setdefault("AGENT_LIGHT_DEVICES", "devices.json")
     os.environ.setdefault("AGENT_LIGHT_SETTINGS", "settings.json")
