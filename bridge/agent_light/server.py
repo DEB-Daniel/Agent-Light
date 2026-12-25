@@ -4,6 +4,7 @@ Endpunkte
   POST /hooks/claude   rohes Claude-Code-Hook-JSON (/hooks/gemini für Gemini CLI)
   POST /events         generisches Event {"source","state","detail"} (z.B. aus Skripten/CI)
   POST /demo           Messe-Demo abspielen
+  POST /reset          Licht zurücksetzen (alle Zustände vergessen)
   POST /analyze        CI-Log per KI analysieren (Demo/Eval)
   GET  /state          aktueller Frame + alle Quellen (Debug)
   GET  /devices        gekoppelte und wartende Geräte; POST /devices/allow, /devices/forget
@@ -36,6 +37,7 @@ from .sources.github_poll import GitHubPoller, Run, fetch_failed_log
 
 log_ = logging.getLogger("agent_light")
 SIM_DIR = Path(__file__).resolve().parents[2] / "simulator"
+FONT_DIR = Path(__file__).resolve().parents[2] / "docs" / "site" / "fonts"  # D-DIN für den Simulator
 
 
 def is_local(host: str) -> bool:
@@ -86,7 +88,7 @@ class Analyst:
             return None
         self.history.add(repo, a.category, a.failing_test, a.summary)
         self.last = {"repo": repo, **a.model_dump()}
-        if still_current():  # inzwischen neuer Build oder quittiert? Dann Licht nicht mehr anfassen
+        if still_current():  # inzwischen neuer Build? Dann Licht nicht mehr anfassen
             self.engine.set(f"ci:{repo}", "ci_failed", a.summary)  # auch ein wackelnder Test ist erst mal rot
         if self.webhook:
             try:
@@ -159,7 +161,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
             log_.warning("Logs von %s nicht abrufbar: %s", run.repo, e)
             return
         await analyst.handle(run.repo, text, f"{run.name} @ {run.branch} ({run.sha})", run.url,
-                             # gleicher Run und noch nicht per Taster quittiert
+                             # gleicher Run und noch rot
                              still_current=lambda: poller._seen.get(run.repo, (None,))[0] == run.id
                              and f"ci:{run.repo}" in engine.entries)
         await hub.push()
@@ -245,8 +247,21 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         t = demo_task.get("t")
         if t and not t.done():
             return {"ok": True, "running": True}
+        for src in (demo.AGENT, demo.CI):  # alte Demo-Reste weg, sonst verdeckt z. B. ein rotes Build alles
+            engine.clear(src)
         demo_task["t"] = asyncio.create_task(demo.play(engine.set, hub.push, max(0.1, speed)))
         return {"ok": True, "running": True, "steps": len(demo.STORY)}
+
+    @app.post("/reset")
+    async def reset(request: Request, authorization: str | None = Header(None)):
+        """Licht zurücksetzen, z. B. wenn Claude hart beendet wurde und das Lila stehen bleibt."""
+        check(authorization, request)
+        t = demo_task.get("t")
+        if t and not t.done():
+            t.cancel()
+        engine.reset()
+        f = await hub.push()
+        return {"ok": True, "light": f["light"]["state"]}
 
     @app.post("/analyze")
     async def analyze_log(body: AnalyzeIn, request: Request, authorization: str | None = Header(None)):
@@ -330,5 +345,12 @@ def create_app(engine: Engine | None = None, token: str | None = None,
     @app.get("/")
     async def index():
         return FileResponse(SIM_DIR / "index.html")
+
+    @app.get("/fonts/{name}")
+    async def font(name: str):
+        f = FONT_DIR / name
+        if f.suffix != ".otf" or f.parent != FONT_DIR or not f.is_file():
+            raise HTTPException(404)
+        return FileResponse(f, media_type="font/otf")
 
     return app

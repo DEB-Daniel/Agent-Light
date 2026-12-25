@@ -37,6 +37,17 @@ def test_question_and_abort():
     assert light(c) == "idle"
     hook(c, "StopFailure")                   # z. B. Limit erreicht: nachsehen
     assert light(c) == "agent_waiting"
+    hook(c, "UserPromptSubmit")              # nächste Aufgabe löscht das Lila
+    assert light(c) == "agent_working"
+
+
+def test_reset_clears_stuck_light():
+    """Claude hart beendet (kein SessionEnd): Lila bliebe stehen, Zurücksetzen hilft."""
+    c = client()
+    hook(c, "StopFailure")
+    c.post("/events", json={"source": "ci:x", "state": "ci_failed"})
+    assert c.post("/reset").json()["light"] == "idle"
+    assert light(c) == "idle"
 
 
 def test_late_pre_tool_use_does_not_hide_waiting():
@@ -206,7 +217,13 @@ def test_simulator_buttons_work_from_localhost_without_token():
     app = create_app(Engine(), token="geheim", tick_s=0, provider=None, repos=[])
     pc = TestClient(app, client=("127.0.0.1", 5000), base_url="http://localhost:8787")
     lan = TestClient(app, client=("192.168.1.23", 5000))
-    for path, body in [("/demo?speed=100", None),
+    for path, body in [("/demo?speed=100", None), ("/reset", None),
                        ("/events", {"source": "ci:x", "state": "ci_passed"})]:
         assert pc.post(path, json=body).status_code == 200, path
         assert lan.post(path, json=body).status_code == 401, path
+
+
+def test_simulator_font_is_served():
+    c = client()
+    assert c.get("/fonts/D-DIN.otf").status_code == 200
+    assert c.get("/fonts/..%2Fapp.js").status_code == 404
