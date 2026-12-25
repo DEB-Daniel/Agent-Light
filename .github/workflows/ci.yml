@@ -41,6 +41,7 @@ jobs:
       matrix:
         env: [esp32c3, esp8266]
         led: [rgb, strip]
+        include: [{env: esp32, led: strip}, {env: esp32, led: rgb}]
     defaults: {run: {working-directory: firmware}}
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +51,24 @@ jobs:
       - run: pio run -e ${{ matrix.env }}
         env:
           PLATFORMIO_BUILD_FLAGS: ${{ matrix.led == 'rgb' && '-DLED_RGB' || '' }}
+  lampe-ini:
+    name: Einstellungen in lampe.ini
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: firmware}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install platformio
+      - name: Band mit eigenem Pin baut
+        run: |
+          sed -i -E 's/^licht = .*/licht = band/; s/^led_anzahl = .*/led_anzahl = 60/; s/^pin_daten = .*/pin_daten = 18/; s/^farbfolge = .*/farbfolge = RGB/' lampe.ini
+          pio run
+      - name: Unmöglicher Pin gibt eine verständliche Meldung
+        run: |
+          sed -i -E 's/^pin_daten = .*/pin_daten = 34/' lampe.ini
+          ! pio run > log.txt 2>&1
+          grep "lampe.ini: pin_daten geht auf diesem Board nicht" log.txt
   flash-page:
     name: Flash-Seite (alle Firmware-Dateien)
     runs-on: ubuntu-latest

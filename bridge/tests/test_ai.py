@@ -54,7 +54,7 @@ def test_analyze_endpoint_sets_light_and_history():
     assert c.get("/state").json()["frame"]["light"]["state"] == "ci_failed"
     c.post("/analyze", json={"log": LOG, "repo": "linus/proj"})
     assert "test_add" in fake.calls[1]          # Verlauf landet im zweiten Prompt
-    assert c.get("/state").json()["frame"]["light"]["state"] == "ci_flaky"
+    assert c.get("/state").json()["frame"]["light"]["state"] == "ci_failed"  # wackelnd ist auch rot
 
 
 def test_analyze_without_provider():

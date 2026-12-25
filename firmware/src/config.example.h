@@ -1,3 +1,4 @@
+// Nur für WLAN. Board, Pins und LEDs stehen in ../lampe.ini.
 // Kopieren nach config.h und anpassen. config.h wird nicht committet.
 // Alles leer lassen geht auch: WLAN dann im Browser einrichten, Bridge wird automatisch
 // gesucht (mDNS) und das Gerät per Klick im Simulator gekoppelt.
@@ -7,22 +8,3 @@
 #define BRIDGE_HOST    ""               // leer = automatisch suchen, sonst IP des PCs
 #define BRIDGE_PORT    8787
 #define BRIDGE_TOKEN   ""               // leer = per Klick koppeln, sonst Token aus der Bridge
-
-// Pins (Standard: ESP32-C3 DevKit / ESP8266 D1 mini)
-#if defined(ESP32)
-  #define PIN_R 3
-  #define PIN_G 4
-  #define PIN_B 5
-  #define PIN_STRIP 7     // Datenleitung WS2812 (GPIO 8 meiden: Boot-Pin und Onboard-LED)
-  #define PIN_BUTTON 9    // BOOT-Taste, kann direkt als Taster dienen
-  #define PIN_BUZZER 10
-#else
-  #define PIN_R 12        // D6
-  #define PIN_G 13        // D7
-  #define PIN_B 14        // D5
-  #define PIN_STRIP 4     // D2
-  #define PIN_BUTTON 0    // D3 / FLASH-Taste
-  #define PIN_BUZZER 5    // D1
-#endif
-#define RGB_COMMON_ANODE 0  // 1 bei gemeinsamer Anode (+), 0 bei gemeinsamer Kathode (GND)
-#define USE_BUZZER 0

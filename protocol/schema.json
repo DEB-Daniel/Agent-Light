@@ -2,11 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agent-light/protocol/v1",
   "title": "Agent Light Protokoll v1",
-  "description": "Nachrichten zwischen Bridge und Gerät/Simulator über WebSocket (/ws). Bridge -> Gerät: frame. Gerät -> Bridge: hello, button.",
+  "description": "Nachrichten zwischen Bridge und Gerät/Simulator über WebSocket (/ws). Bridge -> Gerät: frame. Gerät -> Bridge: hello.",
   "oneOf": [
     {"$ref": "#/$defs/frame"},
-    {"$ref": "#/$defs/hello"},
-    {"$ref": "#/$defs/button"}
+    {"$ref": "#/$defs/hello"}
   ],
   "$defs": {
     "light": {
@@ -27,15 +26,8 @@
         "v": {"const": 1},
         "type": {"const": "frame"},
         "seq": {"type": "integer"},
-        "light": {"$ref": "#/$defs/light", "description": "Gewinner nach Priorität. Eine einzelne RGB-LED zeigt nur das."},
-        "zones": {
-          "type": "object",
-          "description": "Für Streifen im Split-Modus: linke Hälfte Agents, rechte Hälfte CI.",
-          "properties": {"agent": {"$ref": "#/$defs/light"}, "ci": {"$ref": "#/$defs/light"}}
-        },
-        "agents": {"type": "array", "items": {"$ref": "#/$defs/light"}, "description": "Ein Eintrag pro Agent-Session (Segment-Modus)."},
+        "light": {"$ref": "#/$defs/light", "description": "Gewinner nach Priorität. Der ganze Ring zeigt nur das."},
         "sound": {"enum": ["none", "chirp", "alarm"]},
-        "focus": {"type": "boolean"},
         "reason": {"type": "string", "description": "Kurzer Text für Anzeige/Log"}
       }
     },
@@ -44,15 +36,10 @@
       "required": ["v", "type"],
       "properties": {
         "v": {"const": 1}, "type": {"const": "hello"},
-        "device": {"type": "string"}, "fw": {"type": "string"},
+        "device": {"type": "string"}, "id": {"type": "string", "description": "Geräte-ID fürs Koppeln"}, "fw": {"type": "string"},
         "leds": {"type": "integer", "minimum": 1},
         "mode": {"enum": ["single", "split", "segments"]}
       }
-    },
-    "button": {
-      "type": "object",
-      "required": ["v", "type", "press"],
-      "properties": {"v": {"const": 1}, "type": {"const": "button"}, "press": {"enum": ["short", "long"]}}
     }
   }
 }

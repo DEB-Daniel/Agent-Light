@@ -25,8 +25,7 @@ def test_waiting_beats_everything():
     f = e.frame()
     assert f["light"]["state"] == "agent_waiting"
     assert f["light"]["color"] == "#8B2BE2"
-    assert f["zones"]["ci"]["state"] == "ci_failed"
-    assert [a["state"] for a in f["agents"]] == ["agent_working", "agent_waiting"]
+    assert "zones" not in f and "agents" not in f  # ganzer Ring, keine Hälften mehr
     assert f["sound"] == "chirp"
 
 
@@ -38,39 +37,26 @@ def test_ttl_expires_done():
     assert e.frame()["light"]["state"] == "idle"
 
 
-def test_short_press_acks_waiting_then_failed():
+def test_nothing_shouts_forever():
+    """Alter roter Build oder abgeschossenes Terminal: irgendwann zeigt die Lampe wieder den Rest."""
     e, c = mk()
-    e.set("ci:repo", "ci_failed")
-    e.set("agent:a", "agent_waiting")
-    assert e.button("short") == "ack:agent:a"
-    f = e.frame()
-    assert f["light"]["state"] == "ci_failed"  # Frage quittiert, jetzt gewinnt CI rot
-    e.button("short")
-    assert e.frame()["light"]["state"] == "idle"
+    e.set("ci:a/b", "ci_failed")
+    e.set("agent:tot", "agent_waiting")
+    c.t += 14 * 60
+    assert any(x["state"] == "ci_failed" for x in e.snapshot())
+    c.t += 3 * 3600
+    e.set("agent:b", "agent_working")
+    assert e.frame()["light"]["state"] == "agent_working"
 
 
-def test_acked_waiting_is_silent():
-    e, _ = mk()
-    e.set("agent:a", "agent_waiting")
-    e.button("short")
-    e.set("agent:a", "agent_working")
-    assert e.frame()["sound"] == "none"
-
-
-def test_focus_mode_filters_agent_segments():
-    e, _ = mk()
-    e.set("agent:a", "agent_working")
-    e.button("long")
-    assert e.frame()["agents"] == []
-
-
-def test_focus_mode_hides_noncritical():
-    e, _ = mk()
-    e.set("ci:repo", "ci_running")
-    assert e.button("long") == "focus_on"
-    assert e.frame()["light"]["state"] == "idle"
-    e.set("agent:a", "agent_waiting")
-    assert e.frame()["light"]["state"] == "agent_waiting"
+def test_done_is_visible_while_others_work():
+    e, c = mk()
+    e.set("agent:a", "agent_done")
+    e.set("agent:b", "agent_working")
+    e.set("ci:x", "ci_running")
+    assert e.frame()["light"]["state"] == "agent_done"
+    c.t += 9
+    assert e.frame()["light"]["state"] == "ci_running"
 
 
 def test_same_priority_newest_wins():
@@ -81,9 +67,11 @@ def test_same_priority_newest_wins():
     assert e.frame()["reason"].startswith("agent:a")
 
 
-def test_flaky_stays_until_next_build():
-    t = [0.0]
-    e = Engine(clock=lambda: t[0])
-    e.set("ci:a/b", "ci_flaky")
-    t[0] = 24 * 3600
-    assert e.frame()["light"]["state"] == "ci_flaky"
+
+
+def test_reset_forgets_everything():
+    e, _ = mk()
+    e.set("agent:a", "agent_waiting")
+    e.set("ci:repo", "ci_failed")
+    e.reset()
+    assert e.frame()["light"]["state"] == "idle"
