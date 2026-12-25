@@ -123,7 +123,7 @@ Claude-Sitzungen auf claude.ai/code laufen nicht auf deinem PC. Sie melden sich 
 2. Bridge neu starten.
 3. `bridge/cloud-einrichtung.txt` öffnen. Dort stehen die drei Einträge für deine Cloud-Umgebung auf claude.ai/code: eine Umgebungsvariable, die erlaubte Domain `ntfy.sh` und eine Zeile fürs Setup-Skript. Sie gelten für neue Sitzungen.
 
-Das Licht atmet lila, wenn Claude in der Cloud um Erlaubnis fragt oder dir eine Auswahl zeigt. Stellt es eine Frage nur im Text, blitzt es grün wie bei „fertig“. Ohne Konto erlaubt ntfy 250 Meldungen am Tag pro IP-Adresse, deshalb wird nur gemeldet, wenn sich etwas ändert.
+Das Licht atmet lila, wenn Claude in der Cloud um Erlaubnis fragt oder dir eine Auswahl zeigt. Stellt es eine Frage nur im Text, blitzt es grün wie bei „fertig“. ntfy erlaubt 250 Meldungen am Tag pro IP-Adresse, deshalb wird nur gemeldet, wenn sich etwas ändert. Vermutlich teilen sich viele Cloud-Sitzungen eine Adresse, dann kann ntfy auch früher ablehnen. Abgelehnte Meldungen werden mit immer längeren Pausen nachgeholt (30 Sekunden bis 15 Minuten), solange die Cloud-Sitzung läuft.
 
 Abschalten: die drei Einträge in der Cloud löschen und `AGENT_LIGHT_NTFY_TOPIC` in `bridge/.env` leeren.
 
