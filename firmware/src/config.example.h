@@ -17,7 +17,6 @@
   #ifndef PIN_STRIP
   #define PIN_STRIP 4     // Datenleitung LED-Ring (GPIO 6–11 sind der Flash: nie benutzen)
   #endif
-  #define PIN_BUTTON 0    // BOOT-Taste
   #define PIN_BUZZER 23
 #elif defined(ESP32)
   #define PIN_R 3
@@ -26,7 +25,6 @@
   #ifndef PIN_STRIP
   #define PIN_STRIP 7     // Datenleitung WS2812 (GPIO 8 meiden: Boot-Pin und Onboard-LED)
   #endif
-  #define PIN_BUTTON 9    // BOOT-Taste, kann direkt als Taster dienen
   #define PIN_BUZZER 10
 #else
   #define PIN_R 12        // D6
@@ -35,7 +33,6 @@
   #ifndef PIN_STRIP
   #define PIN_STRIP 4     // D2
   #endif
-  #define PIN_BUTTON 0    // D3 / FLASH-Taste
   #define PIN_BUZZER 5    // D1
 #endif
 #define RGB_COMMON_ANODE 0  // 1 bei gemeinsamer Anode (+), 0 bei gemeinsamer Kathode (GND)

@@ -61,7 +61,9 @@ uv run python -m agent_light.install_hooks --project . # oder nur für ein Proje
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
-Test: Claude Code starten, eine Aufgabe geben. Der Simulator wird lila gedimmt. Fragt Claude nach einer Erlaubnis, atmet das Licht lila.
+Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Desktop-App. Sitzungen in der Cloud und auf anderen Rechnern kommen nicht an. Läuft die Bridge nicht, arbeitet Claude Code normal weiter.
+
+Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claude nach einer Erlaubnis, atmet es hell lila, und am Ende blitzt es grün. Alle Farben stehen im [Farbplan](FARBPLAN.md).
 
 **Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
 
@@ -94,18 +96,6 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8787/events -ContentType ap
 ```
 
 Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](../bridge/agent_light/states.py).
-
-### Sprachansage
-
-Der ESP hat keinen Lautsprecher, dein PC schon. Wartet ein Agent auf dich, ist er fertig oder ist ein Build kaputt, sagt der PC das an („fertig“ nur nach mindestens 30 Sekunden Arbeit, damit nicht jede kurze Antwort angesagt wird), zum Beispiel „Claude wartet auf dich, agent-tower.“ Das ist ab Werk an und nutzt die Stimme deines Betriebssystems (Windows und macOS haben eine eingebaut, unter Linux `sudo apt install speech-dispatcher`). Ausprobieren:
-
-```bash
-uv run python -m agent_light.sinks_voice
-```
-
-Ausschalten mit `AGENT_LIGHT_VOICE=off` in `bridge/.env`. Im Fokus-Modus (Taster lang drücken) sagt er nur noch „wartet“ und „Build kaputt“.
-
-**Amazon Echo:** Am einfachsten koppelst du den Echo per Bluetooth mit dem PC („Alexa, koppeln“, dann am PC verbinden). Dann kommt die Ansage aus dem Echo. Den Leuchtring kann man leider nicht ansteuern, Amazon gibt ihn nicht frei. Ohne Bluetooth geht es nur über den Fremddienst [Voice Monkey](https://voicemonkey.io) (Konto nötig, je nach Tarif kostenpflichtig): Skill aktivieren, Gerät anlegen und `VOICEMONKEY_TOKEN` und `VOICEMONKEY_DEVICE` eintragen.
 
 ## 3. KI-Fehleranalyse mit Ollama (kostenlos, lokal)
 
@@ -146,19 +136,19 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-> Die Firmware ist noch auf 8 LEDs, ESP32-C3 und ESP8266 eingestellt. Der 20er-Ring und das ESP32-Board kommen mit dem nächsten Firmware-Update.
+> Board A mit dem 20er-Ring ist fertig eingestellt (`esp32` in `platformio.ini`), du baust die Firmware dafür selbst. Die Flash-Seite im Browser kennt bisher nur ESP32-C3 und ESP8266 mit 8 LEDs.
 
 ### Standard: LED-Ring
 
 ![Schaltplan LED-Ring](img/schaltplan-streifen.svg)
 
-| Signal | ESP32-C3 | ESP8266 (D1 mini) |
-|---|---|---|
-| Daten (DIN) | GPIO 7 | D2 (GPIO 4) |
-| 5 V | 5V / VBUS | 5V |
-| GND | GND | GND |
+| Signal | ESP32 (30-Pin) | ESP32-C3 | ESP8266 (D1 mini) |
+|---|---|---|---|
+| Daten (DIN) | GPIO 4 (D4) | GPIO 7 | D2 (GPIO 4) |
+| 5 V | VIN (5 V vom USB) | 5V / VBUS | 5V |
+| GND | GND | GND | GND |
 
-Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt die Helligkeit, damit USB reicht (`STRIP_MAX_BRIGHTNESS`). Mehr als 16 LEDs brauchen ein eigenes 5-V-Netzteil.
+Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`LED_MAX_MA`), damit reicht USB auch für den 20er-Ring.
 
 > Der ESP liefert 3,3 V auf der Datenleitung, der Ring erwartet eigentlich mehr. Mit kurzen Kabeln klappt das fast immer. Flackert es, hilft der 330-Ω-Widerstand vor DIN oder ein Pegelwandler (74AHCT125).
 
@@ -171,7 +161,6 @@ Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Be
 | Rot | GPIO 3 | D6 (GPIO 12) |
 | Grün | GPIO 4 | D7 (GPIO 13) |
 | Blau | GPIO 5 | D5 (GPIO 14) |
-| Taster | GPIO 9 (BOOT-Taste) | D3 (GPIO 0, FLASH-Taste) |
 
 Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `config.h` `RGB_COMMON_ANODE 1` setzen.
 
@@ -187,13 +176,20 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 4. Flashen:
    ```bash
    cd firmware
-   pio run -e esp32c3 -t upload
+   pio run -e esp32 -t upload
    ```
-   Für die einzelne RGB-LED in `platformio.ini` bei `build_flags` die Zeile `-DLED_RGB` einkommentieren, für einen größeren Ring `-DLED_COUNT=12`. Für den ESP8266 `-e esp8266` statt `-e esp32c3`.
+   `esp32` ist Board A mit 20 LEDs. Für die anderen Boards `-e esp32c3` oder `-e esp8266`, dort sind 8 LEDs eingestellt (ändern mit `-DLED_COUNT=20` bei `build_flags` in `platformio.ini`). Für die einzelne RGB-LED dort die Zeile `-DLED_RGB` einkommentieren.
 5. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
 
+### Am USB-Kabel betreiben (ohne WLAN)
+
+Steckt die Lampe am PC, auf dem die Bridge läuft, brauchst du kein WLAN, kein Token und kein „Erlauben“. Bridge starten (`start.bat` bzw. `start.sh`), nach ein paar Sekunden findet sie die Lampe selbst. Ohne Bridge blinkt oder atmet das Licht weiß.
+
+- Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `pio device monitor` die Bridge beenden.
+- Mit `AGENT_LIGHT_SERIAL` in `bridge/.env` legst du den Anschluss fest (z. B. `COM6`), `off` schaltet das Kabel ab.
+
 Wird das Board nicht gefunden:
-- **Windows:** Beim D1 mini (ESP8266) fehlt oft der CH340-Treiber. Beim ESP32-C3 reicht der eingebaute Treiber.
+- **Windows:** Beim ESP32 (Board A) und beim D1 mini (ESP8266) fehlt oft der CH340-Treiber. Beim ESP32-C3 reicht der eingebaute Treiber.
 - **Linux:** Dich zur Gruppe `dialout` hinzufügen (`sudo usermod -aG dialout $USER`, dann neu anmelden).
 - **Upload hängt:** BOOT-Taste gedrückt halten, kurz RESET drücken, BOOT loslassen, nochmal hochladen.
 - Manche USB-Kabel laden nur und übertragen keine Daten. Anderes Kabel probieren.
@@ -215,7 +211,7 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 | „Erlauben“ erscheint nicht im Simulator | Simulator unter `http://localhost:8787` öffnen. Findet der ESP die Bridge nicht (mDNS wird von manchen Routern blockiert), die PC-IP als `BRIDGE_HOST` in `config.h` eintragen. |
 | Nach dem Neu-Flashen kommt das Gerät nicht mehr rein | Normal: Es hat einen neuen Schlüssel. Im Simulator erscheint es wieder mit „Erlauben“. Vergleiche den Code mit dem im seriellen Monitor. |
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |
-| Claude Code ändert das Licht nicht | Claude Code nach `install_hooks` neu starten. Läuft die Bridge auf einem anderen Port? Dann `--url` angeben. |
+| Claude Code ändert das Licht nicht | Läuft die Bridge überhaupt? Sonst Claude Code nach `install_hooks` neu starten. Läuft sie auf einem anderen Port? Dann `--url` angeben. |
 | Farben vertauscht | RGB-LED anders belegt: Pins in `config.h` tauschen. Ring: `NEO_GRB` in `led_driver.h` auf `NEO_RGB` ändern. |
 | LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? `RGB_COMMON_ANODE 1` setzen. |
 | KI-Analyse sehr langsam | Kleineres Modell nehmen (`qwen2.5:3b`) oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |

@@ -26,7 +26,6 @@
 #include "store.h"
 
 #define FW_VERSION "0.2.0"
-#define MAX_AGENTS 8
 
 #ifdef LED_RGB
 RgbPwmDriver driver;   // Minimal-Variante: eine RGB-LED
@@ -35,8 +34,7 @@ StripDriver driver;    // Standard: WS2812-Ring
 #endif
 
 WebSocketsClient ws;
-Light top, zoneAgent, zoneCi, agents[MAX_AGENTS];
-int agentCount = 0;
+Light top;                       // wichtigster Zustand, der ganze Ring zeigt ihn
 bool connected = false;
 uint32_t lastSeen = 0;
 uint32_t lastUsb = 0;            // letzte Nachricht der Bridge über das USB-Kabel (0 = noch keine)
@@ -45,9 +43,6 @@ bool bridgeFound = false;        // Adresse kam per mDNS (dann bei Problemen neu
 uint32_t wsSince = 0;
 String deviceId, deviceKey;
 improv::SerialSetup improvSerial;
-// Anzeige-Modus bei Streifen: 0 = alles eine Farbe, 1 = geteilt (Agent | CI), 2 = Segment pro Agent
-// Standard: der ganze Ring zeigt den wichtigsten Zustand, wie im Simulator.
-uint8_t mode = 0;
 
 // ---------- Frame lesen ----------
 static void hexToRgb(const char* h, Light& L) {
@@ -87,14 +82,6 @@ static void onFrame(JsonDocument& doc) {
   char before[24];
   strlcpy(before, top.state, sizeof(before));
   readLight(doc["light"], top);
-  readLight(doc["zones"]["agent"], zoneAgent);
-  readLight(doc["zones"]["ci"], zoneCi);
-  JsonArrayConst arr = doc["agents"].as<JsonArrayConst>();
-  agentCount = 0;
-  for (JsonVariantConst a : arr) {
-    if (agentCount >= MAX_AGENTS) break;
-    readLight(a, agents[agentCount++]);
-  }
   if (strcmp(before, top.state) != 0) {
     Serial.printf("Zustand: %s, LED %02X%02X%02X, %d %%\n", top.state, top.r, top.g, top.b, (int)(top.brightness * 100 + 0.5f));
     beep(doc["sound"] | "none");
@@ -106,7 +93,7 @@ static String helloMessage() {
   JsonDocument hello;
   hello["v"] = 1; hello["type"] = "hello"; hello["device"] = DEVICE_NAME; hello["id"] = deviceId;
   hello["fw"] = FW_VERSION; hello["leds"] = driver.count();
-  hello["mode"] = driver.count() == 1 ? "single" : (mode == 2 ? "segments" : (mode == 1 ? "split" : "single"));
+  hello["mode"] = "single";
   String s; serializeJson(hello, s);
   return s;
 }
@@ -139,26 +126,6 @@ static void onWsEvent(WStype_t type, uint8_t* payload, size_t len) {
   }
 }
 
-// ---------- Taster: kurz = quittieren, 2 s = Fokus-Modus ----------
-static void sendButton(const char* press) {
-  if (!connected) return;
-  String s = String("{\"v\":1,\"type\":\"button\",\"press\":\"") + press + "\"}";
-  ws.sendTXT(s);
-}
-
-static void handleButton() {
-  static bool wasDown = false;
-  static uint32_t downAt = 0, lastChange = 0;
-  bool down = digitalRead(PIN_BUTTON) == LOW;   // INPUT_PULLUP: gedrückt = LOW
-  uint32_t now = millis();
-  if (down != wasDown && now - lastChange > 30) { // 30 ms Entprellung
-    lastChange = now;
-    wasDown = down;
-    if (down) downAt = now;
-    else sendButton(now - downAt >= 2000 ? "long" : "short");
-  }
-}
-
 // ---------- Demo (Build-Flag LED_DEMO) ----------
 // Ohne Bridge: alle Zustände der Lichtsprache nacheinander auf dem ganzen Ring,
 // Helligkeit wie bridge/agent_light/states.py, Farben aus led_colors.h. Kommt die Bridge, zeigt sie wieder ihren Zustand.
@@ -170,8 +137,6 @@ struct DemoLook { const char* name; Anim anim; uint16_t period; float brightness
 static const DemoLook DEMO[] = {
   {"agent_waiting", BREATHE, 1500, 1.0f},
   {"ci_failed", DOUBLE_FLASH, 3000, 1.0f},
-  {"agent_error", BLINK, 1000, 1.0f},
-  {"ci_flaky", BREATHE, 2500, 0.5f},
   {"ci_running", CHASE, 1600, 0.3f},
   {"agent_working", CHASE, 2000, 0.25f},
   {"agent_done", FLASH_THEN_DIM, 2000, 1.0f},
@@ -218,19 +183,7 @@ static void render() {
 #endif
   }
   int n = driver.count();
-  for (int i = 0; i < n; i++) {
-    if (isOffline || n == 1 || mode == 0) { paint(i, isOffline ? offline : top, t, i, n); continue; }
-    if (mode == 1) {                              // linke Hälfte Agents, rechte Hälfte CI
-      int half = n / 2;
-      if (i < half) paint(i, zoneAgent, t, i, half);
-      else paint(i, zoneCi, t, i - half, n - half);
-    } else {                                      // Segmente pro Agent, letzte LED = CI
-      if (i == n - 1) { paint(i, zoneCi, t, 0, 1); continue; }
-      if (agentCount == 0) { paint(i, zoneAgent, t, i, n - 1); continue; }
-      int seg = i * agentCount / (n - 1);
-      paint(i, agents[seg], t, i, n - 1);
-    }
-  }
+  for (int i = 0; i < n; i++) paint(i, isOffline ? offline : top, t, i, n);
   driver.show();
 }
 
@@ -265,7 +218,6 @@ void setup() {
 #endif
   Serial.begin(115200);
   driver.begin();
-  pinMode(PIN_BUTTON, INPUT_PULLUP);
   WiFi.mode(WIFI_STA);
   deviceId = store::deviceId();
   deviceKey = store::key();
@@ -304,7 +256,6 @@ void loop() {
     wsStarted = false;
   }
   if (connected) wsSince = millis();
-  handleButton();
   static uint32_t lastRender = 0;
   if (millis() - lastRender >= 20) {   // 50 Bilder pro Sekunde
     lastRender = millis();
