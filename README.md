@@ -101,7 +101,9 @@ Wer Agent Light baut, hat ein bisschen von allem gemacht, was im Studiengang Dig
 | Gehäuse in CAD, 3D-Druck | Konstruieren und Entwerfen 1 und 2 |
 | Lichtsprache, Farben, Bedienung | NutzerInnenverhalten |
 
-**Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Zulassungsfrei, also ohne NC. Einschreibung fürs Wintersemester ab Ende April. Alles Aktuelle, Bewerbung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
+Du willst dein Hobby zum Beruf machen? DEB ist zulassungsfrei, du schreibst dich direkt ein, ohne NC und ohne Auswahlverfahren. Der Bausatz zeigt dir vorher, ob DEB zu dir passt. Bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit oder schick uns den Link zu deinem Repo.
+
+**Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Einschreibung fürs Wintersemester ab Ende April. Alles Aktuelle, Einschreibung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
 
 Fragen zum Projekt oder zum Studium? Schreib uns ein [Issue](https://github.com/DEB-Daniel/Agent-Light/issues), das ist ein Beitrag im Fragen-Bereich auf GitHub (kostenloses Konto nötig). Wir antworten.
 
