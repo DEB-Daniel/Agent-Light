@@ -25,7 +25,7 @@ from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocke
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import demo, discovery, sinks_discord
+from . import demo, discovery, sinks_discord, sinks_serial
 from .ai import providers
 from .ai.analysis import Analysis, analyze
 from .ai.history import History
@@ -102,7 +102,7 @@ class Hub:
     def __init__(self, engine: Engine):
         self.engine = engine
         self.clients: set[WebSocket] = set()
-        self.devices: dict[WebSocket, dict] = {}
+        self.devices: dict[object, dict] = {}   # WebSocket oder USB-Lampe -> Angaben des Geräts
         self._last: str = ""
 
     def _frame_key(self, f: dict) -> str:
@@ -136,7 +136,8 @@ class Hub:
 
 def create_app(engine: Engine | None = None, token: str | None = None,
                tick_s: float = 0.5, provider="env", repos: list[str] | None = None,
-               pairing: Pairing | None = None, announce_port: int | None = None) -> FastAPI:
+               pairing: Pairing | None = None, announce_port: int | None = None,
+               serial_port: str = "off") -> FastAPI:
     engine = engine or Engine()
     token = token if token is not None else os.environ.get("AGENT_LIGHT_TOKEN", "")
     hub = Hub(engine)
@@ -180,6 +181,8 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         tasks = [asyncio.create_task(ticker())] if tick_s > 0 else []
         if repos:
             tasks.append(asyncio.create_task(poller.run_forever()))
+        if serial_port and serial_port != "off":
+            tasks.append(asyncio.create_task(sinks_serial.SerialLamp(hub, serial_port).run_forever()))
         stop_announce = await discovery.announce(announce_port) if announce_port else None
         yield
         for t in tasks:
@@ -212,6 +215,8 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         state, known = mapper.to_state(payload)
         if known:
             src = claude_hooks.source_id(payload, tool)
+            if claude_hooks.is_late(payload, engine.entries.get(src), engine.clock()):
+                return Response(status_code=200)
             if state is None:
                 engine.clear(src)
             else:

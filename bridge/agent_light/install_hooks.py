@@ -21,19 +21,24 @@ from pathlib import Path
 from .sources import gemini_hooks
 from .sources.claude_hooks import MAP
 
-URL = "http://localhost:8787/hooks/claude"
+URL = "http://127.0.0.1:8787/hooks/claude"
 
 
-def hook(url: str = URL) -> dict:
-    return {"type": "http", "url": url, "timeout": 2,
-            "headers": {"Authorization": "Bearer $AGENT_LIGHT_TOKEN"},
-            "allowedEnvVars": ["AGENT_LIGHT_TOKEN"]}
+def hook(url: str = URL, event: str = "") -> dict:
+    """curl im Hintergrund statt HTTP-Hook: Läuft die Bridge nicht, wartet Windows bei jedem
+    Verbindungsversuch etwa 2 s. Ein HTTP-Hook würde damit jeden Schritt von Claude ausbremsen
+    und eine Fehlermeldung zeigen. So merkt man eine ausgeschaltete Bridge gar nicht."""
+    h = {"type": "command", "shell": "bash", "timeout": 3,
+         "command": f"curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- {url} >/dev/null 2>&1 || true"}
+    if event != "SessionEnd":   # beim Beenden würde ein Hintergrund-Hook mit abgebrochen
+        h["async"] = True
+    return h
 
 
 # Alle Events, die die Bridge versteht: die Tabelle MAP plus Notification (wird extra ausgewertet)
-EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
-          "PostToolBatch", "SubagentStart", "PermissionRequest", "PermissionDenied", "Notification",
-          "Elicitation", "ElicitationResult", "Stop", "StopFailure", "SessionEnd"]
+EVENTS = ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
+          "SubagentStart", "PermissionRequest", "PermissionDenied", "Notification",
+          "Elicitation", "ElicitationResult", "Stop", "StopFailure", "Interrupt", "SessionEnd"]
 assert set(EVENTS) == set(MAP) | {"Notification"}, "EVENTS und MAP passen nicht zusammen"
 
 
@@ -43,12 +48,13 @@ def events() -> list[str]:
 
 def example(url: str = URL) -> dict:
     """Inhalt von examples/claude-settings.json (ein Test hält beides gleich)."""
-    return {"hooks": {ev: [{"hooks": [hook(url)]}] for ev in events()}}
+    return {"hooks": {ev: [{"hooks": [hook(url, ev)]}] for ev in events()}}
 
 
 def _ours(h: dict, url: str) -> bool:
-    return h.get("type") == "http" and h.get("url", "").endswith("/hooks/claude") and (
-        h.get("url") == url or "localhost" in h.get("url", "") or "127.0.0.1" in h.get("url", ""))
+    """Unser Hook, auch in der alten Form (type "http")."""
+    target = h.get("url", "") if h.get("type") == "http" else h.get("command", "")
+    return "/hooks/claude" in target and (url in target or "localhost" in target or "127.0.0.1" in target)
 
 
 # ---------- Gemini CLI: nur Befehls-Hooks, darum ein kleines Weiterleit-Skript ----------
@@ -78,16 +84,17 @@ def install(settings: dict, url: str = URL, gemini: bool = False) -> tuple[dict,
     """Trägt fehlende Hooks ein. Gibt (neue Einstellungen, Anzahl neu) zurück."""
     s = json.loads(json.dumps(settings))  # tiefe Kopie
     hooks = s.setdefault("hooks", {})
-    ours, new, evs = ((_ours_gemini, gemini_hook(url), gemini_hooks.EVENTS) if gemini
-                      else (_ours, hook(url), events()))
-    added = 0
-    for ev in evs:
-        groups = hooks.setdefault(ev, [])
-        if any(ours(h, url) for g in groups for h in g.get("hooks", [])):
-            continue
-        groups.append({"hooks": [new]})
-        added += 1
-    return s, added
+    evs = gemini_hooks.EVENTS if gemini else events()
+    ours = _ours_gemini if gemini else _ours
+    want = {ev: gemini_hook(url) if gemini else hook(url, ev) for ev in evs}
+    present = {ev: [h for g in groups for h in g.get("hooks", []) if ours(h, url)] for ev, groups in hooks.items()}
+    if {ev: hs for ev, hs in present.items() if hs} == {ev: [h] for ev, h in want.items()}:
+        return s, 0
+    s, _ = remove(s, url, gemini)      # veraltete Einträge ersetzen
+    hooks = s.setdefault("hooks", {})
+    for ev, h in want.items():
+        hooks.setdefault(ev, []).append({"hooks": [h]})
+    return s, len(want)
 
 
 def remove(settings: dict, url: str = URL, gemini: bool = False) -> tuple[dict, int]:
@@ -139,7 +146,7 @@ def main(argv: list[str] | None = None) -> None:
     if a.gemini and not a.remove:
         print("Gemini CLI neu starten, dann reagiert das Licht.")
     elif not a.remove:
-        print("Claude Code neu starten, dann reagiert das Licht.")
+        print("Reagiert das Licht nicht sofort: die Claude-Sitzung einmal neu starten.")
         print("\nBonus: Claude darf dich selbst rufen (MCP), in allen Projekten:")
         print(f'  claude mcp add --scope user agent-light -- "{sys.executable}" -m agent_light.mcp_server')
 

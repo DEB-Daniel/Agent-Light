@@ -1,8 +1,8 @@
 """Übersetzt Claude-Code-Hook-Events in Agent-Zustände.
 
 Claude Code schickt bei jedem Hook ein JSON mit u.a. `hook_event_name`,
-`session_id` und `cwd`. Wir tragen in den Hook-Einstellungen einen HTTP-Hook
-ein, der dieses JSON an POST /hooks/claude schickt (examples/claude-settings.json).
+`session_id` und `cwd`. Wir tragen in den Hook-Einstellungen einen kleinen
+curl-Befehl ein, der dieses JSON an POST /hooks/claude schickt (examples/claude-settings.json).
 """
 from __future__ import annotations
 
@@ -10,21 +10,23 @@ import os
 
 # Hook-Event -> neuer Zustand (None = Agent aus der Liste entfernen)
 MAP: dict[str, str | None] = {
-    "SessionStart": "agent_working",
     "UserPromptSubmit": "agent_working",
     "PreToolUse": "agent_working",
     "PostToolUse": "agent_working",
     "PostToolUseFailure": "agent_working",
     "SubagentStart": "agent_working",
-    "PostToolBatch": "agent_working",
     "PermissionDenied": "agent_working",
     "PermissionRequest": "agent_waiting",
     "Elicitation": "agent_waiting",
     "ElicitationResult": "agent_working",
     "Stop": "agent_done",
-    "StopFailure": "agent_waiting",  # abgebrochen: du musst nachsehen
+    "StopFailure": "agent_waiting",   # Abbruch (z. B. Limit erreicht): du musst nachsehen
+    "Interrupt": None,                # du hast selbst mit Esc gestoppt
     "SessionEnd": None,
 }
+
+# Diese Werkzeuge sind selbst eine Frage an dich
+ASKING_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
 
 # idle_prompt fehlt absichtlich: kommt ~60 s nach "Stop" und hieße sonst dauerhaft "braucht dich"
 WAITING_NOTIFICATIONS = {"permission_prompt", "elicitation_dialog",
@@ -51,6 +53,15 @@ def to_state(payload: dict) -> tuple[str | None, bool]:
         if ntype in WAITING_NOTIFICATIONS or (not ntype and "permission" in msg):
             return "agent_waiting", True
         return None, False
+    if ev == "PreToolUse" and payload.get("tool_name") in ASKING_TOOLS:
+        return "agent_waiting", True
     if ev in MAP:
         return MAP[ev], True
     return None, False
+
+
+def is_late(payload: dict, entry, now: float) -> bool:
+    """Die Hooks laufen im Hintergrund und können sich überholen: PreToolUse kommt direkt vor
+    PermissionRequest. Trifft es danach ein, darf es "wartet auf dich" nicht überschreiben."""
+    return (payload.get("hook_event_name") == "PreToolUse" and entry is not None
+            and entry.state == "agent_waiting" and now - entry.since < 1.5)

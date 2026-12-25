@@ -26,6 +26,19 @@ def test_remove_leaves_only_foreign_hooks():
     assert n == len(ih.EVENTS) and back == mine
 
 
+def test_old_http_hooks_are_replaced():
+    old = {"type": "http", "url": "http://localhost:8787/hooks/claude", "timeout": 2}
+    mine = {"hooks": {"SessionStart": [{"hooks": [old]}], "Stop": [{"hooks": [old]}]}}
+    s, n = ih.install(mine)
+    assert n and "SessionStart" not in s["hooks"] and s == ih.example()
+
+
+def test_hooks_never_slow_claude_down():
+    for ev, groups in ih.example()["hooks"].items():
+        h = groups[0]["hooks"][0]
+        assert h["command"].endswith("|| true") and h.get("async", False) == (ev != "SessionEnd")
+
+
 def test_cli_writes_backup(tmp_path, capsys):
     target = tmp_path / ".claude" / "settings.local.json"
     target.parent.mkdir()
