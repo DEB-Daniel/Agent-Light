@@ -27,15 +27,15 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 
 | Licht | Muster | Bedeutung | Quelle |
 |---|---|---|---|
-| Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Claude-Code-Hook |
+| Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
 | Rot | blitzt doppelt | Build kaputt | GitHub + KI |
-| Gelb | Lauflicht | Build läuft | GitHub Actions |
-| Lila | dunkles Lauflicht | Agent arbeitet | Claude-Code-Hook |
 | Grün | blitzt einmal, dann ruhig | Fertig: Agent fertig oder Build grün | Hook / GitHub |
+| Gelb | Lauflicht | Build läuft | GitHub Actions |
+| Lila | dunkles Lauflicht | Agent arbeitet | Hook des Agenten |
 | Blau | steht still, ganz schwach | Ruhe, nichts zu tun | – |
 | Weiß | blinkt / atmet | Keine Verbindung: blinkt = kein WLAN, atmet = PC nicht gefunden | Lampe |
 
-Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Lila ist immer der Agent. Vergessen, was eine Farbe heißt? Handy seitlich an die Lampe halten: Der NFC-Tag öffnet die [Farbübersicht](https://deb-daniel.github.io/Agent-Light/nfc/). Zum Ausprobieren gibt es die [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/Agent-Light/#h-licht) und den [Simulator](https://deb-daniel.github.io/Agent-Light/simulator/). Bleibt Lila nach einem Absturz stehen: im Simulator „Licht zurücksetzen“ (Taste 0), sonst geht es nach zwei Stunden von selbst aus.
+Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Lila ist immer der Agent. Warum es genau diese Farben sind, steht im [Farbplan](docs/FARBPLAN.md). Vergessen, was eine Farbe heißt? Handy seitlich an die Lampe halten: Der NFC-Tag öffnet die [Farbübersicht](https://deb-daniel.github.io/Agent-Light/nfc/). Zum Ausprobieren gibt es die [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/Agent-Light/#h-licht) und den [Simulator](https://deb-daniel.github.io/Agent-Light/simulator/). Bleibt Lila nach einem Absturz stehen: im Simulator „Licht zurücksetzen“ (Taste 0), sonst geht es nach zwei Stunden von selbst aus.
 
 Gestaltungsregeln: Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“. Blinken nur, wenn du handeln musst. Muster statt nur Farbe, damit es auch bei Rot-Grün-Schwäche funktioniert.
 
