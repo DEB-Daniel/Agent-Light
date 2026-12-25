@@ -139,7 +139,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-> Board A mit dem 20er-Ring ist fertig eingestellt (`esp32` in `platformio.ini`). Auf der Flash-Seite im Browser gilt: Das ESP32 DevKit bekommt die Fassung für 20 LEDs, ESP32-C3 und ESP8266 die für 8 LEDs.
+> Board A mit dem 20er-Ring ist fertig eingestellt. Auf der Flash-Seite im Browser gilt: Das ESP32 DevKit bekommt die Fassung für 20 LEDs, ESP32-C3 und ESP8266 die für 8 LEDs.
 
 ### Standard: LED-Ring
 
@@ -151,7 +151,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 | 5 V | VIN (5 V vom USB) | 5V / VBUS | 5V |
 | GND | GND | GND | GND |
 
-Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`LED_MAX_MA`), damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `platformio.ini` bei `build_flags` `-DLED_MAX_MA=350` ergänzen.
+Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`strom_ma` in `lampe.ini`), damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `lampe.ini` `strom_ma = 350` eintragen.
 
 > Der ESP liefert 3,3 V auf der Datenleitung, der Ring erwartet eigentlich mehr. Mit kurzen Kabeln klappt das fast immer. Flackert es, hilft der 330-Ω-Widerstand vor DIN oder ein Pegelwandler (74AHCT125).
 
@@ -159,13 +159,13 @@ Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Be
 
 ![Schaltplan RGB-LED](img/schaltplan-rgb-led.svg)
 
-| Signal | ESP32-C3 | ESP8266 (D1 mini) |
-|---|---|---|
-| Rot | GPIO 3 | D6 (GPIO 12) |
-| Grün | GPIO 4 | D7 (GPIO 13) |
-| Blau | GPIO 5 | D5 (GPIO 14) |
+| Signal | ESP32 (30-Pin) | ESP32-C3 | ESP8266 (D1 mini) |
+|---|---|---|---|
+| Rot | GPIO 25 | GPIO 3 | D6 (GPIO 12) |
+| Grün | GPIO 26 | GPIO 4 | D7 (GPIO 13) |
+| Blau | GPIO 27 | GPIO 5 | D5 (GPIO 14) |
 
-Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `config.h` `RGB_COMMON_ANODE 1` setzen.
+Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `firmware/lampe.ini` `langes_bein = plus` eintragen.
 
 ### Flashen
 
@@ -174,15 +174,30 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 **Selbst bauen** (wenn du die Firmware ändern willst):
 
 1. [PlatformIO](https://platformio.org/install/cli) installieren (oder die VS-Code-Erweiterung).
-2. *Nur für WLAN, am USB-Kabel überspringen:* `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
-3. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
-4. Flashen:
+2. In [`firmware/lampe.ini`](../firmware/lampe.ini) eintragen, was du gebaut hast. Nur diese eine Datei, jede Zeile ist dort erklärt:
+
+   | Einstellung | Werte | Standard (`auto`) |
+   |---|---|---|
+   | `board` | `esp32`, `esp32c3`, `esp8266` | voreingestellt: `esp32` |
+   | `licht` | `ring`, `band`, `rgb` | voreingestellt: `ring` |
+   | `led_anzahl` | 1 bis 300 | Ring am ESP32 DevKit 20, an den anderen 8, Band 30 |
+   | `pin_daten` | GPIO-Nummer | ESP32 DevKit 4, ESP32-C3 7, ESP8266 4 (D2) |
+   | `farbfolge` | `GRB`, `RGB` | voreingestellt: `GRB` |
+   | `helligkeit` | 1 bis 255 | ESP32 DevKit 255, andere 128 |
+   | `strom_ma` | Milliampere für alle LEDs | 700 |
+   | `pin_rot`, `pin_gruen`, `pin_blau` | GPIO-Nummern, nur für `rgb` | siehe Tabelle zur RGB-LED |
+   | `langes_bein` | `minus`, `plus`, nur für `rgb` | voreingestellt: `minus` |
+
+   Geht ein Pin auf deinem Board nicht, sagt dir das schon der Build.
+3. *Nur für WLAN, am USB-Kabel überspringen:* `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
+4. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
+5. Hochladen:
    ```bash
    cd firmware
-   pio run -e esp32 -t upload
+   pio run -t upload
    ```
-   `esp32` ist Board A mit 20 LEDs. Für die anderen Boards `-e esp32c3` oder `-e esp8266`, dort sind 8 LEDs eingestellt (ändern mit `-DLED_COUNT=20` bei `build_flags` in `platformio.ini`). Für die einzelne RGB-LED dort die Zeile `-DLED_RGB` einkommentieren.
-5. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
+   Ein anderes Board als in `lampe.ini` geht einmalig mit `-e esp32`, `-e esp32c3` oder `-e esp8266`.
+6. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
 
 ### Am USB-Kabel betreiben (ohne WLAN)
 
@@ -217,5 +232,5 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |
 | Claude Code ändert das Licht nicht | Läuft die Bridge überhaupt? Sonst Claude Code nach `install_hooks` neu starten. Läuft sie auf einem anderen Port? Dann `--url` angeben. |
 | Farben vertauscht | RGB-LED anders belegt: Pins in `config.h` tauschen. Ring: `NEO_GRB` in `led_driver.h` auf `NEO_RGB` ändern. |
-| LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? `RGB_COMMON_ANODE 1` setzen. |
+| LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? In `lampe.ini` `langes_bein = plus` eintragen und neu hochladen. |
 | KI-Analyse sehr langsam | Kleineres Modell nehmen (`qwen2.5:3b`) oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |
