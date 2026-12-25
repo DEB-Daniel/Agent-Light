@@ -5,8 +5,13 @@
 #include <WebSocketsClient.h>
 #if defined(ESP32)
   #include <WiFi.h>
-  #define DEVICE_NAME "esp32c3"
-  #define CHIP_NAME "ESP32-C3"
+  #if defined(CONFIG_IDF_TARGET_ESP32C3)
+    #define DEVICE_NAME "esp32c3"
+    #define CHIP_NAME "ESP32-C3"
+  #else
+    #define DEVICE_NAME "esp32"
+    #define CHIP_NAME "ESP32"
+  #endif
 #else
   #include <ESP8266WiFi.h>
   #define DEVICE_NAME "esp8266"
@@ -15,6 +20,7 @@
 #include "settings.h"
 #include "anim.h"
 #include "led_driver.h"
+#include "led_colors.h"
 #include "discover.h"
 #include "improv.h"
 #include "store.h"
@@ -55,7 +61,10 @@ static void readLight(JsonVariantConst j, Light& L) {
     strlcpy(L.state, st, sizeof(L.state));
     L.since = millis();
   }
-  hexToRgb(j["color"] | "#2F6FD6", L);
+  if (!ledColorFor(L.state, L.r, L.g, L.b)) {   // bekannter Zustand: reine LED-Farbe
+    hexToRgb(j["color"] | "#2F6FD6", L);         // sonst Bildschirmfarbe, gamma-korrigiert
+    L.r = ledGamma(L.r); L.g = ledGamma(L.g); L.b = ledGamma(L.b);
+  }
   L.anim = parseAnim(j["anim"] | "solid");
   int period = j["period_ms"] | 1000;
   L.period = period < 100 ? 100 : (period > 60000 ? 60000 : period);
@@ -127,10 +136,46 @@ static void handleButton() {
   }
 }
 
+// ---------- Demo (Build-Flag LED_DEMO) ----------
+// Ohne Bridge: alle Zustände der Lichtsprache nacheinander auf dem ganzen Ring,
+// Helligkeit wie bridge/agent_light/states.py, Farben aus led_colors.h. Kommt die Bridge, zeigt sie wieder ihren Zustand.
+#ifdef LED_DEMO
+#ifndef LED_DEMO_MS
+#define LED_DEMO_MS 6000
+#endif
+struct DemoLook { const char* name; Anim anim; uint16_t period; float brightness; };
+static const DemoLook DEMO[] = {
+  {"agent_waiting", BREATHE, 1500, 1.0f},
+  {"ci_failed", DOUBLE_FLASH, 3000, 1.0f},
+  {"agent_error", BLINK, 1000, 1.0f},
+  {"ci_flaky", BREATHE, 2500, 0.5f},
+  {"ci_running", CHASE, 1600, 0.3f},
+  {"agent_working", CHASE, 2000, 0.25f},
+  {"agent_done", FLASH_THEN_DIM, 2000, 1.0f},
+  {"ci_passed", FLASH_THEN_DIM, 2000, 1.0f},
+  {"idle", SOLID, 1000, 0.05f},
+};
+static void demoLight(Light& L, uint32_t t) {
+  static int last = -1;
+  static uint32_t since = 0;
+  const int n = sizeof(DEMO) / sizeof(DEMO[0]);
+  int i = (t / LED_DEMO_MS) % n;
+  if (i != last) { last = i; since = t; Serial.printf("Demo: %s\n", DEMO[i].name); }
+  const DemoLook& d = DEMO[i];
+  ledColorFor(d.name, L.r, L.g, L.b);
+  L.anim = d.anim; L.period = d.period; L.brightness = d.brightness; L.since = since;
+}
+#endif
+
 // ---------- Rendern ----------
 static void paint(int i, const Light& L, uint32_t t, int idx, int n) {
-  // Gleiche Rechnung wie im Simulator: linear, mit 3 % Mindesthelligkeit
+  // Gleiche Rechnung wie im Simulator: linear, mit 3 % Mindesthelligkeit.
+  // LED_FULL_BRIGHTNESS (Test): Helligkeit der Bridge ignorieren, nur die Animation zählt.
+#ifdef LED_FULL_BRIGHTNESS
+  float k = fmaxf(0.03f, level(L, t, idx, n));
+#else
   float k = fmaxf(0.03f, L.brightness * level(L, t, idx, n));
+#endif
   driver.set(i, (uint8_t)(L.r * k), (uint8_t)(L.g * k), (uint8_t)(L.b * k));
 }
 
@@ -145,6 +190,9 @@ static void render() {
     bool wifi = WiFi.status() == WL_CONNECTED;
     offline.r = offline.g = offline.b = 255; offline.brightness = 0.3f;
     offline.anim = wifi ? BREATHE : BLINK; offline.period = wifi ? 3000 : 5000;
+#ifdef LED_DEMO
+    demoLight(offline, t);
+#endif
   }
   int n = driver.count();
   for (int i = 0; i < n; i++) {

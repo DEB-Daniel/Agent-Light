@@ -36,19 +36,37 @@ class RgbPwmDriver : public LedDriver {
 #ifndef LED_COUNT
 #define LED_COUNT 8
 #endif
-#if LED_COUNT > 16
-#error "Mehr als 16 LEDs brauchen ein eigenes 5-V-Netzteil, USB reicht nicht."
-#endif
 #ifndef STRIP_MAX_BRIGHTNESS
-#define STRIP_MAX_BRIGHTNESS 128   // Obergrenze 0–255: WS2812 sind sehr hell, USB liefert max. 500 mA
+#define STRIP_MAX_BRIGHTNESS 128   // Obergrenze 0–255: WS2812 sind sehr hell
 #endif
-// WS2812/NeoPixel-Ring oder -Streifen (Standard)
+#ifndef LED_MAX_MA
+#define LED_MAX_MA 700             // Strombudget der LEDs über USB, Rest bleibt für den ESP
+#endif
+#ifndef LED_MA_PER_CHANNEL
+#define LED_MA_PER_CHANNEL 16      // WS2812/WS2813 Mini: 16 mA je Farbkanal bei 255
+#endif
+// WS2812/NeoPixel-Ring oder -Streifen (Standard).
+// Strombremse: Wäre ein Bild teurer als LED_MAX_MA, wird es als Ganzes gedimmt.
+// Farben bleiben so bei voller Helligkeit, nur viel Weiß auf vielen LEDs wird gebremst.
 class StripDriver : public LedDriver {
   Adafruit_NeoPixel px{LED_COUNT, PIN_STRIP, NEO_GRB + NEO_KHZ800};
+  uint8_t buf[LED_COUNT][3] = {};
  public:
   void begin() override { px.begin(); px.setBrightness(STRIP_MAX_BRIGHTNESS); px.clear(); px.show(); }
   int count() const override { return LED_COUNT; }
-  void set(int i, uint8_t r, uint8_t g, uint8_t b) override { px.setPixelColor(i, r, g, b); }
-  void show() override { px.show(); }
+  void set(int i, uint8_t r, uint8_t g, uint8_t b) override {
+    if (i < 0 || i >= LED_COUNT) return;
+    buf[i][0] = r; buf[i][1] = g; buf[i][2] = b;
+  }
+  void show() override {
+    uint32_t sum = 0;
+    for (int i = 0; i < LED_COUNT; i++) sum += buf[i][0] + buf[i][1] + buf[i][2];
+    // geschätzter Strom in mA = Summe/255 * mA je Kanal * Helligkeitsgrenze/255
+    float ma = sum / 255.f * LED_MA_PER_CHANNEL * STRIP_MAX_BRIGHTNESS / 255.f;
+    float f = ma > LED_MAX_MA ? LED_MAX_MA / ma : 1.f;
+    for (int i = 0; i < LED_COUNT; i++)
+      px.setPixelColor(i, (uint8_t)(buf[i][0] * f), (uint8_t)(buf[i][1] * f), (uint8_t)(buf[i][2] * f));
+    px.show();
+  }
 };
 #endif
