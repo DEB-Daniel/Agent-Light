@@ -164,7 +164,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-> Board A mit dem 20er-Ring ist fertig eingestellt. Auf der Flash-Seite im Browser gilt: Das ESP32 DevKit bekommt die Fassung für 20 LEDs, ESP32-C3 und ESP8266 die für 8 LEDs.
+> Der 20er-Ring ist für alle drei Boards fertig eingestellt, auch auf der Flash-Seite im Browser. Ein kleinerer Ring leuchtet auch, für saubere Bewegungen trägst du seine LED-Anzahl in `lampe.ini` ein.
 
 ### Standard: LED-Ring
 
@@ -198,18 +198,18 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 
 **Selbst bauen** (wenn du die Firmware ändern willst):
 
-1. [PlatformIO](https://platformio.org/install/cli) installieren (oder die VS-Code-Erweiterung).
+1. Du brauchst nur [uv](https://docs.astral.sh/uv/getting-started/installation/), es holt PlatformIO beim ersten Aufruf selbst. Wer lieber klickt, nimmt die [VS-Code-Erweiterung von PlatformIO](https://platformio.org/install/ide?install=vscode).
 2. In [`firmware/lampe.ini`](../firmware/lampe.ini) eintragen, was du gebaut hast. Nur diese eine Datei, jede Zeile ist dort erklärt:
 
    | Einstellung | Werte | Standard (`auto`) |
    |---|---|---|
    | `board` | `esp32`, `esp32c3`, `esp8266` | voreingestellt: `esp32` |
    | `licht` | `ring`, `band`, `rgb` | voreingestellt: `ring` |
-   | `led_anzahl` | 1 bis 300 | Ring am ESP32 DevKit 20, an den anderen 8, Band 30 |
+   | `led_anzahl` | 1 bis 300 | Ring 20, Band 10 |
    | `pin_daten` | GPIO-Nummer | ESP32 DevKit 4, ESP32-C3 7, ESP8266 4 (D2) |
    | `farbfolge` | `GRB`, `RGB` | voreingestellt: `GRB` |
    | `helligkeit` | 1 bis 255 | ESP32 DevKit 255, andere 128 |
-   | `strom_ma` | Milliampere für alle LEDs | 700 |
+   | `strom_ma` | Milliampere für alle LEDs | ESP32 DevKit 700, andere 350 |
    | `pin_rot`, `pin_gruen`, `pin_blau` | GPIO-Nummern, nur für `rgb` | siehe Tabelle zur RGB-LED |
    | `langes_bein` | `minus`, `plus`, nur für `rgb` | voreingestellt: `minus` |
 
@@ -219,16 +219,16 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 5. Hochladen:
    ```bash
    cd firmware
-   pio run -t upload
+   uvx platformio run -t upload
    ```
    Ein anderes Board als in `lampe.ini` geht einmalig mit `-e esp32`, `-e esp32c3` oder `-e esp8266`.
-6. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
+6. `uvx platformio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
 
 ### Am USB-Kabel betreiben (ohne WLAN)
 
 Steckt die Lampe am PC, auf dem die Bridge läuft, brauchst du kein WLAN, kein Token und kein „Erlauben“. Bridge starten (`start.bat` bzw. `start.sh`), nach ein paar Sekunden findet sie die Lampe selbst. Ohne Bridge blinkt oder atmet das Licht weiß.
 
-- Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `pio device monitor` die Bridge beenden, unter Windows zum Beispiel mit `stop.bat`.
+- Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `uvx platformio device monitor` die Bridge beenden, unter Windows zum Beispiel mit `stop.bat`.
 - Mit `AGENT_LIGHT_SERIAL` in `bridge/.env` legst du den Anschluss fest (z. B. `COM6`), `off` schaltet das Kabel ab.
 
 **Von selbst starten (Windows):** Ein Befehl im Ordner `bridge/`, dann läuft die Bridge nach jeder Anmeldung ohne Fenster im Hintergrund:

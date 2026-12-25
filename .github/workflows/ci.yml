@@ -60,6 +60,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install platformio
+      - name: auto passt zu Ring (20) und Band (10)
+        run: |
+          werte() { printf '#include "src/hardware.h"\nLED_COUNT LED_MAX_MA\n' | cpp -P -I. "$@" -DLANGES_BEIN_minus -DCFG_LED_ANZAHL=auto \
+            -DCFG_PIN_DATEN=auto -DCFG_HELLIGKEIT=auto -DCFG_STROM_MA=auto -DCFG_PIN_ROT=auto -DCFG_PIN_GRUEN=auto -DCFG_PIN_BLAU=auto - | tail -1; }
+          for board in "-DESP32" "-DESP32 -DCONFIG_IDF_TARGET_ESP32C3" "-DESP8266"; do
+            ma=350; [ "$board" = "-DESP32" ] && ma=700
+            [ "$(werte $board -DLICHT_ring)" = "20 $ma" ] && [ "$(werte $board -DLICHT_band)" = "10 $ma" ] || { echo "falsch: $board"; exit 1; }
+          done
       - name: Band mit eigenem Pin baut
         run: |
           sed -i -E 's/^licht = .*/licht = band/; s/^led_anzahl = .*/led_anzahl = 60/; s/^pin_daten = .*/pin_daten = 18/; s/^farbfolge = .*/farbfolge = RGB/' lampe.ini

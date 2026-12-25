@@ -54,7 +54,7 @@ Weil der Bausatz modular ist, sagst du der Firmware, was du gebaut hast. Das pas
 | `pin_daten` | GPIO der Datenleitung (Ring und Band) | Zahl oder `auto` (Tabelle oben) |
 | `farbfolge` | Reihenfolge der Farben | `GRB` (fast immer) · `RGB`, wenn Rot und Grün vertauscht sind |
 | `helligkeit` | hellste Stufe | `1` bis `255` oder `auto` |
-| `strom_ma` | Strombremse in Milliampere | `auto` (700) · `350` für einen alten USB-2.0-Anschluss |
+| `strom_ma` | Strombremse in Milliampere | `auto` (ESP32 DevKit 700, andere 350) · `350` für einen alten USB-2.0-Anschluss |
 | `pin_rot`, `pin_gruen`, `pin_blau` | GPIOs der RGB-LED | Zahlen oder `auto` |
 | `langes_bein` | woran das längste Bein der RGB-LED hängt | `minus` (an GND) · `plus` (an 3,3 V) |
 
