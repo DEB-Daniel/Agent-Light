@@ -245,8 +245,8 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         """Spielt die Messe-Demo ab (läuft im Hintergrund, ca. 30 s)."""
         check(authorization, request)
         t = demo_task.get("t")
-        if t and not t.done():
-            return {"ok": True, "running": True}
+        if t and not t.done():  # nochmal geklickt: von vorn, wie im Browser-Modus
+            t.cancel()
         for src in (demo.AGENT, demo.CI):  # alte Demo-Reste weg, sonst verdeckt z. B. ein rotes Build alles
             engine.clear(src)
         demo_task["t"] = asyncio.create_task(demo.play(engine.set, hub.push, max(0.1, speed)))
