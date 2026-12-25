@@ -7,7 +7,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -20,7 +20,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -33,7 +33,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -46,7 +46,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -59,7 +59,20 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 3,
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -72,7 +85,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -85,7 +98,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -98,7 +111,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -111,7 +124,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -124,7 +137,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -137,7 +150,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -150,7 +163,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -163,7 +176,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true",
             "async": true
           }
         ]
@@ -176,7 +189,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 3,
-            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true"
+            "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/hooks/claude >/dev/null 2>&1 || true"
           }
         ]
       }

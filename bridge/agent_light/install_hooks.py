@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -29,7 +30,8 @@ def hook(url: str = URL, event: str = "") -> dict:
     Verbindungsversuch etwa 2 s. Ein HTTP-Hook würde damit jeden Schritt von Claude ausbremsen
     und eine Fehlermeldung zeigen. So merkt man eine ausgeschaltete Bridge gar nicht."""
     h = {"type": "command", "shell": "bash", "timeout": 3,
-         "command": f"curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- {url} >/dev/null 2>&1 || true"}
+         "command": "curl -s --connect-timeout 0.3 -m 2 -H 'Content-Type: application/json' "
+                    f"--data-binary @- {url} >/dev/null 2>&1 || true"}
     if event != "SessionEnd":   # beim Beenden würde ein Hintergrund-Hook mit abgebrochen
         h["async"] = True
     return h
@@ -37,7 +39,7 @@ def hook(url: str = URL, event: str = "") -> dict:
 
 # Alle Events, die die Bridge versteht: die Tabelle MAP plus Notification (wird extra ausgewertet)
 EVENTS = ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
-          "SubagentStart", "PermissionRequest", "PermissionDenied", "Notification",
+          "SubagentStart", "SubagentStop", "PermissionRequest", "PermissionDenied", "Notification",
           "Elicitation", "ElicitationResult", "Stop", "StopFailure", "Interrupt", "SessionEnd"]
 assert set(EVENTS) == set(MAP) | {"Notification"}, "EVENTS und MAP passen nicht zusammen"
 
@@ -54,7 +56,8 @@ def example(url: str = URL) -> dict:
 def _ours(h: dict, url: str) -> bool:
     """Unser Hook, auch in der alten Form (type "http")."""
     target = h.get("url", "") if h.get("type") == "http" else h.get("command", "")
-    return "/hooks/claude" in target and (url in target or "localhost" in target or "127.0.0.1" in target)
+    own = (url, URL, URL.replace("127.0.0.1", "localhost"))
+    return any(re.search(re.escape(u) + r"(?![\w/-])", target) for u in own)
 
 
 # ---------- Gemini CLI: nur Befehls-Hooks, darum ein kleines Weiterleit-Skript ----------
@@ -114,6 +117,24 @@ def remove(settings: dict, url: str = URL, gemini: bool = False) -> tuple[dict, 
     return s, removed
 
 
+def read_settings(path: Path) -> dict:
+    """Vorhandene Einstellungen lesen. Ist die Datei nicht lesbar, abbrechen statt überschreiben."""
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8-sig")   # Windows-Editoren setzen gern ein BOM davor
+    if not text.strip():
+        return {}
+    try:
+        s = json.loads(text)
+    except ValueError as e:
+        sys.exit(f"{path} ist kein gültiges JSON ({e}). Nichts geändert, bitte die Datei zuerst reparieren.")
+    if not isinstance(s, dict) or not isinstance(s.get("hooks") or {}, dict):
+        sys.exit(f"{path} ist anders aufgebaut als erwartet. Nichts geändert.")
+    if "hooks" in s and not s["hooks"]:
+        del s["hooks"]
+    return s
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Agent-Light-Hooks in Claude Code (oder Gemini CLI) eintragen")
     ap.add_argument("--project", metavar="ORDNER", help="nur für dieses Projekt (.claude/settings.local.json)")
@@ -128,7 +149,7 @@ def main(argv: list[str] | None = None) -> None:
     else:
         path = (Path(a.project) / ".claude" / "settings.local.json" if a.project
                 else Path.home() / ".claude" / "settings.json")
-    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    old = read_settings(path)
     new, n = remove(old, a.url, a.gemini) if a.remove else install(old, a.url, a.gemini)
     verb = "entfernt" if a.remove else "eingetragen"
     if n == 0:

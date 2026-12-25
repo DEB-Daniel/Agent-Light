@@ -1,4 +1,4 @@
-# Bau-Anleitung
+# Bauanleitung
 
 In vier Schritten von „nichts“ zu „mein KI-Agent ruft mich mit Licht“, allein zu Hause. Schritt 1 bis 3 gehen ohne Hardware und ohne Geld.
 
@@ -55,9 +55,10 @@ Dann http://localhost:8787 öffnen. Oben rechts steht „mit Bridge verbunden“
 Claude Code kann bei jedem Schritt eine kleine Nachricht an die Bridge schicken (*Hooks*). Ein Befehl trägt sie ein (im Ordner `bridge/`; ohne uv: venv aktivieren und `uv run` weglassen):
 
 ```bash
-uv run python -m agent_light.install_hooks             # für alle Projekte
-uv run python -m agent_light.install_hooks --project . # oder nur für ein Projekt
+uv run python -m agent_light.install_hooks
 ```
+
+Das gilt für alle deine Projekte. Nur für eins: `--project "C:\Pfad\zu\deinem\Projekt"` anhängen. Unter Windows braucht es dafür [Git for Windows](https://git-scm.com/download/win), denn die Nachricht verschickt dessen Git Bash.
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
@@ -65,13 +66,15 @@ Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Des
 
 Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claude nach einer Erlaubnis, atmet es hell lila, und am Ende blitzt es grün. Alle Farben stehen im [Farbplan](FARBPLAN.md).
 
+Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
+
 **Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
 
 ```bash
 uv run python -m agent_light.install_hooks --gemini
 ```
 
-Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder kurz den Taster drückst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 
@@ -81,7 +84,7 @@ claude mcp add --scope user agent-light -- "<Pfad zu Python>" -m agent_light.mcp
 
 Den fertigen Befehl mit dem richtigen Python-Pfad gibt `install_hooks` am Ende aus: einfach kopieren. `--scope user` macht das Werkzeug in allen deinen Projekten verfügbar.
 
-**Ohne Claude Code:** Jedes Programm kann das Licht steuern, zum Beispiel ein eigenes Skript, ein anderer Agent oder ein Cronjob:
+**Ohne Claude Code:** Jedes Programm kann das Licht steuern, zum Beispiel ein eigenes Skript, ein anderer Agent oder ein zeitgesteuerter Auftrag (Cronjob):
 
 ```bash
 curl -X POST localhost:8787/events -H "Content-Type: application/json" \
@@ -105,7 +108,7 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:7b
    ```
-3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und färbt das Licht rot (oder orange, wenn der Test nur manchmal fehlschlägt).
+3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator (und optional auf Discord).
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
 > **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
@@ -136,7 +139,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-> Board A mit dem 20er-Ring ist fertig eingestellt (`esp32` in `platformio.ini`), du baust die Firmware dafür selbst. Die Flash-Seite im Browser kennt bisher nur ESP32-C3 und ESP8266 mit 8 LEDs.
+> Board A mit dem 20er-Ring ist fertig eingestellt. Auf der Flash-Seite im Browser gilt: Das ESP32 DevKit bekommt die Fassung für 20 LEDs, ESP32-C3 und ESP8266 die für 8 LEDs.
 
 ### Standard: LED-Ring
 
@@ -148,7 +151,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 | 5 V | VIN (5 V vom USB) | 5V / VBUS | 5V |
 | GND | GND | GND | GND |
 
-Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`LED_MAX_MA`), damit reicht USB auch für den 20er-Ring.
+Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`strom_ma` in `lampe.ini`), damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `lampe.ini` `strom_ma = 350` eintragen.
 
 > Der ESP liefert 3,3 V auf der Datenleitung, der Ring erwartet eigentlich mehr. Mit kurzen Kabeln klappt das fast immer. Flackert es, hilft der 330-Ω-Widerstand vor DIN oder ein Pegelwandler (74AHCT125).
 
@@ -156,13 +159,13 @@ Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Be
 
 ![Schaltplan RGB-LED](img/schaltplan-rgb-led.svg)
 
-| Signal | ESP32-C3 | ESP8266 (D1 mini) |
-|---|---|---|
-| Rot | GPIO 3 | D6 (GPIO 12) |
-| Grün | GPIO 4 | D7 (GPIO 13) |
-| Blau | GPIO 5 | D5 (GPIO 14) |
+| Signal | ESP32 (30-Pin) | ESP32-C3 | ESP8266 (D1 mini) |
+|---|---|---|---|
+| Rot | GPIO 25 | GPIO 3 | D6 (GPIO 12) |
+| Grün | GPIO 26 | GPIO 4 | D7 (GPIO 13) |
+| Blau | GPIO 27 | GPIO 5 | D5 (GPIO 14) |
 
-Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `config.h` `RGB_COMMON_ANODE 1` setzen.
+Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du eine LED mit gemeinsamer Anode (längstes Bein an 3,3 V), in `firmware/lampe.ini` `langes_bein = plus` eintragen.
 
 ### Flashen
 
@@ -171,15 +174,30 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 **Selbst bauen** (wenn du die Firmware ändern willst):
 
 1. [PlatformIO](https://platformio.org/install/cli) installieren (oder die VS-Code-Erweiterung).
-2. `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
-3. IP und Token des PCs: Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
-4. Flashen:
+2. In [`firmware/lampe.ini`](../firmware/lampe.ini) eintragen, was du gebaut hast. Nur diese eine Datei, jede Zeile ist dort erklärt:
+
+   | Einstellung | Werte | Standard (`auto`) |
+   |---|---|---|
+   | `board` | `esp32`, `esp32c3`, `esp8266` | voreingestellt: `esp32` |
+   | `licht` | `ring`, `band`, `rgb` | voreingestellt: `ring` |
+   | `led_anzahl` | 1 bis 300 | Ring am ESP32 DevKit 20, an den anderen 8, Band 30 |
+   | `pin_daten` | GPIO-Nummer | ESP32 DevKit 4, ESP32-C3 7, ESP8266 4 (D2) |
+   | `farbfolge` | `GRB`, `RGB` | voreingestellt: `GRB` |
+   | `helligkeit` | 1 bis 255 | ESP32 DevKit 255, andere 128 |
+   | `strom_ma` | Milliampere für alle LEDs | 700 |
+   | `pin_rot`, `pin_gruen`, `pin_blau` | GPIO-Nummern, nur für `rgb` | siehe Tabelle zur RGB-LED |
+   | `langes_bein` | `minus`, `plus`, nur für `rgb` | voreingestellt: `minus` |
+
+   Geht ein Pin auf deinem Board nicht, sagt dir das schon der Build.
+3. *Nur für WLAN, am USB-Kabel überspringen:* `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
+4. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
+5. Hochladen:
    ```bash
    cd firmware
-   pio run -e esp32 -t upload
+   pio run -t upload
    ```
-   `esp32` ist Board A mit 20 LEDs. Für die anderen Boards `-e esp32c3` oder `-e esp8266`, dort sind 8 LEDs eingestellt (ändern mit `-DLED_COUNT=20` bei `build_flags` in `platformio.ini`). Für die einzelne RGB-LED dort die Zeile `-DLED_RGB` einkommentieren.
-5. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
+   Ein anderes Board als in `lampe.ini` geht einmalig mit `-e esp32`, `-e esp32c3` oder `-e esp8266`.
+6. `pio device monitor` zeigt, ob das WLAN verbunden ist. Ohne WLAN blinkt die LED weiß, mit WLAN aber ohne Bridge atmet sie weiß.
 
 ### Am USB-Kabel betreiben (ohne WLAN)
 
@@ -199,19 +217,21 @@ Wird das Board nicht gefunden:
 Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem Gerät verbunden. Genau das ist **Digital Engineering**.
 
 - Eigene Animation bauen: [Notebook 2](../notebooks/02_animation.ipynb)
-- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues), wie es geht steht in [CONTRIBUTING](../CONTRIBUTING.md)
-- Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/digital-engineering), Campus Göppingen
+- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues); wie das geht, steht in [CONTRIBUTING](../CONTRIBUTING.md)
+- Weiterlernen in drei Stufen: [Lern-Bausatz](https://github.com/DEB-Daniel/DEB-Agent-Light)
+- Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng), Campus Göppingen
 
 ## Häufige Probleme
 
 | Problem | Lösung |
 |---|---|
-| LED blinkt dauerhaft weiß | Kein WLAN. Name und Passwort nochmal über die Flash-Seite (oder `config.h`) eingeben. Der ESP kann nur 2,4-GHz-WLAN. |
-| LED atmet dauerhaft weiß | WLAN ok, aber keine Bridge. Läuft die Bridge (`start.bat`)? Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben. Mit fester IP in `config.h`: PC-IP prüfen (sie kann sich nach einem Router-Neustart ändern). |
+| Lampe am USB-Kabel blinkt oder atmet weiß | Die Bridge läuft nicht: `start.bat` bzw. `start.sh` starten und bis zu einer Minute warten. Läuft sie, steht im Fenster der Bridge, ob der Anschluss belegt ist, zum Beispiel durch einen seriellen Monitor. |
+| LED blinkt dauerhaft weiß (Betrieb im WLAN) | Kein WLAN. Name und Passwort nochmal über die Flash-Seite (oder `config.h`) eingeben. Der ESP kann nur 2,4-GHz-WLAN. |
+| LED atmet dauerhaft weiß (Betrieb im WLAN) | WLAN ok, aber keine Bridge. Läuft die Bridge (`start.bat`)? Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben. Mit fester IP in `config.h`: PC-IP prüfen (sie kann sich nach einem Router-Neustart ändern). |
 | „Erlauben“ erscheint nicht im Simulator | Simulator unter `http://localhost:8787` öffnen. Findet der ESP die Bridge nicht (mDNS wird von manchen Routern blockiert), die PC-IP als `BRIDGE_HOST` in `config.h` eintragen. |
 | Nach dem Neu-Flashen kommt das Gerät nicht mehr rein | Normal: Es hat einen neuen Schlüssel. Im Simulator erscheint es wieder mit „Erlauben“. Vergleiche den Code mit dem im seriellen Monitor. |
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |
 | Claude Code ändert das Licht nicht | Läuft die Bridge überhaupt? Sonst Claude Code nach `install_hooks` neu starten. Läuft sie auf einem anderen Port? Dann `--url` angeben. |
 | Farben vertauscht | RGB-LED anders belegt: Pins in `config.h` tauschen. Ring: `NEO_GRB` in `led_driver.h` auf `NEO_RGB` ändern. |
-| LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? `RGB_COMMON_ANODE 1` setzen. |
+| LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? In `lampe.ini` `langes_bein = plus` eintragen und neu hochladen. |
 | KI-Analyse sehr langsam | Kleineres Modell nehmen (`qwen2.5:3b`) oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |

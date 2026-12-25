@@ -56,6 +56,37 @@ def test_other_devices_are_left_alone(monkeypatch):
     assert lamp._handshake(FakePort(answer=b"G-Code ok\n")) is None
 
 
+def test_busy_port_does_not_block_the_next_one():
+    async def run():
+        hub, port = Hub(Engine()), FakePort()
+
+        def opener(name):
+            if name == "COM3":
+                raise OSError("Zugriff verweigert")
+            return port
+        lamp = sinks_serial.SerialLamp(hub, opener=opener, finder=lambda s: ["COM3", "COM6"])
+        task = asyncio.create_task(lamp.round())
+        await asyncio.sleep(0.3)
+        assert [d["port"] for d in hub.devices.values()] == ["COM6"]
+        task.cancel()
+    asyncio.run(run())
+
+
+def test_port_without_lamp_is_asked_again(monkeypatch):
+    """Erst die Bridge starten, dann das Board flashen: die Lampe muss trotzdem gefunden werden."""
+    monkeypatch.setattr(sinks_serial, "ASK_AGAIN_S", 0)
+    asked = []
+    lamp = sinks_serial.SerialLamp(Hub(Engine()), opener=lambda n: asked.append(n) or FakePort(),
+                                   finder=lambda s: ["COM6"])
+    monkeypatch.setattr(lamp, "_handshake", lambda port: None)
+
+    async def run():
+        await lamp.round()
+        await lamp.round()
+    asyncio.run(run())
+    assert asked == ["COM6", "COM6"]
+
+
 def test_parse_hello():
     assert sinks_serial.parse_hello(b"Agent Light 0.2.0\r\n") is None
     assert sinks_serial.parse_hello(b"5\n") is None

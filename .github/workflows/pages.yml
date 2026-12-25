@@ -20,6 +20,7 @@ jobs:
         run: |
           mkdir -p _site/simulator
           cp -r docs/site/. _site/
+          mkdir -p _site/logo && cp docs/brand/logo/*.svg docs/brand/logo/*.png _site/logo/
           cp simulator/index.html _site/simulator/index.html
       - name: Firmware für die Flash-Seite bauen
         run: bash firmware/web/build.sh _site/flash

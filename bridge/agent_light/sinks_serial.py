@@ -20,6 +20,7 @@ BAUD = 115200
 # USB-Chips der unterstützten Boards: CH340, CP210x, ESP32-C3 direkt
 VIDS = {0x1A86, 0x10C4, 0x303A}
 HELLO_S = 5       # so lange darf das Gerät für die Antwort brauchen (es startet evtl. gerade neu)
+ASK_AGAIN_S = 60  # so lange einen Anschluss ohne Lampe in Ruhe lassen (vielleicht wird sie erst geflasht)
 KEEPALIVE_S = 5   # das Gerät geht nach 30 s ohne Nachricht auf "offline"
 
 
@@ -60,7 +61,8 @@ class SerialLamp:
     def __init__(self, hub, setting: str = "auto", opener=open_port, finder=candidates):
         self.hub, self.setting = hub, setting
         self.opener, self.finder = opener, finder
-        self.strangers: set[str] = set()   # Anschlüsse, an denen keine Lampe hängt
+        self.strangers: dict[str, float] = {}   # Anschluss ohne Lampe -> ab wann wieder fragen
+        self.warned: set[str] = set()           # Anschlüsse, deren Fehler schon im Log steht
 
     def _handshake(self, port) -> dict | None:
         end = time.monotonic() + HELLO_S
@@ -90,9 +92,10 @@ class SerialLamp:
         try:
             hello = await asyncio.to_thread(self._handshake, port)
             if not hello:
-                self.strangers.add(name)
+                self.strangers[name] = time.monotonic() + ASK_AGAIN_S
                 return
             log.warning("Lampe per USB verbunden: %s an %s", hello.get("id"), name)
+            self.warned.discard(name)
             self.hub.devices[self] = {**hello, "port": name}
             await self._serve(port)
         finally:
@@ -101,12 +104,21 @@ class SerialLamp:
 
     async def run_forever(self) -> None:
         while True:
-            try:
-                names = await asyncio.to_thread(self.finder, self.setting)
-                self.strangers &= set(names)   # neu eingesteckt: wieder fragen
-                for name in names:
-                    if name not in self.strangers or self.setting != "auto":
-                        await self.try_once(name)
-            except OSError as e:               # SerialException: Kabel gezogen oder Anschluss belegt
-                log.info("USB-Lampe: %s", e)
+            await self.round()
             await asyncio.sleep(2)
+
+    async def round(self) -> None:
+        """Alle Anschlüsse einmal durchgehen. Ein belegter Anschluss hält die anderen nicht auf."""
+        names = await asyncio.to_thread(self.finder, self.setting)
+        self.strangers = {n: t for n, t in self.strangers.items()   # neu eingesteckt: wieder fragen
+                          if n in names and t > time.monotonic()}
+        for name in names:
+            if name in self.strangers and self.setting == "auto":
+                continue
+            try:
+                await self.try_once(name)
+            except OSError as e:               # SerialException: Kabel gezogen oder Anschluss belegt
+                if name not in self.warned:    # nur einmal melden, versucht wird es weiter
+                    self.warned.add(name)
+                    log.warning("USB-Lampe an %s nicht erreichbar (Kabel gezogen oder Anschluss belegt?): %s",
+                                name, e)

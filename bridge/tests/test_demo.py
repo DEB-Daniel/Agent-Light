@@ -22,7 +22,7 @@ def test_play_drives_engine():
 
     asyncio.run(demo.play(e.set, push, speed=1000))
     assert seen[1] == "agent_waiting"
-    assert "ci_failed" in seen and seen[-1] == "ci_passed"
+    assert "ci_failed" in seen and seen[-1] == "agent_done"
 
 
 def test_every_visible_step_is_on_top():

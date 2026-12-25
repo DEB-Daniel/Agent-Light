@@ -18,6 +18,7 @@
   #define CHIP_NAME "ESP8266"
 #endif
 #include "settings.h"
+#include "hardware.h"
 #include "anim.h"
 #include "led_driver.h"
 #include "led_colors.h"
@@ -30,7 +31,7 @@
 #ifdef LED_RGB
 RgbPwmDriver driver;   // Minimal-Variante: eine RGB-LED
 #else
-StripDriver driver;    // Standard: WS2812-Ring
+StripDriver driver;    // Standard: WS2812-Ring oder -Band
 #endif
 
 WebSocketsClient ws;
