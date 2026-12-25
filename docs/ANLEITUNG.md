@@ -13,9 +13,9 @@ In vier Schritten von „nichts“ zu „mein KI-Agent ruft mich mit Licht“, a
 
 ## 1. Simulator ausprobieren
 
-Ohne Installation: die [Live-Demo](https://deb-daniel.github.io/agent-tower/simulator/) öffnen und auf „Demo abspielen“ klicken.
+Ohne Installation: die [Live-Demo](https://deb-daniel.github.io/Agent-Light/simulator/) öffnen und auf „Demo abspielen“ klicken.
 
-Lokal mit Bridge: [uv](https://docs.astral.sh/uv/getting-started/installation/) installieren (Windows: `winget install astral-sh.uv`), es holt sich Python selbst. Alternativ [Python 3.11 oder neuer](https://www.python.org/downloads/) (Windows: „Add python.exe to PATH“ anhaken). Dann das Repo herunterladen, als [ZIP](https://github.com/DEB-Daniel/agent-tower/archive/refs/heads/main.zip) oder mit `git clone https://github.com/DEB-Daniel/agent-tower`, und starten:
+Lokal mit Bridge: [uv](https://docs.astral.sh/uv/getting-started/installation/) installieren (Windows: `winget install astral-sh.uv`), es holt sich Python selbst. Alternativ [Python 3.11 oder neuer](https://www.python.org/downloads/) (Windows: „Add python.exe to PATH“ anhaken). Dann das Repo herunterladen, als [ZIP](https://github.com/DEB-Daniel/Agent-Light/archive/refs/heads/main.zip) oder mit `git clone https://github.com/DEB-Daniel/Agent-Light`, und starten:
 
 - **Windows:** im entpackten Ordner auf `start.bat` doppelklicken
 - **Linux/macOS:** im Terminal im Ordner `sh start.sh`
@@ -27,7 +27,7 @@ Beim ersten Mal wird eine Python-Umgebung eingerichtet (1 bis 2 Minuten), danach
 Mit uv:
 
 ```bash
-cd agent-tower
+cd Agent-Light
 uv sync
 cd bridge
 uv run agent-light
@@ -36,7 +36,7 @@ uv run agent-light
 Ohne uv:
 
 ```bash
-cd agent-tower/bridge
+cd Agent-Light/bridge
 python -m venv .venv
 # Windows: .venv\Scripts\activate   ·   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -169,7 +169,7 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 
 ### Flashen
 
-**Am einfachsten: im Browser.** Auf der [Flash-Seite](https://deb-daniel.github.io/agent-tower/flash/) Board einstecken, Variante wählen, auf „Auf das Board spielen“ klicken und danach WLAN-Name und Passwort eingeben. Dann die Bridge starten und im Simulator das neue Gerät **erlauben**. Keine Installation, kein `config.h`, keine IP.
+**Am einfachsten: im Browser.** Auf der [Flash-Seite](https://deb-daniel.github.io/Agent-Light/flash/) Board einstecken, Variante wählen, auf „Auf das Board spielen“ klicken und danach WLAN-Name und Passwort eingeben. Dann die Bridge starten und im Simulator das neue Gerät **erlauben**. Keine Installation, kein `config.h`, keine IP.
 
 **Selbst bauen** (wenn du die Firmware ändern willst):
 
@@ -217,7 +217,7 @@ Wird das Board nicht gefunden:
 Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem Gerät verbunden. Genau das ist **Digital Engineering**.
 
 - Eigene Animation bauen: [Notebook 2](../notebooks/02_animation.ipynb)
-- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues); wie das geht, steht in [CONTRIBUTING](../CONTRIBUTING.md)
+- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/Agent-Light/issues); wie das geht, steht in [CONTRIBUTING](../CONTRIBUTING.md)
 - Weiterlernen in drei Stufen: [Lern-Bausatz](https://github.com/DEB-Daniel/DEB-Agent-Light)
 - Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng), Campus Göppingen
 
