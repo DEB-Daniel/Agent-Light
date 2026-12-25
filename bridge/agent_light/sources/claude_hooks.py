@@ -15,6 +15,7 @@ MAP: dict[str, str | None] = {
     "PostToolUse": "agent_working",
     "PostToolUseFailure": "agent_working",
     "SubagentStart": "agent_working",
+    "SubagentStop": None,
     "PermissionDenied": "agent_working",
     "PermissionRequest": "agent_waiting",
     "Elicitation": "agent_waiting",
@@ -34,8 +35,11 @@ WAITING_NOTIFICATIONS = {"permission_prompt", "elicitation_dialog",
 
 
 def source_id(payload: dict, tool: str = "claude") -> str:
+    """Unteragenten teilen sich die session_id. Jeder bekommt eine eigene Quelle, sonst
+    überschreibt die Arbeit des einen die offene Frage des anderen."""
     sid = str(payload.get("session_id") or "default")
-    return f"agent:{tool}:{sid[:8]}"
+    sub = str(payload.get("agent_id") or "")
+    return f"agent:{tool}:{sid[:8]}" + (f"/{sub[:12]}" if sub else "")
 
 
 def label(payload: dict) -> str:
@@ -60,8 +64,40 @@ def to_state(payload: dict) -> tuple[str | None, bool]:
     return None, False
 
 
-def is_late(payload: dict, entry, now: float) -> bool:
-    """Die Hooks laufen im Hintergrund und können sich überholen: PreToolUse kommt direkt vor
-    PermissionRequest. Trifft es danach ein, darf es "wartet auf dich" nicht überschreiben."""
-    return (payload.get("hook_event_name") == "PreToolUse" and entry is not None
-            and entry.state == "agent_waiting" and now - entry.since < 1.5)
+# Danach beginnt nichts Neues mehr: Werkzeug-Meldungen direkt dahinter sind Nachzügler
+ENDS = {"Stop", "StopFailure", "Interrupt", "SubagentStop", "SessionEnd"}
+TOOL_EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionDenied"}
+LATE_S = 1.5
+
+
+def apply(engine, payload: dict, tool: str, state: str | None, ended: dict[str, float]) -> None:
+    """Trägt den Zustand ein. Die Hooks laufen im Hintergrund und können sich überholen,
+    darum werden Nachzügler erkannt. `ended` merkt sich, welche Quelle gerade aufgehört hat."""
+    ev, now = payload.get("hook_event_name", ""), engine.clock()
+    src = source_id(payload, tool)
+    session = src.split("/")[0]
+    family = [s for s in engine.entries if s == session or s.startswith(session + "/")]
+    old = engine.entries.get(src)
+    for s in [s for s, t in ended.items() if now - t >= LATE_S]:
+        del ended[s]
+
+    if ev in TOOL_EVENTS and src in ended:
+        return
+    # PreToolUse kommt direkt vor PermissionRequest und darf "wartet auf dich" nicht überschreiben
+    if ev == "PreToolUse" and old and old.state == "agent_waiting" and now - old.since < LATE_S:
+        return
+    # Die Meldung zur offenen Frage nennt den Unteragenten nicht: Er wartet schon, das genügt
+    if ev == "Notification" and any(engine.entries[s].state == "agent_waiting" for s in family):
+        return
+
+    if ev in ENDS:
+        ended[src] = now
+    else:
+        ended.pop(src, None)
+    if ev in ("UserPromptSubmit", "Interrupt", "SessionEnd") and src == session:
+        for s in family:   # Reste von Unteragenten aufräumen
+            engine.clear(s)
+    if state is None:
+        engine.clear(src)
+    else:
+        engine.set(src, state, label(payload) or (old.detail if old else ""))

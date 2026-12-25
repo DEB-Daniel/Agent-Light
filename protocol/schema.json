@@ -75,7 +75,7 @@
         },
         "zones": {
           "type": "object",
-          "description": "Für Streifen im Split-Modus: linke Hälfte Agents, rechte Hälfte CI.",
+          "description": "Agenten und Builds getrennt, zum Beispiel für die Anzeige im Simulator. Die Lampe zeigt nur light.",
           "properties": {
             "agent": {
               "$ref": "#/$defs/light"
@@ -90,7 +90,7 @@
           "items": {
             "$ref": "#/$defs/light"
           },
-          "description": "Ein Eintrag pro Agent-Session (Segment-Modus)."
+          "description": "Ein Eintrag pro Agent-Sitzung. Die Lampe zeigt nur light."
         },
         "sound": {
           "enum": [

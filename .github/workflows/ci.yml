@@ -41,6 +41,7 @@ jobs:
       matrix:
         env: [esp32c3, esp8266]
         led: [rgb, strip]
+        include: [{env: esp32, led: strip}]  # klassischer ESP32 mit 20er-Ring
     defaults: {run: {working-directory: firmware}}
     steps:
       - uses: actions/checkout@v4

@@ -134,6 +134,11 @@ class Hub:
         return f
 
 
+def _own_page(origin: str) -> bool:
+    """Kein Origin (curl, Skripte) oder eine Seite von diesem PC."""
+    return not origin or urlparse(origin).hostname in ("localhost", "127.0.0.1", "::1")
+
+
 def create_app(engine: Engine | None = None, token: str | None = None,
                tick_s: float = 0.5, provider="env", repos: list[str] | None = None,
                pairing: Pairing | None = None, announce_port: int | None = None,
@@ -159,7 +164,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
             log_.warning("Logs von %s nicht abrufbar: %s", run.repo, e)
             return
         await analyst.handle(run.repo, text, f"{run.name} @ {run.branch} ({run.sha})", run.url,
-                             # gleicher Run und noch nicht per Taster quittiert
+                             # gleicher Run und noch angezeigt
                              still_current=lambda: poller._seen.get(run.repo, (None,))[0] == run.id
                              and f"ci:{run.repo}" in engine.entries)
         await hub.push()
@@ -199,12 +204,16 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         # Vom eigenen PC (Claude-Hooks, eigene Skripte) braucht es kein Token. Das Token schützt
         # nur gegen andere Geräte im WLAN. So muss niemand das Token in seine Shell exportieren.
         # Zusätzlich muss der Host-Header localhost sein: sonst könnte eine fremde Webseite per
-        # DNS-Rebinding über den Browser auf diesem PC die Bridge steuern.
+        # DNS-Rebinding über den Browser auf diesem PC die Bridge steuern. Aus demselben Grund
+        # zählt eine Anfrage nicht als lokal, wenn sie von einer fremden Seite kommt (Origin).
         if (request is not None and is_local(request.client.host if request.client else "")
-                and is_local(_hostname(request.headers.get("host", "")))):
+                and is_local(_hostname(request.headers.get("host", "")))
+                and _own_page(request.headers.get("origin", ""))):
             return
         if not hmac.compare_digest((auth or "").encode(), f"Bearer {token}".encode()):
             raise HTTPException(401, "falsches oder fehlendes Token")
+
+    ended: dict[str, float] = {}   # Quellen, die gerade aufgehört haben (siehe claude_hooks.apply)
 
     @app.post("/hooks/{tool}")
     async def agent_hook(tool: str, payload: dict, request: Request, authorization: str | None = Header(None)):
@@ -214,13 +223,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
             raise HTTPException(404, "unbekannter Agent")
         state, known = mapper.to_state(payload)
         if known:
-            src = claude_hooks.source_id(payload, tool)
-            if claude_hooks.is_late(payload, engine.entries.get(src), engine.clock()):
-                return Response(status_code=200)
-            if state is None:
-                engine.clear(src)
-            else:
-                engine.set(src, state, claude_hooks.label(payload))
+            claude_hooks.apply(engine, payload, tool, state, ended)
             await hub.push()
         # Wichtig: leerer Body. Claude Code wertet einen JSON-Body als Hook-Entscheidung
         # aus; wir wollen Claude nur beobachten, nie beeinflussen.
@@ -273,8 +276,7 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         # Simulator im Browser auf diesem PC: ohne Token, aber nur von der eigenen Seite (Origin),
         # damit fremde Webseiten nicht mithören.
         origin = sock.headers.get("origin", "")
-        local_page = is_local(sock.client.host if sock.client else "") and (
-            not origin or urlparse(origin).hostname in ("localhost", "127.0.0.1", "::1"))
+        local_page = is_local(sock.client.host if sock.client else "") and _own_page(origin)
         q = sock.query_params
         ok = (not token or local_page
               or hmac.compare_digest(q.get("token", "").encode(), token.encode()))

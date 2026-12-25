@@ -38,12 +38,26 @@ def test_ttl_expires_done():
     assert e.frame()["light"]["state"] == "idle"
 
 
-def test_failed_build_stays_until_next_build():
-    t = [0.0]
-    e = Engine(clock=lambda: t[0])
+def test_nothing_shouts_forever():
+    """Alter roter Build oder abgeschossenes Terminal: irgendwann zeigt die Lampe wieder den Rest."""
+    e, c = mk()
     e.set("ci:a/b", "ci_failed")
-    t[0] = 24 * 3600
-    assert e.frame()["light"]["state"] == "ci_failed"
+    e.set("agent:tot", "agent_waiting")
+    c.t += 14 * 60
+    assert e.frame()["zones"]["ci"]["state"] == "ci_failed"
+    c.t += 3 * 3600
+    e.set("agent:b", "agent_working")
+    assert e.frame()["light"]["state"] == "agent_working"
+
+
+def test_done_is_visible_while_others_work():
+    e, c = mk()
+    e.set("agent:a", "agent_done")
+    e.set("agent:b", "agent_working")
+    e.set("ci:x", "ci_running")
+    assert e.frame()["light"]["state"] == "agent_done"
+    c.t += 9
+    assert e.frame()["light"]["state"] == "ci_running"
 
 
 def test_same_priority_newest_wins():

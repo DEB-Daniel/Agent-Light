@@ -71,7 +71,7 @@ def ring(state: str) -> str:
 SLIDE = [
     ("Du bist dran", "100 %", [("agent_waiting", "Agent wartet", "Lila, atmet", 0.75),
                                ("ci_failed", "Build kaputt", "Rot, blitzt doppelt", 0.1)]),
-    ("Fertig", "blitzt, dann ruhig", [("agent_done", "Agent oder Build", "Grün, blitzt einmal", 0.5)]),
+    ("Fertig", "blitzt, dann ruhig", [("agent_done", "Alles gut", "Grün, blitzt einmal", 0.5)]),
     ("Läuft noch", "25 bis 30 %", [("ci_running", "Build läuft", "Gelb, Lauflicht", 0.2),
                                    ("agent_working", "Agent arbeitet", "Lila, Lauflicht", 0.25)]),
     ("Ruhe", "5 %", [("idle", "Nichts zu tun", "Blau, steht still", 0)]),

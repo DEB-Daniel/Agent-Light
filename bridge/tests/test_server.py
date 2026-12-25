@@ -51,6 +51,37 @@ def test_late_pre_tool_use_does_not_hide_waiting():
     assert light(c) == "agent_working"
 
 
+def test_subagents_do_not_hide_each_other():
+    c = client()
+    hook(c, "SubagentStart", agent_id="a1")
+    hook(c, "SubagentStart", agent_id="b2")
+    hook(c, "PermissionRequest", agent_id="a1")
+    hook(c, "PostToolUse", agent_id="b2")
+    hook(c, "Notification", notification_type="permission_prompt")   # nennt keinen Unteragenten
+    assert light(c) == "agent_waiting"
+    hook(c, "PostToolUse", agent_id="a1")
+    assert light(c) == "agent_working"            # beantwortet, die Meldung hat nichts hinterlassen
+    hook(c, "SubagentStop", agent_id="a1")
+    hook(c, "PermissionRequest", agent_id="b2")
+    hook(c, "Interrupt")                          # Esc räumt auch die Unteragenten weg
+    assert light(c) == "idle"
+
+
+def test_stragglers_after_stop_are_ignored():
+    t = [0.0]
+    c = TestClient(create_app(Engine(clock=lambda: t[0]), token="", tick_s=0, provider=None, repos=[]))
+    hook(c, "Interrupt")
+    hook(c, "PostToolUse")
+    assert light(c) == "idle"
+    hook(c, "UserPromptSubmit")                   # neue Aufgabe zählt sofort
+    hook(c, "PreToolUse", tool_name="Bash")
+    assert light(c) == "agent_working"
+    hook(c, "Stop")
+    t[0] = 2
+    hook(c, "PostToolUse")                        # Hintergrundarbeit läuft wirklich weiter
+    assert light(c) == "agent_working"
+
+
 def test_notification_waiting():
     c = client()
     hook(c, "Notification", notification_type="auth_success", message="ok")
@@ -187,6 +218,13 @@ def test_local_hooks_need_no_token_but_lan_does():
     assert lan.post("/hooks/claude", json=ev).status_code == 401
     assert local.post("/events", json={"source": "s", "state": "ci_running"}).status_code == 200
     assert local.get("/state").status_code == 401   # Debug-Daten bleiben geschützt
+
+
+def test_foreign_website_cannot_use_the_bridge():
+    app = create_app(Engine(), token="geheim", tick_s=0, provider=None, repos=[])
+    pc = TestClient(app, client=("127.0.0.1", 5000), base_url="http://localhost:8787")
+    assert pc.post("/demo", headers={"origin": "https://boese.example"}).status_code == 401
+    assert pc.post("/demo?speed=100", headers={"origin": "http://localhost:8787"}).status_code == 200
 
 
 def test_local_simulator_ws_without_token_but_not_foreign_page():

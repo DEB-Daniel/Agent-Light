@@ -55,9 +55,10 @@ Dann http://localhost:8787 öffnen. Oben rechts steht „mit Bridge verbunden“
 Claude Code kann bei jedem Schritt eine kleine Nachricht an die Bridge schicken (*Hooks*). Ein Befehl trägt sie ein (im Ordner `bridge/`; ohne uv: venv aktivieren und `uv run` weglassen):
 
 ```bash
-uv run python -m agent_light.install_hooks             # für alle Projekte
-uv run python -m agent_light.install_hooks --project . # oder nur für ein Projekt
+uv run python -m agent_light.install_hooks
 ```
+
+Das gilt für alle deine Projekte. Nur für eins: `--project "C:\Pfad\zu\deinem\Projekt"` anhängen. Unter Windows braucht es dafür [Git for Windows](https://git-scm.com/download/win), denn die Nachricht verschickt dessen Git Bash.
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
@@ -65,13 +66,15 @@ Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Des
 
 Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claude nach einer Erlaubnis, atmet es hell lila, und am Ende blitzt es grün. Alle Farben stehen im [Farbplan](FARBPLAN.md).
 
+Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
+
 **Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
 
 ```bash
 uv run python -m agent_light.install_hooks --gemini
 ```
 
-Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder kurz den Taster drückst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
+Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst. Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 
@@ -105,7 +108,7 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:7b
    ```
-3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und färbt das Licht rot (oder orange, wenn der Test nur manchmal fehlschlägt).
+3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und färbt das Licht rot.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
 > **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
@@ -136,7 +139,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 
 **Minimal-Variante ohne Gehäuse:** RGB-LED mit gemeinsamer Kathode, 3 Widerstände 220 Ω, Steckbrett und Jumper-Kabel.
 
-> Board A mit dem 20er-Ring ist fertig eingestellt (`esp32` in `platformio.ini`), du baust die Firmware dafür selbst. Die Flash-Seite im Browser kennt bisher nur ESP32-C3 und ESP8266 mit 8 LEDs.
+> Board A mit dem 20er-Ring ist fertig eingestellt (`esp32` in `platformio.ini`). Auf der Flash-Seite im Browser gilt: Das ESP32 DevKit bekommt die Fassung für 20 LEDs, ESP32-C3 und ESP8266 die für 8 LEDs.
 
 ### Standard: LED-Ring
 
@@ -148,7 +151,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 | 5 V | VIN (5 V vom USB) | 5V / VBUS | 5V |
 | GND | GND | GND | GND |
 
-Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`LED_MAX_MA`), damit reicht USB auch für den 20er-Ring.
+Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`LED_MAX_MA`), damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `platformio.ini` bei `build_flags` `-DLED_MAX_MA=350` ergänzen.
 
 > Der ESP liefert 3,3 V auf der Datenleitung, der Ring erwartet eigentlich mehr. Mit kurzen Kabeln klappt das fast immer. Flackert es, hilft der 330-Ω-Widerstand vor DIN oder ein Pegelwandler (74AHCT125).
 
@@ -171,8 +174,8 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 **Selbst bauen** (wenn du die Firmware ändern willst):
 
 1. [PlatformIO](https://platformio.org/install/cli) installieren (oder die VS-Code-Erweiterung).
-2. `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
-3. IP und Token des PCs: Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
+2. *Nur für WLAN, am USB-Kabel überspringen:* `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
+3. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
 4. Flashen:
    ```bash
    cd firmware
@@ -206,8 +209,9 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 
 | Problem | Lösung |
 |---|---|
-| LED blinkt dauerhaft weiß | Kein WLAN. Name und Passwort nochmal über die Flash-Seite (oder `config.h`) eingeben. Der ESP kann nur 2,4-GHz-WLAN. |
-| LED atmet dauerhaft weiß | WLAN ok, aber keine Bridge. Läuft die Bridge (`start.bat`)? Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben. Mit fester IP in `config.h`: PC-IP prüfen (sie kann sich nach einem Router-Neustart ändern). |
+| Lampe am USB-Kabel blinkt oder atmet weiß | Die Bridge läuft nicht: `start.bat` bzw. `start.sh` starten und bis zu einer Minute warten. Läuft sie, steht im Fenster der Bridge, ob der Anschluss belegt ist, zum Beispiel durch einen seriellen Monitor. |
+| LED blinkt dauerhaft weiß (Betrieb im WLAN) | Kein WLAN. Name und Passwort nochmal über die Flash-Seite (oder `config.h`) eingeben. Der ESP kann nur 2,4-GHz-WLAN. |
+| LED atmet dauerhaft weiß (Betrieb im WLAN) | WLAN ok, aber keine Bridge. Läuft die Bridge (`start.bat`)? Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben. Mit fester IP in `config.h`: PC-IP prüfen (sie kann sich nach einem Router-Neustart ändern). |
 | „Erlauben“ erscheint nicht im Simulator | Simulator unter `http://localhost:8787` öffnen. Findet der ESP die Bridge nicht (mDNS wird von manchen Routern blockiert), die PC-IP als `BRIDGE_HOST` in `config.h` eintragen. |
 | Nach dem Neu-Flashen kommt das Gerät nicht mehr rein | Normal: Es hat einen neuen Schlüssel. Im Simulator erscheint es wieder mit „Erlauben“. Vergleiche den Code mit dem im seriellen Monitor. |
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |

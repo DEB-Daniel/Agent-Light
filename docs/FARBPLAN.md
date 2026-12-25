@@ -14,13 +14,15 @@ Von oben nach unten nach Wichtigkeit. Gibt es mehrere Zustände gleichzeitig, ze
 | :-: | --- | --- | --- | --- | --- | --- |
 | <img src="farbplan/agent_waiting.svg" width="90" alt="Lila, atmet"> | **Agent wartet auf dich** | Lila | `#8B2BE2` | `#9600FF` | atmet | 100 % |
 | <img src="farbplan/ci_failed.svg" width="90" alt="Rot, blitzt doppelt"> | **Build kaputt** | Rot | `#FF1E1E` | `#FF0000` | blitzt doppelt | 100 % |
+| <img src="farbplan/agent_done.svg" width="90" alt="Grün, blitzt einmal"> | **Agent fertig, Build grün** | Grün | `#00E676` | `#30FF00` | blitzt einmal, dann ruhig | 100 %, dann 30 % |
 | <img src="farbplan/ci_running.svg" width="90" alt="Gelb, Lauflicht"> | **Build läuft** | Gelb | `#FFB000` | `#FF8C00` | Lauflicht | 30 % |
 | <img src="farbplan/agent_working.svg" width="90" alt="Lila, Lauflicht"> | **Agent arbeitet** | Lila | `#8B2BE2` | `#9600FF` | Lauflicht | 25 % |
-| <img src="farbplan/agent_done.svg" width="90" alt="Grün, blitzt einmal"> | **Agent fertig, Build grün** | Grün | `#00E676` | `#30FF00` | blitzt einmal, dann ruhig | 100 %, dann 30 % |
 | <img src="farbplan/idle.svg" width="90" alt="Blau, steht still"> | **Ruhe** | Blau | `#2F6FD6` | `#0028FF` | steht still | 5 % |
 | <img src="farbplan/offline.svg" width="90" alt="Weiß, blinkt"> | **Keine Verbindung** | Weiß | `#FFFFFF` | `#FFFFFF` | blinkt langsam | 30 % |
 
-Grün bleibt nach einer Antwort 8 Sekunden an, nach einem Build 20 Sekunden. Bricht der Agent ab, zählt das als „wartet auf dich“.
+Grün bleibt nach einer Antwort 8 Sekunden an, nach einem Build 20 Sekunden. Danach zeigt der Ring wieder, was noch läuft. Bricht der Agent ab, zählt das als „wartet auf dich“.
+
+Nichts leuchtet ewig: Rot verschwindet nach 15 Minuten, „Agent wartet“ nach 2 Stunden. Sonst würde ein alter Fehler alles andere verdecken.
 
 ## Regeln aus dem Nutzerverhalten
 
@@ -40,8 +42,9 @@ Grün bleibt nach einer Antwort 8 Sekunden an, nach einem Build 20 Sekunden. Bri
 | Blau | Wirkt ruhig, bekannt von Standby-Lämpchen | Nichts zu tun |
 | Weiß | Neutrale Information (IEC 60073) | Lampe hat keine Verbindung |
 
-Zwei Farben weichen bewusst von der Maschinennorm ab:
+Drei Farben weichen bewusst von der Maschinennorm ab:
 
+- **Gelb** heißt dort „Achtung, etwas ist nicht normal“. Hier ist es die Ampelphase: Gleich entscheidet sich, ob der Build grün oder rot wird.
 - **Blau** heißt dort „zwingende Handlung“. Bei 5 % ohne Bewegung liest das am Schreibtisch kaum jemand so.
 - **Lila** kommt in der Ampellogik nicht vor. Genau deshalb verwechselt man den Agenten nicht mit einem Build. Dass Lila für KI steht, ist ein Trend in der Gestaltung und keine Norm.
 
