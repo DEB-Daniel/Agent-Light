@@ -3,14 +3,17 @@
 <title>Agent Light</title>
 <meta name="description" content="Agent Light: eine Lampe neben dem Monitor, die zeigt, wann dein KI-Agent dich braucht. Ein Bausatz aus dem Studiengang Digital Engineering (DEB) der Hochschule Esslingen.">
 <meta name="theme-color" content="#141316">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#4A4652' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#46424E' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="Agent Light · Digital Engineering · DEB">
+<meta property="og:description" content="Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht. Ein Bausatz aus dem Studiengang Digital Engineering der HS Esslingen.">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://deb-daniel.github.io/agent-tower/logo/social.png">
 <style>
 /* Projektseite. Gleiche Formensprache wie die NFC-Seite (nfc/) und der Simulator:
    dunkel, D-DIN, ein LED-Ring als einziges Leuchten, Links als Zeilen, kleine Abschnittstitel.
    Farben und Schrift: docs/brand/BRAND.md. Lichtfarben: bridge/agent_light/states.py */
 @font-face{font-family:"D-DIN";src:url("fonts/D-DIN.otf") format("opentype");font-weight:400;font-display:swap}@font-face{font-family:"D-DIN";src:url("fonts/D-DIN-Bold.otf") format("opentype");font-weight:700;font-display:swap}@font-face{font-family:"D-DIN Condensed";src:url("fonts/D-DINCondensed-Bold.otf") format("opentype");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
+:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2;--aus:#46424e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "D-DIN",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:720px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
@@ -25,7 +28,7 @@ h3{font-size:19px;margin:0 0 .2em}
 /* Kopf mit Ring */
 .kopf{text-align:center;padding:8px 0 8px}
 .ring{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:0 auto 22px}
-.ring i{position:absolute;left:50%;top:50%;width:8.5%;aspect-ratio:1;border-radius:50%;background:#2a2730;translate:-50% -50%}
+.ring i{position:absolute;left:50%;top:50%;width:8.5%;aspect-ratio:1;border-radius:50%;background:var(--aus);translate:-50% -50%}
 .ring b{position:absolute;inset:24%;border-radius:50%;opacity:0;transition:opacity .2s}
 /* Unterzeile wie im Logo (docs/brand/logo) */
 .marke{font:400 14px/1 "D-DIN",Arial,sans-serif;letter-spacing:.22em;color:var(--mut);margin:12px 0 0}
@@ -36,18 +39,23 @@ h3{font-size:19px;margin:0 0 .2em}
 
 /* Links als Zeilen, wie auf der NFC-Seite */
 .links{margin-top:28px}
-a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--pan);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
-a.l:active{transform:scale(.985)}a.l:hover,a.l:focus-visible{border-color:var(--lila);outline:none}
+a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.l:active{transform:scale(.985)}a.l:hover{border-color:var(--lila)}a.l:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
 a.l.pri{background:var(--lila);border-color:var(--lila);color:#fff}
 a.l svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#eadcff}
 a.l::after{content:"›";font-size:24px;color:var(--mut)}a.l.pri::after{color:#fff}
-.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 
 /* Lichtsprache: Zeilen zum Antippen, der Ring oben zeigt das Licht */
+/* kleiner Ring, bleibt beim Scrollen über der Liste stehen */
+.mini{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 6px;background:var(--bg)}
+.mini .ring{width:40px;margin:0}.mini .ring i{width:15%}
+.mini b{font-size:16px}
+#licht li.sonder{margin-top:14px;border-top:1px solid var(--line)}
+#licht li.sonder::before{content:"Sonderfall";display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:12px 6px 0}
 #licht{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 #licht button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;width:100%;padding:13px 6px;border-bottom:1px solid var(--line);cursor:pointer}
-#licht button:focus-visible{outline:2px solid var(--lila);outline-offset:-2px}
+#licht button:focus-visible{outline:2px solid var(--l2);outline-offset:-2px}
 #licht button:hover .n,#licht button[aria-pressed=true] .n{color:#fff}
 #licht button[aria-pressed=true]{background:var(--pan)}
 #licht .p{width:12px;height:12px;border-radius:50%;align-self:center}
@@ -62,9 +70,9 @@ ol.weg li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1
 ol.weg li:first-child{border-top:1px solid var(--line)}
 ol.weg li::before{content:counter(s,decimal-leading-zero);font:700 30px/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;color:var(--l2);padding-top:2px}
 ol.weg p{margin:0;color:var(--mut)}
+#h-bau+ol.weg li{padding:11px 0}#h-bau+ol.weg li::before{font-size:24px}
 
 /* Selbst bauen */
-ol.bau{margin:0;padding-left:1.3em}ol.bau li{margin-bottom:12px;padding-left:4px}
 table{border-collapse:collapse;width:100%;font-size:15px;margin-top:18px}
 td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;color:var(--mut)}
 tr:first-child td{border-top:1px solid var(--line)}
@@ -76,7 +84,7 @@ tr:first-child td{border-top:1px solid var(--line)}
 .fach .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:13px}
-@media(max-width:560px){.zwei{grid-template-columns:minmax(0,1fr)}#licht .a{grid-column:2/4;text-align:left}}
+@media(max-width:560px){#licht .a{grid-column:2/4;text-align:left}}
 </style></head><body><main>
 
 <header class="kopf">
@@ -85,23 +93,22 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
   <p class="marke">DIGITAL ENGINEERING · DEB</p>
   <p class="claim">Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.</p>
   <p class="unter">Ein Bausatz von Studierenden der Hochschule Esslingen</p>
-  <p id="jetzt" role="status" aria-live="polite"><b></b><span></span></p>
+  <p id="jetzt"><b></b><span></span></p>
 </header>
 
 <nav class="links" aria-label="Loslegen">
 <a class="l pri" href="simulator/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Live-Demo<small>Lichtsprache im Browser ausprobieren, ohne Installation</small></span></a>
-<div class="zwei">
 <a class="l" href="flash/"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, im Browser</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Tests</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower/tree/main/notebooks"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Lern-Notebooks<small>Selbst programmieren, Schritt für Schritt</small></span></a>
-</div>
 </nav>
 
 <section aria-labelledby="h-licht">
 <h2 id="h-licht">Lichtsprache</h2>
+<div class="mini" aria-hidden="true"><div class="ring" id="ring2"></div><b id="mini-n"></b></div>
 <ul id="licht"></ul>
-<p class="hinweis">Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“, und jedes Licht hat ein eigenes Muster, damit man es auch mit Rot-Grün-Schwäche erkennt.</p>
+<p class="hinweis">Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Ohne Verbindung zeigt die Lampe nur Weiß. Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“, und jedes Licht hat ein eigenes Muster, damit man es auch mit Rot-Grün-Schwäche erkennt.</p>
 </section>
 
 <section aria-labelledby="h-weg">
@@ -115,12 +122,12 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 
 <section aria-labelledby="h-bau">
 <h2 id="h-bau">Selbst bauen</h2>
-<ol class="bau">
-<li>Repo als <a href="https://github.com/DEB-Daniel/agent-tower/archive/refs/heads/main.zip">ZIP</a> laden und entpacken.</li>
-<li><b>Windows:</b> <code>start.bat</code> doppelklicken. <b>Linux/macOS:</b> <code>sh start.sh</code>. Der Simulator öffnet sich.</li>
-<li>Claude Code verbinden: <code>uv run python -m agent_light.install_hooks</code>. Ab jetzt leuchtet der Simulator, sobald Claude arbeitet.</li>
-<li>ESP per USB-C anstecken, auf der <a href="flash/">Flash-Seite</a> Firmware aufspielen und WLAN eintragen.</li>
-<li>Im Simulator auf <b>Erlauben</b> klicken. Fertig, die Lampe zeigt dasselbe.</li>
+<ol class="weg">
+<li><div><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installieren (holt sich Python selbst), dann das Repo als <a href="https://github.com/DEB-Daniel/agent-tower/archive/refs/heads/main.zip">ZIP</a> laden und entpacken.</div></li>
+<li><div><b>Windows:</b> <code>start.bat</code> doppelklicken. <b>Linux/macOS:</b> <code>sh start.sh</code>. Der Simulator öffnet sich.</div></li>
+<li><div>Claude Code verbinden: <code>uv run python -m agent_light.install_hooks</code>. Ab jetzt leuchtet der Simulator, sobald Claude arbeitet.</div></li>
+<li><div>ESP per USB-C anstecken, auf der <a href="flash/">Flash-Seite</a> Firmware aufspielen und WLAN eintragen.</div></li>
+<li><div>Im Simulator auf <b>Erlauben</b> klicken. Fertig, die Lampe zeigt dasselbe.</div></li>
 </ol>
 <table>
 <tr><td>Nur ausprobieren: Simulator und Notebooks</td><td>0 €</td></tr>
@@ -141,13 +148,12 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <div>Gehäuse in CAD, 3D-Druck</div><div>Konstruktion, Produktentwicklung</div>
 <div>Lichtsprache, Farben, Bedienung</div><div>Nutzerverhalten, Ergonomie</div>
 </div>
-<p class="mut">7 Semester mit Praxissemester, Campus Göppingen in der Region Stuttgart. Einschreibung fürs Wintersemester ab 30. April.</p>
+<p class="mut">7 Semester mit Praxissemester, Campus Göppingen in der Region Stuttgart. Zulassungsfrei, also ohne NC: Einschreibung fürs Wintersemester jedes Jahr vom 30. April bis 23. September.</p>
 <div class="links">
 <a class="l pri" href="https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Studiengang DEB<small>Inhalte, Studienmodelle, Bewerbung</small></span></a>
-<div class="zwei">
 <a class="l" href="https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Studieninfotag<small>Campus und Labore ansehen</small></span></a>
 <a class="l" href="https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 4 8-4v12M12 10v10"/></svg><span>Schnuppervorlesung<small>Einfach mal reinhören</small></span></a>
-</div>
+<a class="l" href="https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span>Bewerben<small>Online-Bewerbung, dort DEB wählen</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower/issues"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Frag uns<small>Zum Bausatz oder zum Studium, als Issue auf GitHub</small></span></a>
 </div>
 </section>
@@ -164,14 +170,15 @@ const L=[
  ['agent_done','#00E676','flash_then_dim',2000,'Agent fertig','Claude ist durch, schau rein.','blitzt einmal'],
  ['ci_passed','#00E676','flash_then_dim',2000,'Tests bestanden','Alles grün auf GitHub.','blitzt einmal'],
  ['idle','#2F6FD6','solid',1000,'Nichts los','Die Lampe glimmt nur ganz schwach.','ruhig'],
- ['offline','#FFFFFF','blink',2500,'Keine Verbindung','Die Lampe findet die Bridge nicht.','blinkt']];
-const N=20,ring=document.getElementById('ring'),glow=ring.querySelector('b'),dots=[];
-for(let n=0;n<N;n++){const i=document.createElement('i'),a=n/N*2*Math.PI;i.style.left=50+42*Math.sin(a)+'%';i.style.top=50-42*Math.cos(a)+'%';ring.append(i);dots.push(i)}
+ ['offline','#FFFFFF','blink',5000,'Keine Verbindung','Blinkt: kein WLAN. Atmet: WLAN ok, aber keine Bridge.','blinkt oder atmet']];
+const N=20,ring=document.getElementById('ring'),glow=ring.querySelector('b'),dots=[],dots2=[];
+function build(el,arr){for(let n=0;n<N;n++){const i=document.createElement('i'),a=n/N*2*Math.PI;i.style.left=50+42*Math.sin(a)+'%';i.style.top=50-42*Math.cos(a)+'%';el.append(i);arr.push(i)}}
+build(ring,dots);build(document.getElementById('ring2'),dots2);const miniN=document.getElementById('mini-n');
 const list=document.getElementById('licht'),jetzt=document.getElementById('jetzt');
-list.innerHTML=L.map((s,k)=>`<li><button type="button" data-k="${k}" aria-pressed="false"><span class="p" style="background:${s[1]}"></span><span class="n">${s[4]}</span><span class="a">${s[6]}</span><span class="m">${s[5]}</span></button></li>`).join('');
+list.innerHTML=L.map((s,k)=>`<li${s[0]==='offline'?' class="sonder"':''}><button type="button" data-k="${k}" aria-pressed="false"><span class="p" style="background:${s[1]}"></span><span class="n">${s[4]}</span><span class="a">${s[6]}</span><span class="m">${s[5]}</span></button></li>`).join('');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=0,t0=performance.now(),auto=true,last=0;
-function pick(k,byUser){cur=k;t0=performance.now();if(byUser)auto=false;
+function pick(k,byUser){cur=k;t0=performance.now()-(L[k][2]==='breathe'?L[k][3]/2:0);if(byUser){auto=false;jetzt.setAttribute('aria-live','polite')}miniN.textContent=L[k][4];
  list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
  jetzt.firstChild.textContent=L[k][4];jetzt.lastChild.textContent=L[k][5]}
 function rgba(h,a){const v=parseInt(h.slice(1),16);return `rgba(${v>>16&255},${v>>8&255},${v&255},${a})`}
@@ -183,9 +190,11 @@ function level(s,t,n){const p=(t%s[3])/s[3];
   case 'flash_then_dim':return t<500?1:.35;
   case 'blink':return p<.5?.8:.04;
   default:return .18}}
+/* reduzierte Bewegung: ein stehendes Bild je Zustand */
+function still(s,n){switch(s[2]){case 'chase':return n<4?(s[0]==='agent_working'?.55:1):.06;case 'idle':case 'solid':return .18;case 'flash_then_dim':return .5;default:return .9}}
 function draw(now){const s=L[cur],t=now-t0;let sum=0;
- dots.forEach((d,n)=>{const k=reduce?(s[2]==='chase'?.6:.8):level(s,t,n);sum+=k;
-  d.style.background=k<.05?'#2a2730':rgba(s[1],Math.min(1,.15+k));d.style.boxShadow=k>.3?`0 0 ${6+12*k}px ${2*k}px ${rgba(s[1],.7*k)}`:'none'});
+ dots.forEach((d,n)=>{const k=reduce?still(s,n):level(s,t,n);sum+=k;
+  const bg=k<.05?'#46424e':rgba(s[1],Math.min(1,.15+k));d.style.background=bg;d.style.boxShadow=k>.3?`0 0 ${6+12*k}px ${2*k}px ${rgba(s[1],.7*k)}`:'none';dots2[n].style.background=bg});
  glow.style.opacity=1;glow.style.background=`radial-gradient(circle,${rgba(s[1],.22*sum/N)},transparent 70%)`;
  if(auto&&!reduce&&now-last>4200){last=now;pick((cur+1)%L.length)}
  requestAnimationFrame(draw)}

@@ -3,35 +3,35 @@
 <title>Agent Light · Links</title>
 <meta name="description" content="Agent Light: ein Bausatz aus dem Studiengang Digital Engineering (DEB) der Hochschule Esslingen.">
 <meta name="theme-color" content="#141316">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#4A4652' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#46424E' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:image" content="https://deb-daniel.github.io/agent-tower/logo/social.png">
 <style>
 /* Ziel des NFC-Tags in der Lampe. Eine Spalte, fürs Handy gemacht.
    Farben und Schrift: docs/brand/BRAND.md (dunkel, Lila führt, D-DIN). */
 @font-face{font-family:"D-DIN";src:url("../fonts/D-DIN.otf") format("opentype");font-weight:400;font-display:swap}@font-face{font-family:"D-DIN";src:url("../fonts/D-DIN-Bold.otf") format("opentype");font-weight:700;font-display:swap}@font-face{font-family:"D-DIN Condensed";src:url("../fonts/D-DINCondensed-Bold.otf") format("opentype");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
+:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2;--aus:#46424e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "D-DIN",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
 .kopf{text-align:center;padding:8px 0 22px}
 .ring{position:relative;width:132px;height:132px;margin:0 auto 18px}
-.ring i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#2a2730;
+.ring i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--aus);
   transform:rotate(calc(var(--n)*18deg)) translateY(-54px);animation:lauf 2s linear infinite;animation-delay:calc(var(--n)*.1s - 2s)}
-@keyframes lauf{0%,22%{background:var(--lila);box-shadow:0 0 14px 3px rgba(139,43,226,.75)}40%,100%{background:#2a2730;box-shadow:none}}
+@keyframes lauf{0%,22%{background:var(--lila);box-shadow:0 0 14px 3px rgba(139,43,226,.75)}40%,100%{background:var(--aus);box-shadow:none}}
 .ring b{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,rgba(139,43,226,.28),transparent 70%)}
 h1{font:700 40px/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;letter-spacing:.04em;margin:0}
 .marke{font:400 14px/1 "D-DIN",Arial,sans-serif;letter-spacing:.22em;color:var(--mut);margin:12px 0 0}
 .unter{color:var(--mut);font-size:15px;margin:8px 0 0}
 h2{font:700 13px/1 "D-DIN",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:26px 4px 10px}
-a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--pan);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
-a.l:active{transform:scale(.985)}a.l:hover,a.l:focus-visible{border-color:var(--lila);outline:none}
+a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.l:active{transform:scale(.985)}a.l:hover{border-color:var(--lila)}a.l:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
 a.l.pri{background:var(--lila);border-color:var(--lila);color:#fff}
 a.l svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#eadcff}
 a.l::after{content:"›";font-size:24px;color:var(--mut)}a.l.pri::after{color:#fff}
 .soc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.soc a{display:grid;place-items:center;gap:6px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:14px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:13px}
-.soc a:hover,.soc a:focus-visible{border-color:var(--lila);outline:none}
+.soc a{display:grid;place-items:center;gap:6px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:13px}
+.soc a:hover{border-color:var(--lila)}.soc a:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
 .soc svg{width:24px;height:24px;fill:currentColor}
 details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--mut);font-size:15px}
 summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}

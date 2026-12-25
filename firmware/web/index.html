@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agent Light · Firmware flashen</title>
+<meta name="description" content="Firmware für Agent Light direkt im Browser auf den ESP spielen. Ein Bausatz aus dem Studiengang Digital Engineering (DEB) der HS Esslingen.">
 <meta name="theme-color" content="#141316">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#4A4652' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#46424E' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
 /* Flash-Seite. Gleiche Formensprache wie Projektseite und NFC-Seite.
    Farben und Schrift: docs/brand/BRAND.md */
 @font-face{font-family:"D-DIN";src:url("../fonts/D-DIN.otf") format("opentype");font-weight:400;font-display:swap}@font-face{font-family:"D-DIN";src:url("../fonts/D-DIN-Bold.otf") format("opentype");font-weight:700;font-display:swap}@font-face{font-family:"D-DIN Condensed";src:url("../fonts/D-DINCondensed-Bold.otf") format("opentype");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2}
+:root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2;--aus:#46424e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "D-DIN",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:720px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
@@ -23,7 +24,7 @@ h1{font:700 clamp(36px,7vw,50px)/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;le
 h2{font:700 13px/1 "D-DIN",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:44px 4px 14px}
 .lead{font-size:19px;max-width:40ch}
 .wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.opt{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:16px}
+.opt{border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:16px}
 .opt b{display:block;font-size:18px}.opt small{display:block;color:var(--mut);font-size:14px;margin:2px 0 12px}
 .btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--lila);color:#fff;font:700 16px "D-DIN",Arial,sans-serif;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--l2);outline-offset:2px}
@@ -41,12 +42,12 @@ code{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:560px){.wahl{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
-<a class="logo" href="../" aria-label="Agent Light, zur Projektseite"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20.00" cy="4.00" r="2.3" fill="#3A3740"/><circle cx="24.94" cy="4.78" r="2.3" fill="#B57CF2"/><circle cx="29.40" cy="7.06" r="2.3" fill="#B57CF2"/><circle cx="32.94" cy="10.60" r="2.3" fill="#B57CF2"/><circle cx="35.22" cy="15.06" r="2.3" fill="#B57CF2"/><circle cx="36.00" cy="20.00" r="2.3" fill="#3A3740"/><circle cx="35.22" cy="24.94" r="2.3" fill="#3A3740"/><circle cx="32.94" cy="29.40" r="2.3" fill="#3A3740"/><circle cx="29.40" cy="32.94" r="2.3" fill="#3A3740"/><circle cx="24.94" cy="35.22" r="2.3" fill="#3A3740"/><circle cx="20.00" cy="36.00" r="2.3" fill="#3A3740"/><circle cx="15.06" cy="35.22" r="2.3" fill="#3A3740"/><circle cx="10.60" cy="32.94" r="2.3" fill="#3A3740"/><circle cx="7.06" cy="29.40" r="2.3" fill="#3A3740"/><circle cx="4.78" cy="24.94" r="2.3" fill="#3A3740"/><circle cx="4.00" cy="20.00" r="2.3" fill="#3A3740"/><circle cx="4.78" cy="15.06" r="2.3" fill="#3A3740"/><circle cx="7.06" cy="10.60" r="2.3" fill="#3A3740"/><circle cx="10.60" cy="7.06" r="2.3" fill="#3A3740"/><circle cx="15.06" cy="4.78" r="2.3" fill="#3A3740"/></svg><span><b>AGENT LIGHT</b><small>DIGITAL ENGINEERING · DEB</small></span></a>
+<a class="logo" href="../" aria-label="Agent Light, zur Projektseite"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20.00" cy="4.00" r="2.3" fill="#46424E"/><circle cx="24.94" cy="4.78" r="2.3" fill="#B57CF2"/><circle cx="29.40" cy="7.06" r="2.3" fill="#B57CF2"/><circle cx="32.94" cy="10.60" r="2.3" fill="#B57CF2"/><circle cx="35.22" cy="15.06" r="2.3" fill="#B57CF2"/><circle cx="36.00" cy="20.00" r="2.3" fill="#46424E"/><circle cx="35.22" cy="24.94" r="2.3" fill="#46424E"/><circle cx="32.94" cy="29.40" r="2.3" fill="#46424E"/><circle cx="29.40" cy="32.94" r="2.3" fill="#46424E"/><circle cx="24.94" cy="35.22" r="2.3" fill="#46424E"/><circle cx="20.00" cy="36.00" r="2.3" fill="#46424E"/><circle cx="15.06" cy="35.22" r="2.3" fill="#46424E"/><circle cx="10.60" cy="32.94" r="2.3" fill="#46424E"/><circle cx="7.06" cy="29.40" r="2.3" fill="#46424E"/><circle cx="4.78" cy="24.94" r="2.3" fill="#46424E"/><circle cx="4.00" cy="20.00" r="2.3" fill="#46424E"/><circle cx="4.78" cy="15.06" r="2.3" fill="#46424E"/><circle cx="7.06" cy="10.60" r="2.3" fill="#46424E"/><circle cx="10.60" cy="7.06" r="2.3" fill="#46424E"/><circle cx="15.06" cy="4.78" r="2.3" fill="#46424E"/></svg><span><b>AGENT LIGHT</b><small>DIGITAL ENGINEERING · DEB</small></span></a>
 <h1>Firmware flashen</h1>
 <p class="lead">Board per USB-C anstecken, Knopf drücken, WLAN eintragen. Nichts installieren, nur Chrome oder Edge am Computer.</p>
-<p class="mut">Firefox und Handys können das nicht.</p>
+<p class="mut">Safari, Firefox und Handys können das nicht.</p>
 
-<h2>1 · Welche LED hast du?</h2>
+<h2>Welche LED hast du?</h2>
 <div class="wahl">
  <div class="opt"><b>LED-Ring</b><small>Standard. WS2812 bzw. WS2813, Daten an GPIO 7 (ESP32-C3) oder D2 (ESP8266)</small>
   <esp-web-install-button manifest="manifest-ring.json"><button slot="activate" class="btn">Auf das Board spielen</button>
@@ -58,7 +59,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
   <span slot="not-allowed">Das geht nur über https.</span></esp-web-install-button></div>
 </div>
 
-<h2>2 · So geht es weiter</h2>
+<h2>So geht es weiter</h2>
 <ol class="weg">
 <li><div>Im Fenster dein Board wählen (beim ESP32-C3 oft „USB JTAG/serial debug unit“, sonst „CH340“) und installieren. Dauert etwa eine Minute.</div></li>
 <li><div>Danach fragt die Seite nach <b>WLAN-Name und Passwort</b>. Nur 2,4-GHz-Netze, kein eduroam.</div></li>

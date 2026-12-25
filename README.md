@@ -6,7 +6,7 @@
 [![CI](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml/badge.svg)](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml)
 
 **Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.**
-Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn dein Build kaputt ist, und eine lokale KI erklärt dir auf Discord, warum.
+Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn dein Build kaputt ist, und eine lokale KI erklärt dir, warum (im Simulator, auf Wunsch auch auf Discord).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/agent-tower/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/agent-tower/)** · **[Bau-Anleitung](docs/ANLEITUNG.md)** · **[Lern-Notebooks](notebooks/)**
 
@@ -25,15 +25,17 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 
 ## Lichtsprache
 
-| Licht | Bedeutung | Quelle |
-|---|---|---|
-| 🟣 Lila, atmend | Agent wartet auf dich (Frage / Freigabe) | Claude-Code-Hook |
-| 🟣 Lila, gedimmt | Agent arbeitet | Claude-Code-Hook |
-| 🟢 Grün, kurz hell | Agent fertig bzw. Tests bestanden | Hook / GitHub |
-| 🟡 Gelb, pulsierend | Build läuft | GitHub Actions |
-| 🔴 Rot, Doppelblitz | Build fehlgeschlagen | GitHub + KI |
-| 🔵 Blau, ganz schwach | nichts los | – |
-| ⚪ Weiß, blinkend | keine Verbindung zur Bridge | Lampe |
+| Licht | Muster | Bedeutung | Quelle |
+|---|---|---|---|
+| Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Claude-Code-Hook |
+| Rot | blitzt doppelt | Build fehlgeschlagen | GitHub + KI |
+| Gelb | Lauflicht | Build läuft | GitHub Actions |
+| Lila | Lauflicht, gedimmt | Agent arbeitet | Claude-Code-Hook |
+| Grün | blitzt einmal, dann ruhig | Agent fertig bzw. Tests bestanden | Hook / GitHub |
+| Blau | ganz schwach | nichts los | – |
+| Weiß | blinkt / atmet | kein WLAN / WLAN ok, aber keine Bridge | Lampe |
+
+Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Ausprobieren: [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/agent-tower/#h-licht).
 
 Gestaltungsregeln: Lila ist exklusiv für den Agent. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“. Blinken nur, wenn du handeln musst. Muster statt nur Farbe, damit es auch bei Rot-Grün-Schwäche funktioniert.
 

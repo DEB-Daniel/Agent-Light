@@ -13,6 +13,7 @@ Das Zeichen ist der LED-Ring der Lampe: 20 Punkte, vier davon leuchten lila wie 
 | [`logo-dunkel.svg`](logo/logo-dunkel.svg), [`logo-hell.svg`](logo/logo-hell.svg) | Logo quer, für dunklen bzw. hellen Grund (Seiten, README, Folien) |
 | [`logo-dunkel.png`](logo/logo-dunkel.png), [`logo-hell.png`](logo/logo-hell.png) | dasselbe als Bild für PowerPoint und Videos |
 | [`zeichen-dunkel.svg`](logo/zeichen-dunkel.svg), [`zeichen-hell.svg`](logo/zeichen-hell.svg) | nur der Ring, z. B. als Profilbild oder Sticker |
+| Logo hoch (nur auf Seiten, als HTML) | Seitenkopf von Projekt- und NFC-Seite: bewegter Ring, darunter AGENT LIGHT und DIGITAL ENGINEERING · DEB. Kleine Seiten (Flash, Simulator) nehmen das Logo quer als Kopf, verlinkt zur Projektseite. |
 | [`favicon.svg`](logo/favicon.svg) | Tab-Symbol der Seiten (vereinfacht, damit es auch in 16 px erkennbar ist) |
 | [`social.png`](logo/social.png) | Vorschaubild für GitHub (Settings → Social preview) und Links |
 
@@ -37,6 +38,7 @@ Regeln: flach, ohne Verlauf und Schatten, höchstens zwei Farben. Einfarbig geht
 | `--mut` | `#a29fae` | `#5f5b69` | leiser Text |
 | `--lila` | `#8B2BE2` | `#8B2BE2` | Knöpfe, Licht (weißer Text darauf) |
 | `--l2` | `#b57cf2` | `#8B2BE2` | Lila als Text oder Link |
+| `--aus` | `#46424e` | `#d9d6de` | LED aus (Ringpunkte in Logo und Seiten) |
 
 Kontrast geprüft (WCAG AA): Text und leiser Text liegen auf beiden Flächen über 4,5 : 1. Lila als Text ist auf Dunkel `#b57cf2` (6,4 : 1), auf Weiß `#8B2BE2` (5,9 : 1).
 
