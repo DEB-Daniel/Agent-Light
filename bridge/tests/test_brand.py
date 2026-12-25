@@ -20,7 +20,7 @@ def test_seiten_haben_dieselben_farben():
     for seite in SEITEN:
         root = re.search(r":root\{([^}]*)\}", (ROOT / seite).read_text(encoding="utf-8")).group(1)
         for name, wert in werte(root).items():
-            # die Projektseite hat hell und dunkel: light-dark(hell,dunkel)
+            # falls eine Seite hell und dunkel kann: light-dark(hell,dunkel)
             m = re.match(r"light-dark\((#[0-9a-f]+),(#[0-9a-f]+)\)", wert)
             if m:
                 assert m.group(1) == T.get(f"{name}-hell", T[name]), (seite, name)
