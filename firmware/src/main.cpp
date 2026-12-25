@@ -20,6 +20,7 @@
 #include "settings.h"
 #include "anim.h"
 #include "led_driver.h"
+#include "led_colors.h"
 #include "discover.h"
 #include "improv.h"
 #include "store.h"
@@ -60,7 +61,10 @@ static void readLight(JsonVariantConst j, Light& L) {
     strlcpy(L.state, st, sizeof(L.state));
     L.since = millis();
   }
-  hexToRgb(j["color"] | "#2F6FD6", L);
+  if (!ledColorFor(L.state, L.r, L.g, L.b)) {   // bekannter Zustand: reine LED-Farbe
+    hexToRgb(j["color"] | "#2F6FD6", L);         // sonst Bildschirmfarbe, gamma-korrigiert
+    L.r = ledGamma(L.r); L.g = ledGamma(L.g); L.b = ledGamma(L.b);
+  }
   L.anim = parseAnim(j["anim"] | "solid");
   int period = j["period_ms"] | 1000;
   L.period = period < 100 ? 100 : (period > 60000 ? 60000 : period);
@@ -134,22 +138,22 @@ static void handleButton() {
 
 // ---------- Demo (Build-Flag LED_DEMO) ----------
 // Ohne Bridge: alle Zustände der Lichtsprache nacheinander auf dem ganzen Ring,
-// gleiche Werte wie bridge/agent_light/states.py. Kommt die Bridge, zeigt sie wieder ihren Zustand.
+// Helligkeit wie bridge/agent_light/states.py, Farben aus led_colors.h. Kommt die Bridge, zeigt sie wieder ihren Zustand.
 #ifdef LED_DEMO
 #ifndef LED_DEMO_MS
 #define LED_DEMO_MS 6000
 #endif
-struct DemoLook { const char* name; uint32_t rgb; Anim anim; uint16_t period; float brightness; };
+struct DemoLook { const char* name; Anim anim; uint16_t period; float brightness; };
 static const DemoLook DEMO[] = {
-  {"agent_waiting", 0x8B2BE2, BREATHE, 1500, 0.9f},
-  {"ci_failed", 0xFF1E1E, DOUBLE_FLASH, 3000, 0.9f},
-  {"agent_error", 0xE0218A, BLINK, 1000, 0.8f},
-  {"ci_flaky", 0xFF7A00, BREATHE, 2500, 0.7f},
-  {"ci_running", 0xFFB000, CHASE, 1600, 0.6f},
-  {"agent_working", 0x8B2BE2, CHASE, 2000, 0.25f},
-  {"agent_done", 0x00E676, FLASH_THEN_DIM, 2000, 0.8f},
-  {"ci_passed", 0x00E676, FLASH_THEN_DIM, 2000, 0.8f},
-  {"idle", 0x2F6FD6, SOLID, 1000, 0.05f},
+  {"agent_waiting", BREATHE, 1500, 1.0f},
+  {"ci_failed", DOUBLE_FLASH, 3000, 1.0f},
+  {"agent_error", BLINK, 1000, 1.0f},
+  {"ci_flaky", BREATHE, 2500, 0.5f},
+  {"ci_running", CHASE, 1600, 0.3f},
+  {"agent_working", CHASE, 2000, 0.25f},
+  {"agent_done", FLASH_THEN_DIM, 2000, 1.0f},
+  {"ci_passed", FLASH_THEN_DIM, 2000, 1.0f},
+  {"idle", SOLID, 1000, 0.05f},
 };
 static void demoLight(Light& L, uint32_t t) {
   static int last = -1;
@@ -158,7 +162,7 @@ static void demoLight(Light& L, uint32_t t) {
   int i = (t / LED_DEMO_MS) % n;
   if (i != last) { last = i; since = t; Serial.printf("Demo: %s\n", DEMO[i].name); }
   const DemoLook& d = DEMO[i];
-  L.r = d.rgb >> 16; L.g = (d.rgb >> 8) & 255; L.b = d.rgb & 255;
+  ledColorFor(d.name, L.r, L.g, L.b);
   L.anim = d.anim; L.period = d.period; L.brightness = d.brightness; L.since = since;
 }
 #endif
