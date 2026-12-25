@@ -12,7 +12,8 @@ import json
 
 from helfer import LOOKS, pruefe, zeige
 
-# So sieht eine echte Hook-Nachricht aus (gekürzt). Claude schickt sie als JSON per HTTP POST.
+# So sieht eine echte Hook-Nachricht aus (gekürzt). Claude Code gibt sie an einen kleinen curl-Befehl,
+# der sie als JSON per HTTP POST an die Bridge schickt.
 nachricht = {
     "hook_event_name": "PermissionRequest",
     "session_id": "3f9a1c2e-7b4d-4e1a-9c0f-2d8e6b5a1f00",
@@ -158,7 +159,7 @@ def klingeln(ereignis, session="notebook1"):
 klingeln("PermissionRequest")   # im Simulator atmet jetzt Lila. Danach: klingeln("Stop")
 
 # %% md
-Die Antwort ist **leer**. Das ist Absicht: Würde die Bridge JSON zurückschicken, könnte Claude Code das als Entscheidung lesen (zum Beispiel „Werkzeug blockieren“). Unser Licht soll nur zuschauen, nie eingreifen.
+Die Antwort ist **leer**. Das ist Absicht: Bei unserem curl-Hook wird sie zwar ohnehin verworfen. Hängt man die Bridge aber direkt als HTTP-Hook ein, könnte Claude Code eine JSON-Antwort als Entscheidung lesen (zum Beispiel „Werkzeug blockieren“). Unser Licht soll nur zuschauen, nie eingreifen.
 
 ## Vom Notebook in die Bridge
 

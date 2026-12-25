@@ -32,7 +32,8 @@ def grb_bytes(hexfarbe):
     #3? ...   # TODO
 
 # %% code
-pruefe("Lila in GRB", grb_bytes("#8B2BE2") == [43, 139, 226], "Erst Grün, dann Rot, dann Blau.")
+pruefe("Lila in GRB", grb_bytes("#8B2BE2") == [43, 139, 226],
+       f"Du hast {grb_bytes('#8B2BE2')!r}. Gesucht ist eine Liste mit [ ], Reihenfolge Grün, Rot, Blau.")
 pruefe("Reines Rot", grb_bytes("#FF0000") == [0, 255, 0])
 
 # %% md
@@ -67,7 +68,7 @@ Laut Datenblatt (WS2812B) dauert jedes Bit **1,25 µs**:
 | 0 | 0,40 µs | 0,85 µs |
 | 1 | 0,80 µs | 0,45 µs |
 
-Erlaubt sind jeweils ±0,15 µs. Der WS2813 im Grove-Ring ist verwandt und nennt in seinem Datenblatt breitere Bereiche (zum Beispiel 0,22–0,38 µs für das kurze Hoch). Wer die Zeiten des WS2812B trifft, liegt bei beiden richtig. Schreib `impuls(bit)`, das `[(1, hoch_µs), (0, tief_µs)]` zurückgibt.
+Erlaubt sind jeweils ±0,15 µs. Der WS2813 im Grove-Ring ist verwandt, nennt in seinem Datenblatt aber andere Bereiche, zum Beispiel 0,22–0,38 µs für das kurze Hoch. Die 0,40 µs des WS2812B liegen knapp darüber. In der Praxis klappt es trotzdem, weil die Chips nur zwischen „deutlich kurz“ und „deutlich lang“ unterscheiden. Die Bibliothek in der Firmware nutzt die WS2812B-Zeiten. Schreib `impuls(bit)`, das `[(1, hoch_µs), (0, tief_µs)]` zurückgibt.
 
 # %% code
 def impuls(bit):

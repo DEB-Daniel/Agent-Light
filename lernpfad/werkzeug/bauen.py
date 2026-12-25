@@ -100,6 +100,8 @@ def notebook(quelle: Path, stufe: int | str) -> nbformat.NotebookNode:
     for art, z in zellen(quelle.read_text(encoding="utf-8")):
         if art == "md":
             text = "\n".join(md(z, stufe)).strip()
+            if stufe == "L":   # Lösungen liegen eine Ebene höher und heißen *_loesung.ipynb
+                text = re.sub(r"\]\((\d\d_\w+)\.ipynb\)", r"](\1_loesung.ipynb)", text).replace("](../../", "](../")
             if text:
                 nb.cells.append(nbformat.v4.new_markdown_cell(text))
         else:

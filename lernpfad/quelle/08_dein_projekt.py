@@ -17,7 +17,9 @@ Deine Lampe kennt im Moment nur **einen** Agenten (Notebook 6). Linus arbeitet a
 4. `PROJEKT.md` erklärt, was du gebaut hast, mit einem kurzen Video oder GIF vom Simulator oder der echten Lampe,
 5. alles per Pull Request in deinem Fork gelandet ist.
 
-[1] Du bist in Stufe 1. Für dich ist jeder Schritt unten genau beschrieben, inklusive fertigem Test zum Abtippen. Schritt 3 darfst du klein halten.
+Rechne mit ein bis zwei Nachmittagen.
+
+[1] Du bist in Stufe 1. Für dich ist jeder Schritt unten genau beschrieben, inklusive fertigem Code und Test zum Abtippen. Auch für Schritt 3 gibt es einen fertigen Weg, ganz in Python.
 [2] Du bist in Stufe 2. Schritt 1 und 2 sind beschrieben, den Test schreibst du mit Vorlage selbst.
 [3] Du bist in Stufe 3. Die Schritte sind nur grob beschrieben. Wie du es baust, entscheidest du.
 
@@ -61,6 +63,8 @@ for n in ablauf:
         licht.clear(quelle(n))
     print(f"{n['session_id'][:8]} {n['hook_event_name']:18} → Licht: {licht.frame()['light']['state']}")
 
+pruefe("8 Zeichen", quelle({"session_id": "3f9a1c2e-7b4d"}) == "agent:claude:3f9a1c2e",
+       f"Du hast {quelle({'session_id': '3f9a1c2e-7b4d'})!r}. Nimm sid[:8] (die ersten 8), nicht sid[8] (nur das 9. Zeichen).")
 pruefe("Zwei Quellen", len(licht.snapshot()) == 2, "Beide Fenster landen noch in derselben Quelle.")
 pruefe("Lila atmet weiter", licht.frame()["light"]["state"] == "agent_waiting",
        "Fenster A hat die Frage von Fenster B überschrieben.")
@@ -69,15 +73,24 @@ zeige([licht.frame()["light"]["state"]])
 # %% md
 ## Schritt 2: In die echte Bridge einbauen
 
-Jetzt dieselbe Änderung im echten Code. Arbeite wie im Team: **Issue → Branch → Pull Request** (siehe [So arbeiten wir](../../docs/03_SO_ARBEITEN_WIR.md)).
+Jetzt dieselbe Änderung im echten Code. Arbeite wie im Team: **Issue → Branch → Pull Request** (siehe [So arbeiten wir](../../docs/03_SO_ARBEITEN_WIR.md)). Dafür brauchst du Git (siehe [Erste Schritte](../../docs/01_ERSTE_SCHRITTE.md)).
 
-[12] 1. Mach in deinem Fork auf GitHub ein Issue auf: „Mehrere Agenten gleichzeitig anzeigen“. Schreib die fünf Punkte von oben als Checkliste hinein.
-[12] 2. Leg im Terminal einen Branch an: `git switch -c mehrere-agenten`
-[12] 3. Öffne `bridge/agent_light/sources/claude_hooks.py` und such die Funktion `source_id`. Ändere sie so, wie du oben `quelle` gebaut hast. Den Werkzeugnamen gibt es dort als `tool`, also `f"agent:{tool}:{sid[:8]}"`.
-[12] 4. Schreib einen Test (unten), dann im Terminal: `uv run pytest`
-[12] 5. Committen und hochladen: `git add -A`, `git commit -m "Mehrere Agenten: eigene Quelle pro Fenster"`, `git push -u origin mehrere-agenten`
-[12] 6. Auf GitHub den Pull Request öffnen, in die Beschreibung `Closes #1` (deine Issue-Nummer). Wird die CI grün, mergen.
-[3] Ändere `source_id` in `bridge/agent_light/sources/claude_hooks.py`, schreib einen Test, der den Ablauf von oben nachspielt, und bring beides per Issue, Branch und Pull Request nach `main`.
+[12] 1. **Issues einschalten:** In Forks sind Issues erst mal aus. Auf GitHub in deinem Fork **Settings → General → Features → Issues** anhaken.
+[12] 2. Mach ein Issue auf: „Mehrere Agenten gleichzeitig anzeigen“. Schreib die fünf Punkte von oben als Checkliste hinein.
+[12] 3. Leg im Terminal einen Branch an: `git switch -c mehrere-agenten`
+[12] 4. **Erst der Test:** Leg die Testdatei an (unten) und führ `uv run pytest` aus. Ergebnis: `1 failed`. Genau so soll es sein, der Test zeigt den Fehler.
+[1] 5. **Dann die Änderung:** Öffne `bridge/agent_light/sources/claude_hooks.py` und such die Funktion `source_id`. Ersetze die Zeile `return f"agent:{tool}"` durch diese zwei Zeilen (Achtung, hier heißt die Nachricht `payload`, nicht `nachricht`, und die Einrückung sind 4 Leerzeichen):
+[1]
+[1] ```python
+[1]     sid = str(payload.get("session_id") or "default")
+[1]     return f"agent:{tool}:{sid[:8]}"
+[1] ```
+[2] 5. **Dann die Änderung:** Öffne `bridge/agent_light/sources/claude_hooks.py` und ändere die Funktion `source_id` so, wie du oben `quelle` gebaut hast. Die Nachricht heißt dort `payload`, den Werkzeugnamen gibt es als `tool`.
+[12] 6. Wieder `uv run pytest`. Jetzt ist alles grün.
+[12] 7. Committen und hochladen: `git add -A`, `git commit -m "Mehrere Agenten: eigene Quelle pro Fenster"`, `git push -u origin mehrere-agenten`
+[12] 8. Auf GitHub den Pull Request öffnen. **Wichtig:** Oben bei **base repository** deinen eigenen Fork `DEIN-NAME/DEB-Agent-Light` wählen, nicht das Original. In die Beschreibung `Closes #1` (deine Issue-Nummer). Wird die CI grün, mergen.
+[3] Schreib zuerst einen Test, der den Ablauf von oben nachspielt und rot ist. Dann ändere `source_id` in `bridge/agent_light/sources/claude_hooks.py`, bis er grün ist, und bring beides per Issue, Branch und Pull Request nach `main` deines Forks (Issues musst du im Fork erst einschalten, und der PR geht an deinen Fork, nicht ans Original).
+[L] **Musterlösung:** In `source_id` die Zeile `return f"agent:{tool}"` ersetzen durch `sid = str(payload.get("session_id") or "default")` und `return f"agent:{tool}:{sid[:8]}"`. Dazu ein Test wie `test_frage_bleibt_sichtbar`: Fenster A arbeitet (`UserPromptSubmit`), Fenster B fragt (`PermissionRequest`), A meldet `PostToolUse`, das Licht muss `agent_waiting` bleiben. Die fertige Lösung im Hauptrepo Agent-Light geht noch weiter und gibt auch Unteragenten eigene Quellen.
 
 [1] Der Test kommt in eine neue Datei `bridge/tests/test_mehrere_agenten.py`. Tipp ihn genau so ab:
 [1]
@@ -90,32 +103,86 @@ Jetzt dieselbe Änderung im echten Code. Arbeite wie im Team: **Issue → Branch
 [1]
 [1] def test_frage_bleibt_sichtbar():
 [1]     c = TestClient(create_app(Engine(), token="", tick_s=0, provider=None, repos=[]))
+[1]
 [1]     def hook(ev, sid):
 [1]         c.post("/hooks/claude", json={"hook_event_name": ev, "session_id": sid})
+[1]
 [1]     hook("UserPromptSubmit", "aaaa1111")
 [1]     hook("PermissionRequest", "bbbb2222")
 [1]     hook("PostToolUse", "aaaa1111")
 [1]     licht = c.get("/state").json()["frame"]["light"]["state"]
 [1]     assert licht == "agent_waiting"
 [1] ```
-[2] Für den Test: Schau dir `bridge/tests/test_server.py` an. Dort zeigt `client()`, wie man die Bridge im Test startet, und `hook()`, wie man eine Hook-Nachricht schickt. Spiel damit den Ablauf von oben nach und prüf am Ende mit `assert`, dass das Licht `agent_waiting` zeigt.
+[2] Für den Test: Schau dir `bridge/tests/test_server.py` an. Dort zeigt `client()`, wie man die Bridge im Test startet, und `hook()`, wie man eine Hook-Nachricht schickt. Spiel damit den Ablauf von oben nach und prüf am Ende mit `assert`, dass das Licht `agent_waiting` zeigt. Nimm `PostToolUse` statt `PreToolUse` für Fenster A: Ein `PreToolUse` direkt nach einer Frage ignoriert die Bridge absichtlich.
 
-Läuft der Test **vor** deiner Änderung rot und **danach** grün, hast du richtig getestet. Probier es aus: So arbeiten auch Profis (testgetriebene Entwicklung).
+Rot vor der Änderung, grün danach: So weißt du, dass der Test wirklich das prüft, was du gebaut hast. Profis nennen das **testgetriebene Entwicklung**.
 
 ## Schritt 3: Dein Dreh
 
-Jetzt weiß die Bridge von mehreren Agenten, aber die Lampe zeigt immer noch nur den wichtigsten. Wie sieht Linus auf einen Blick, **wie viele** Agenten laufen und **welcher** ihn braucht? Hier gibt es keine Musterlösung. Ein paar Richtungen, damit du einen Startpunkt hast:
+Jetzt weiß die Bridge von mehreren Agenten, aber die Lampe zeigt immer noch nur den wichtigsten. Wie sieht Linus auf einen Blick, **wie viele** Agenten laufen und **welcher** ihn braucht? Hier gibt es keine Musterlösung. Ein paar Richtungen als Startpunkt:
 
-- **Ring teilen:** Jeder Agent bekommt ein eigenes Stück vom Ring, der wartende atmet, die anderen laufen leise.
 - **Zählen:** Kurz aufblitzen, einmal pro laufendem Agenten, alle paar Sekunden.
+- **Ring teilen:** Jeder Agent bekommt ein eigenes Stück vom Ring, der wartende atmet, die anderen laufen leise.
 - **Mehrere Werkzeuge:** Neben Claude auch ein anderes Werkzeug mit Hooks anbinden, zum Beispiel die Gemini CLI.
 - **Etwas ganz anderes:** Es muss nur zur Frage passen.
 
 Denk dabei an Notebook 1 und 5: Ein Signal ist nur gut, wenn man es sofort versteht und sich nicht daran gewöhnt. Teste deine Idee an einer anderen Person: Versteht sie ohne Erklärung, was die Lampe zeigt?
 
-[1] Wenn du nicht weißt, wo du anfangen sollst: Nimm „Zählen“ und bau es erst nur im Simulator (`simulator/index.html`). Welche Agenten gerade da sind, liefert die Bridge unter http://127.0.0.1:8787/state im Feld `sources`. Der Simulator kann das regelmäßig abfragen.
-[12] Wo was passiert: Die Bridge baut die Bilder in `bridge/agent_light/engine.py` (Funktion `frame`, die Liste aller Quellen liefert `snapshot`), der Simulator zeichnet sie in `simulator/index.html`, die Lampe in `firmware/src/main.cpp` und `firmware/src/anim.h`.
+[12] Wo was passiert: Die Bridge baut die Bilder in `bridge/agent_light/engine.py` (Funktion `frame`, die Liste aller Quellen liefert `snapshot`), der Simulator zeichnet sie in `simulator/index.html` (JavaScript), die Lampe in `firmware/src/main.cpp` und `firmware/src/anim.h` (C++).
+[1]
+[1] **Dein Weg in Stufe 1, ganz in Python:** Die Bridge soll in jedem Bild mitschicken, wie viele Agenten laufen, und eine Zelle hier zeigt sie dir live an. Das reicht für Schritt 3.
+[1]
+[1] 1. Öffne `bridge/agent_light/engine.py` und such die Funktion `frame`. Sie endet mit `return {` … `}`. Füg direkt **vor** der Zeile, in der nur die schließende `}` steht, diese Zeile ein (gleich weit eingerückt wie `"reason":`):
+[1]
+[1] ```python
+[1]             "agenten": sum(1 for e in ranked if e.source.startswith("agent:")),
+[1] ```
+[1]
+[1] 2. Ergänze in `bridge/tests/test_mehrere_agenten.py` einen zweiten Test und führ `uv run pytest` aus:
+[1]
+[1] ```python
+[1] def test_agenten_zaehlen():
+[1]     licht = Engine()
+[1]     licht.set("agent:claude:aaaa1111", "agent_working")
+[1]     licht.set("agent:claude:bbbb2222", "agent_waiting")
+[1]     licht.set("ci:mein-repo", "ci_running")
+[1]     assert licht.frame()["agenten"] == 2
+[1] ```
+[1]
+[1] 3. Starte die Bridge (`start.bat` bzw. `sh start.sh`), öffne zwei Claude-Fenster oder klingel wie in Notebook 6 mit zwei verschiedenen `session`-Namen, und führ die Zelle unten aus. Sie zeigt jeden Agenten als eigenen Punkt.
+[1] 4. Notier in `PROJEKT.md`, wie die Lampe das zeigen könnte (zum Beispiel „einmal Blitzen pro Agent“). Bauen musst du das in Stufe 1 nicht.
 
+# %% code
+import urllib.error
+import urllib.request
+
+from helfer import REPO
+
+
+def token():
+    """Die Bridge legt beim ersten Start ein Token in .env ab. Debug-Daten wie /state gibt es nur damit."""
+    for env in (REPO / ".env", REPO / "bridge" / ".env"):
+        for zeile in env.read_text(encoding="utf-8").splitlines() if env.exists() else []:
+            if zeile.startswith("AGENT_LIGHT_TOKEN="):
+                return zeile.split("=", 1)[1].split()[0]
+    return ""
+
+
+try:
+    anfrage = urllib.request.Request("http://127.0.0.1:8787/state", headers={"Authorization": f"Bearer {token()}"})
+    with urllib.request.urlopen(anfrage, timeout=2) as antwort:
+        stand = json.loads(antwort.read())
+    agenten = [s for s in stand["sources"] if s["source"].startswith("agent:")]
+    print(f"{len(agenten)} Agenten. Die Bridge meldet:", stand["frame"].get("agenten", "noch kein Feld agenten"))
+    for a in agenten:
+        print(a["source"], a["state"])
+    zeige([a["state"] for a in agenten] or ["idle"])
+except urllib.error.HTTPError as fehler:
+    print(f"Die Bridge antwortet mit {fehler.code}. Bei 401 passt das Token nicht: Steht AGENT_LIGHT_TOKEN in .env?")
+except (ConnectionError, TimeoutError, urllib.error.URLError):
+    print("Bridge läuft nicht. Starte sie mit start.bat bzw. sh start.sh und führ die Zelle nochmal aus.")
+
+# %% md
 ## Frage: Was ist deine Idee, und woran misst du, ob sie funktioniert?
 
 ANTWORT: Hier gibt es keine Musterlösung. Ein Beispiel: „Ring teilen. Fertig, wenn drei Testpersonen ohne Erklärung richtig sagen, welcher von zwei Agenten wartet, und wenn ein Test prüft, dass jeder Agent sein eigenes Ringstück bekommt.“
@@ -131,10 +198,10 @@ print(projekt.read_text(encoding="utf-8")[:800] if projekt.exists() else "PROJEK
 # %% md
 ## Zeig, was du gebaut hast
 
-Dein Fork ist öffentlich und gehört dir. Er zeigt, dass du ein Projekt durchgezogen und selbstständig weiterentwickelt hast.
+Dein Fork ist öffentlich und gehört dir. Er zeigt, dass du ein Projekt durchgezogen und selbstständig weiterentwickelt hast. Ein Video für `PROJEKT.md`: unter Windows nimmt `Win` + `Alt` + `R` das aktive Fenster auf. Beim Bearbeiten von `PROJEKT.md` auf GitHub ziehst du das Video einfach ins Textfeld (bis 10 MB).
 
-- **Bewerbung:** Dein Fork darf in die Bewerbung, zum Beispiel als Link im Lebenslauf oder Motivationsschreiben. Einen Vorteil bei der Zulassung gibt es dafür aber nicht, darüber entscheidet allein die Hochschule. Als Gesprächsstoff ist ein eigenes Projekt trotzdem gut.
+- **Bewerbung:** Dein Fork darf in jede Bewerbung, zum Beispiel als Link im Lebenslauf für ein Praktikum. DEB selbst ist zulassungsfrei: Du schreibst dich ein, ein Vorteil durch das Projekt ist also weder nötig noch möglich. Als Gesprächsstoff ist ein eigenes Projekt trotzdem gut.
 - **Fragen zum Studium?** Komm zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) oder zu einer [Schnuppervorlesung](https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung) und bring deine Lampe mit. Infos zum Studiengang: [Digital Engineering (B.Eng.) in Göppingen](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng).
-- **Bewerben:** über die [Online-Bewerbung der Hochschule Esslingen](https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben).
+- **Einschreiben:** über die [Online-Bewerbung der Hochschule Esslingen](https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben).
 
-Du hast in diesen Notebooks Elektrotechnik, Physik, Elektronik, Technische Informatik, Produktentwicklung und KI angefasst. Im Studium wird aus jedem davon ein ganzes Modul. Wenn dir das Spaß gemacht hat, ist DEB wahrscheinlich dein Ding.
+Du hast in diesen Notebooks Elektrotechnik, Physik, Elektronik, Technische Informatik, Produktentwicklung und KI angefasst. Im Studium wird aus jedem davon ein ganzes Modul. Wenn dir das Spaß gemacht hat, könnte DEB zu dir passen.

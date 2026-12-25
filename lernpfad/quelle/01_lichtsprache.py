@@ -3,7 +3,7 @@
 
 Dein Agent arbeitet, wartet auf dich, ein Build läuft, ein Test ist rot: **ein einziges Licht** muss das alles zeigen. Passiert zwei Dinge gleichzeitig, braucht es eine Regel, welches wichtiger ist.
 
-In diesem Notebook baust du genau diese Regel, die später im echten Gerät läuft, und entwirfst einen eigenen Zustand.
+In diesem Notebook baust du genau diese Regel, die später in der echten Lampe läuft, und entwirfst einen eigenen Zustand.
 
 **Du lernst:** Datenstrukturen, Sortieren mit eigenem Schlüssel, wie ein Computer Farben speichert und warum Lila nur für eine Sache da ist.
 
@@ -127,6 +127,6 @@ farbe(c, f"pr_reviewed · nächste Farbe: {naechster} (Abstand {abstaende[naechs
 # %% md
 ## Geschafft
 
-Deine Regel aus Aufgabe 1 entscheidet im echten Gerät. Willst du `pr_reviewed` wirklich einbauen: in `bridge/agent_light/states.py` eintragen, einen Test schreiben, Pull Request aufmachen. So läuft Softwareentwicklung im Team, und so lernt man es in **Produktentwicklung 1** (3. Semester: GitHub, Pull Requests, Testautomatisierung).
+Deine Regel aus Aufgabe 1 entscheidet auch in der echten Bridge. Willst du `pr_reviewed` wirklich einbauen: in `bridge/agent_light/states.py` eintragen, einen Test schreiben, Pull Request aufmachen. So läuft Softwareentwicklung im Team, und so lernt man es in **Produktentwicklung 1** (3. Semester: GitHub, Pull Requests, Testautomatisierung).
 
 **Weiter:** [2 · Strom und LED](02_strom_und_led.ipynb)

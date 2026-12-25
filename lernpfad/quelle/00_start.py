@@ -46,6 +46,11 @@ print("Der Ring hat", anzahl, "LEDs")
 leds = [1, 2, 3]                 # eine Liste
 print("Erste LED:", leds[0])     # gezählt wird ab 0
 
+teile = {"board": "esp32", "leds": 20}   # ein Dictionary: Name → Wert
+print("LEDs:", teile["leds"])
+
+print("Hallo"[1:3])              # Ausschnitt aus einem Text: Zeichen 1 und 2 → al
+
 rot = (255, 0, 0)                # ein Tupel: wie eine Liste, aber fest
 for wert in rot:                 # eine Schleife: der eingerückte Teil läuft für jeden Wert
     print("Kanal:", wert)
