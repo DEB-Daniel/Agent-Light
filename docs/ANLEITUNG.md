@@ -68,7 +68,13 @@ Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claud
 
 Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
 
-Bleibt das Licht nach einem Absturz auf Lila stehen: im Simulator „Licht zurücksetzen“ klicken (Taste 0, für Skripte: `POST /reset`).
+**Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
+
+```bash
+uv run python -m agent_light.install_hooks --gemini
+```
+
+Lila atmet dann, wenn Gemini um Erlaubnis für ein Werkzeug fragt. Brichst du die Frage mit Esc ab, meldet Gemini das nicht: Dann atmet das Licht weiter, bis du die nächste Aufgabe gibst oder im Simulator auf „Licht zurücksetzen“ klickst (Taste 0, für Skripte: `POST /reset`). Beide Agenten gleichzeitig sind kein Problem, jeder bekommt eine eigene Quelle.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht:
 

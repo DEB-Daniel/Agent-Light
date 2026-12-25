@@ -70,6 +70,17 @@ def test_broken_settings_are_not_overwritten(tmp_path):
     assert s["model"] == "opus" and "Stop" in s["hooks"]
 
 
+def test_gemini_install_uses_relay_and_keeps_foreign(tmp_path):
+    mine = {"hooks": {"AfterAgent": [{"hooks": [{"type": "command", "command": "say fertig"}]}]}}
+    s, n = ih.install(mine, gemini=True)
+    assert n == 7 and "gemini_relay.py" in s["hooks"]["BeforeTool"][0]["hooks"][0]["command"]
+    assert ih.install(s, gemini=True)[1] == 0
+    back, removed = ih.remove(s, gemini=True)
+    assert removed == 7 and back == mine
+    ih.main(["--gemini", "--project", str(tmp_path)])
+    assert (tmp_path / ".gemini" / "settings.json").exists()
+
+
 def test_requirements_txt_matches_pyproject():
     """Ohne uv installiert man aus requirements.txt: beide Listen müssen gleich bleiben."""
     import re
