@@ -30,12 +30,12 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 | Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Claude-Code-Hook |
 | Rot | blitzt doppelt | Build fehlgeschlagen | GitHub + KI |
 | Gelb | Lauflicht | Build läuft | GitHub Actions |
-| Lila | Lauflicht, gedimmt | Agent arbeitet | Claude-Code-Hook |
-| Grün | blitzt einmal, dann ruhig | Agent fertig bzw. Tests bestanden | Hook / GitHub |
-| Blau | ganz schwach | nichts los | – |
-| Weiß | blinkt / atmet | kein WLAN / WLAN ok, aber keine Bridge | Lampe |
+| Lila | dunkles Lauflicht | Agent arbeitet | Claude-Code-Hook |
+| Grün | blitzt einmal, dann ruhig | Fertig: Agent fertig oder Build grün | Hook / GitHub |
+| Blau | steht still, ganz schwach | Ruhe, nichts zu tun | – |
+| Weiß | blinkt langsam | Keine Verbindung: kein WLAN oder keine Bridge | Lampe |
 
-Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Ausprobieren: [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/agent-tower/#h-licht).
+Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Lila ist immer der Agent. Vergessen, was eine Farbe heißt? Handy seitlich an die Lampe halten: Der NFC-Tag öffnet die [Farbübersicht](https://deb-daniel.github.io/agent-tower/nfc/). Zum Ausprobieren gibt es die [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/agent-tower/#h-licht).
 
 Gestaltungsregeln: Lila ist exklusiv für den Agent. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“. Blinken nur, wenn du handeln musst. Muster statt nur Farbe, damit es auch bei Rot-Grün-Schwäche funktioniert.
 
