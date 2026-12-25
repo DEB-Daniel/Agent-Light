@@ -62,7 +62,7 @@ Das gilt für alle deine Projekte. Nur für eins: `--project "C:\Pfad\zu\deinem\
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
-Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Desktop-App. Sitzungen in der Cloud und auf anderen Rechnern kommen nicht an. Läuft die Bridge nicht, arbeitet Claude Code normal weiter.
+Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Desktop-App. Sitzungen in der Cloud brauchen einen Umweg, siehe [Cloud-Sitzungen](#cloud-sitzungen-optional). Andere Rechner kommen nicht an. Läuft die Bridge nicht, arbeitet Claude Code normal weiter.
 
 Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claude nach einer Erlaubnis, atmet es hell lila, und am Ende blitzt es grün. Alle Farben stehen im [Farbplan](FARBPLAN.md).
 
@@ -107,6 +107,25 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8787/events -ContentType ap
 ```
 
 Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](../bridge/agent_light/states.py).
+
+### Cloud-Sitzungen (optional)
+
+> **Noch ein Versuch:** Der Weg über ntfy bis zur Lampe ist getestet. Ob Claude die Hooks in jeder Cloud-Sitzung ausführt, sagt die Doku nicht eindeutig.
+
+Claude-Sitzungen auf claude.ai/code laufen nicht auf deinem PC. Sie melden sich deshalb über den kostenlosen Dienst [ntfy.sh](https://ntfy.sh), und deine Bridge holt die Meldungen dort ab. Von außen greift dabei niemand auf deinen PC zu.
+
+**Was dabei nach draußen geht:** nur ein Wort und eine Zufallsnummer, zum Beispiel `wartet 3fa9c1d2`. Keine Texte, keine Titel, keine Projektnamen. ntfy speichert die Meldungen etwa 12 Stunden und sieht wie jeder Server die IP-Adressen. Wer deinen Kanalnamen kennt, kann mitlesen und falsche Zustände schicken. Er ist deshalb lang und zufällig und gehört nicht in ein Repo.
+
+1. Im Ordner `bridge/` den geheimen Kanal anlegen:
+   ```bash
+   uv run python -m agent_light.sources.cloud
+   ```
+2. Bridge neu starten.
+3. `bridge/cloud-einrichtung.txt` öffnen. Dort stehen die drei Einträge für deine Cloud-Umgebung auf claude.ai/code: eine Umgebungsvariable, die erlaubte Domain `ntfy.sh` und eine Zeile fürs Setup-Skript. Sie gelten für neue Sitzungen.
+
+Das Licht atmet lila, wenn Claude in der Cloud um Erlaubnis fragt oder dir eine Auswahl zeigt. Stellt es eine Frage nur im Text, blitzt es grün wie bei „fertig“. Ohne Konto erlaubt ntfy 250 Meldungen am Tag pro IP-Adresse, deshalb wird nur gemeldet, wenn sich etwas ändert.
+
+Abschalten: die drei Einträge in der Cloud löschen und `AGENT_LIGHT_NTFY_TOPIC` in `bridge/.env` leeren.
 
 ## 3. KI-Fehleranalyse mit Ollama (kostenlos, lokal)
 
@@ -211,8 +230,19 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 
 Steckt die Lampe am PC, auf dem die Bridge läuft, brauchst du kein WLAN, kein Token und kein „Erlauben“. Bridge starten (`start.bat` bzw. `start.sh`), nach ein paar Sekunden findet sie die Lampe selbst. Ohne Bridge blinkt oder atmet das Licht weiß.
 
-- Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `pio device monitor` die Bridge beenden.
+- Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `pio device monitor` die Bridge beenden, unter Windows zum Beispiel mit `stop.bat`.
 - Mit `AGENT_LIGHT_SERIAL` in `bridge/.env` legst du den Anschluss fest (z. B. `COM6`), `off` schaltet das Kabel ab.
+
+**Von selbst starten (Windows):** Ein Befehl im Ordner `bridge/`, dann läuft die Bridge nach jeder Anmeldung ohne Fenster im Hintergrund:
+
+```bash
+uv run python -m agent_light.autostart
+```
+
+- Beenden: `stop.bat` doppelklicken. Wieder starten: `start.bat`, oder neu anmelden.
+- Simulator öffnen: `start.bat` erkennt die laufende Bridge und öffnet nur die Seite.
+- Autostart ausschalten: denselben Befehl mit `--remove`, oder in den Windows-Einstellungen unter *Apps > Autostart*.
+- Meldungen stehen in `bridge/agent_light.log`.
 
 Wird das Board nicht gefunden:
 - **Windows:** Beim ESP32 (Board A) und beim D1 mini (ESP8266) fehlt oft der CH340-Treiber. Beim ESP32-C3 reicht der eingebaute Treiber.
