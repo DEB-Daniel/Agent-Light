@@ -99,7 +99,7 @@ ntfy.sh
 Speichern. Es gilt für neue Threads.
 Noch ein Versuch: Ob die Hooks in jeder Cloud-Sitzung laufen, zeigt erst der Test dort.
 Fragen, die nur im Text stehen (ohne Auswahlkarte), erkennt die Lampe nicht.
- Abschalten: die drei Einträge wieder löschen.
+Abschalten: die drei Einträge wieder löschen.
 """
 RAW = "https://raw.githubusercontent.com/DEB-Daniel/Agent-Light/main/bridge/agent_light/cloud_hook.py"
 SETUP = f"curl -fsSL {RAW} -o /tmp/agent_light_hook.py && python3 /tmp/agent_light_hook.py --install || true"
