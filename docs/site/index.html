@@ -101,7 +101,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <a class="l" href="flash/"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, im Browser</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
 <a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Tests</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower/tree/main/notebooks"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Lern-Notebooks<small>Selbst programmieren, Schritt für Schritt</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Lern-Bausatz<small>Ohne Vorwissen, Schritt für Schritt in drei Stufen</small></span></a>
 </nav>
 
 <section aria-labelledby="h-licht">
@@ -114,10 +114,23 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <section aria-labelledby="h-weg">
 <h2 id="h-weg">So funktioniert es</h2>
 <ol class="weg">
-<li><div><h3>Claude Code meldet sich</h3><p>Bei jedem Schritt schickt Claude Code (oder die Gemini CLI) über einen Hook eine kurze Nachricht an deinen PC. Builds holt sich die Bridge selbst von GitHub.</p></div></li>
-<li><div><h3>Die Bridge entscheidet</h3><p>Ein kleines Python-Programm auf deinem PC merkt sich alle Zustände und wählt den wichtigsten. Wird ein Build rot, kann eine lokale KI (Ollama, kostenlos) den Fehler in einem Satz erklären.</p></div></li>
-<li><div><h3>Die Lampe leuchtet</h3><p>Ein ESP32 im Sockel findet die Bridge im WLAN von selbst und lässt den LED-Ring leuchten. Schlüssel und Logik bleiben auf dem PC, die Lampe zeigt nur an.</p></div></li>
+<li><div><h3>Die KI meldet sich</h3><p>Claude Code ist ein KI-Assistent, der für dich programmiert. Bei jedem Schritt schickt er eine kurze Nachricht an deinen PC, das nennt man Hook. Ob dein Code auf GitHub alle Tests besteht, fragt der PC selbst nach.</p></div></li>
+<li><div><h3>Dein PC entscheidet</h3><p>Ein kleines Python-Programm, die Bridge, sammelt alle Meldungen und sucht die wichtigste aus. Geht ein Test schief, erklärt eine KI auf deinem eigenen Rechner (Ollama, kostenlos) in einem Satz, warum.</p></div></li>
+<li><div><h3>Die Lampe leuchtet</h3><p>Im Sockel steckt ein ESP32, ein Mini-Computer für ein paar Euro. Er findet deinen PC im WLAN von selbst und steuert den LED-Ring. Passwörter und Logik bleiben auf dem PC, die Lampe zeigt nur an.</p></div></li>
 </ol>
+</section>
+
+<section aria-labelledby="h-lern">
+<h2 id="h-lern">Selbst lernen</h2>
+<p>Noch nie programmiert? Passt. Der Lern-Bausatz nimmt dich an die Hand: kurze Theorie, dann ein Schritt nach dem anderen, bis die Lampe genau das macht, was du willst.</p>
+<div class="fach stufen">
+<div class="k">Stufe</div><div class="k">Was du machst</div>
+<div>1 · Einfach</div><div>Lampe zum Leuchten bringen, Farben und Muster verstehen</div>
+<div>2 · Normal</div><div>Eigene Lichtmuster programmieren, die KI anbinden</div>
+<div>3 · Schwer</div><div>Eigene Erweiterung bauen, offene Aufgabe zum Vorzeigen</div>
+</div>
+<p class="mut">Die offene Aufgabe am Ende ist dein eigenes Projekt. Zeig es her, zum Beispiel wenn du dich für Digital Engineering bewirbst.</p>
+<nav class="links" aria-label="Lern-Bausatz"><a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Zum Lern-Bausatz<small>Auf GitHub, kostenlos, ohne Anmeldung lesbar</small></span></a></nav>
 </section>
 
 <section aria-labelledby="h-bau">
@@ -125,7 +138,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <ol class="weg">
 <li><div><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installieren (holt sich Python selbst), dann das Repo als <a href="https://github.com/DEB-Daniel/agent-tower/archive/refs/heads/main.zip">ZIP</a> laden und entpacken.</div></li>
 <li><div><b>Windows:</b> <code>start.bat</code> doppelklicken. <b>Linux/macOS:</b> <code>sh start.sh</code>. Der Simulator öffnet sich.</div></li>
-<li><div>Claude Code verbinden: <code>uv run python -m agent_light.install_hooks</code>. Ab jetzt leuchtet der Simulator, sobald Claude arbeitet.</div></li>
+<li><div>Claude Code verbinden: im Terminal <code>uv run python -m agent_light.install_hooks</code> eintippen. Ab jetzt leuchtet der Simulator, sobald Claude arbeitet.</div></li>
 <li><div>ESP per USB-C anstecken, auf der <a href="flash/">Flash-Seite</a> Firmware aufspielen und WLAN eintragen.</div></li>
 <li><div>Im Simulator auf <b>Erlauben</b> klicken. Fertig, die Lampe zeigt dasselbe.</div></li>
 </ol>
