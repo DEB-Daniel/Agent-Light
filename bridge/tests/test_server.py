@@ -61,7 +61,7 @@ def test_token_required():
     assert c.get("/state").status_code == 401
 
 
-def test_websocket_frames_and_button():
+def test_websocket_frames():
     c = client()
     with c.websocket_connect("/ws") as ws:
         assert ws.receive_json()["light"]["state"] == "idle"
@@ -69,8 +69,8 @@ def test_websocket_frames_and_button():
         hook(c, "PermissionRequest")
         assert ws.receive_json()["light"]["state"] == "agent_waiting"
         ws.send_json([1])                                   # Müll darf die Verbindung nicht beenden
-        ws.send_json({"v": 1, "type": "button", "press": "short"})
-        assert ws.receive_json()["light"]["state"] == "idle"
+        hook(c, "Stop")
+        assert ws.receive_json()["light"]["state"] == "agent_done"
         assert c.get("/state").json()["devices"][0]["device"] == "esp32c3"
 
 
@@ -184,7 +184,7 @@ def test_simulator_buttons_work_from_localhost_without_token():
     app = create_app(Engine(), token="geheim", tick_s=0, provider=None, repos=[])
     pc = TestClient(app, client=("127.0.0.1", 5000), base_url="http://localhost:8787")
     lan = TestClient(app, client=("192.168.1.23", 5000))
-    for path, body in [("/demo?speed=100", None), ("/button", {"press": "short"}),
+    for path, body in [("/demo?speed=100", None),
                        ("/events", {"source": "ci:x", "state": "ci_passed"})]:
         assert pc.post(path, json=body).status_code == 200, path
         assert lan.post(path, json=body).status_code == 401, path

@@ -22,7 +22,7 @@ MAP: dict[str, str | None] = {
     "Elicitation": "agent_waiting",
     "ElicitationResult": "agent_working",
     "Stop": "agent_done",
-    "StopFailure": "agent_error",
+    "StopFailure": "agent_waiting",  # abgebrochen: du musst nachsehen
     "SessionEnd": None,
 }
 

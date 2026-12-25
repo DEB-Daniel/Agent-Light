@@ -145,18 +145,16 @@ footer{padding:16px max(4vw,16px);font-size:14px;color:var(--dim);background:#13
 <footer>MIT-Lizenz · Code, Anleitung und Einkaufsliste auf <a href="https://github.com/DEB-Daniel/agent-tower">GitHub</a></footer>
 
 <!-- Lichtsprache und Demo-Geschichte: Kopie aus bridge/agent_light/states.py und demo.py (ein Test prüft den Gleichstand) -->
-<script id="looks" type="application/json">{"agent_waiting": {"priority": 100, "color": "#8B2BE2", "anim": "breathe", "period_ms": 1500, "brightness": 1.0, "ttl_s": null, "kind": "agent", "sound": "chirp", "critical": true}, "ci_failed": {"priority": 90, "color": "#FF1E1E", "anim": "double_flash", "period_ms": 3000, "brightness": 1.0, "ttl_s": null, "kind": "ci", "sound": "alarm", "critical": true}, "agent_error": {"priority": 85, "color": "#E0218A", "anim": "blink", "period_ms": 1000, "brightness": 1.0, "ttl_s": 600, "kind": "agent", "sound": "none", "critical": true}, "ci_flaky": {"priority": 80, "color": "#FF7A00", "anim": "breathe", "period_ms": 2500, "brightness": 0.5, "ttl_s": null, "kind": "ci", "sound": "none", "critical": false}, "ci_running": {"priority": 60, "color": "#FFB000", "anim": "chase", "period_ms": 1600, "brightness": 0.3, "ttl_s": 3600, "kind": "ci", "sound": "none", "critical": false}, "agent_working": {"priority": 50, "color": "#8B2BE2", "anim": "chase", "period_ms": 2000, "brightness": 0.25, "ttl_s": 900, "kind": "agent", "sound": "none", "critical": false}, "agent_done": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 1.0, "ttl_s": 8, "kind": "agent", "sound": "none", "critical": false}, "ci_passed": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 1.0, "ttl_s": 20, "kind": "ci", "sound": "none", "critical": false}, "idle": {"priority": 0, "color": "#2F6FD6", "anim": "solid", "period_ms": 1000, "brightness": 0.05, "ttl_s": null, "kind": "none", "sound": "none", "critical": false}, "offline": {"priority": -1, "color": "#FFFFFF", "anim": "blink", "period_ms": 5000, "brightness": 0.3, "ttl_s": null, "kind": "none", "sound": "none", "critical": false}}</script>
+<script id="looks" type="application/json">{"agent_waiting": {"priority": 100, "color": "#8B2BE2", "anim": "breathe", "period_ms": 1500, "brightness": 1.0, "ttl_s": null, "kind": "agent", "sound": "chirp"}, "ci_failed": {"priority": 90, "color": "#FF1E1E", "anim": "double_flash", "period_ms": 3000, "brightness": 1.0, "ttl_s": null, "kind": "ci", "sound": "alarm"}, "ci_running": {"priority": 60, "color": "#FFB000", "anim": "chase", "period_ms": 1600, "brightness": 0.3, "ttl_s": 3600, "kind": "ci", "sound": "none"}, "agent_working": {"priority": 50, "color": "#8B2BE2", "anim": "chase", "period_ms": 2000, "brightness": 0.25, "ttl_s": 900, "kind": "agent", "sound": "none"}, "agent_done": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 1.0, "ttl_s": 8, "kind": "agent", "sound": "none"}, "ci_passed": {"priority": 40, "color": "#00E676", "anim": "flash_then_dim", "period_ms": 2000, "brightness": 1.0, "ttl_s": 20, "kind": "ci", "sound": "none"}, "idle": {"priority": 0, "color": "#2F6FD6", "anim": "solid", "period_ms": 1000, "brightness": 0.05, "ttl_s": null, "kind": "none", "sound": "none"}, "offline": {"priority": -1, "color": "#FFFFFF", "anim": "blink", "period_ms": 5000, "brightness": 0.3, "ttl_s": null, "kind": "none", "sound": "none"}}</script>
 <script id="story" type="application/json">[[3, "agent:demo", "agent_working", "Claude schreibt einen Test"], [5, "agent:demo", "agent_waiting", "Claude möchte `pytest` ausführen. Erlauben?"], [2, "agent:demo", "agent_working", "Claude pusht den Branch"], [4, "ci:demo/agent-light", "ci_running", "GitHub Actions läuft"], [6, "ci:demo/agent-light", "ci_failed", "KI: test_add erwartet 4, bekommt 3. Fehler in add()."], [3, "agent:demo", "agent_working", "Claude behebt add()"], [4, "ci:demo/agent-light", "ci_running", "GitHub Actions läuft erneut"], [3, "ci:demo/agent-light", "ci_passed", "Alle Tests grün"], [3, "agent:demo", "agent_done", "Fertig"]]</script>
 <script>{
 const $=id=>document.getElementById(id);
 const LOOKS=JSON.parse($('looks').textContent), STORY=JSON.parse($('story').textContent);
-const NAMES={agent_waiting:'Agent wartet auf dich',ci_failed:'Build fehlgeschlagen',agent_error:'Agent abgestürzt',ci_flaky:'Test schlägt nur manchmal fehl',ci_running:'Build läuft',agent_working:'Agent arbeitet',agent_done:'Agent fertig',ci_passed:'Tests bestanden',idle:'Nichts los',offline:'Keine Verbindung'};
-const HOOKS={UserPromptSubmit:'agent_working',PreToolUse:'agent_working',PostToolUse:'agent_working',PermissionRequest:'agent_waiting',Stop:'agent_done',StopFailure:'agent_error',SessionEnd:null};
+const NAMES={agent_waiting:'Agent wartet auf dich',ci_failed:'Build fehlgeschlagen',ci_running:'Build läuft',agent_working:'Agent arbeitet',agent_done:'Agent fertig',ci_passed:'Tests bestanden',idle:'Nichts los',offline:'Keine Verbindung'};
+const HOOKS={UserPromptSubmit:'agent_working',PreToolUse:'agent_working',PostToolUse:'agent_working',PermissionRequest:'agent_waiting',Stop:'agent_done',StopFailure:'agent_waiting',SessionEnd:null};
 // Was heißt das, was tun? (Nutzerverhalten: jeder Zustand gibt eine klare Handlung vor)
 const HELP={agent_waiting:['Claude fragt dich etwas oder will einen Befehl ausführen.','Ins Terminal wechseln und antworten'],
  ci_failed:['Ein Test oder der Build ist auf GitHub rot.','Fehler lesen, die KI-Analyse hilft'],
- agent_error:['Die Claude-Sitzung ist mit einem Fehler abgebrochen.','Terminal ansehen, neu starten'],
- ci_flaky:['Ein Test schlägt nur manchmal fehl.','Kein Notfall, später ansehen'],
  ci_running:['GitHub Actions baut und testet deinen Code.','Nichts, weiterarbeiten'],
  agent_working:['Claude arbeitet gerade für dich.','Nichts, Kaffee holen'],
  agent_done:['Claude ist fertig.','Ergebnis ansehen'],
@@ -174,20 +172,19 @@ const t0=performance.now();const now=()=>(performance.now()-t0)/1000;
 const L=s=>({state:s,color:LOOKS[s].color,anim:LOOKS[s].anim,period_ms:LOOKS[s].period_ms,brightness:LOOKS[s].brightness});
 
 // ---- Lichtlogik im Browser: gleiche Regeln wie bridge/agent_light/engine.py ----
-const eng={entries:{},focus:false,
+const eng={entries:{},
  set(src,state,detail=''){if(state==='idle'||state===null){delete this.entries[src];return}const old=this.entries[src];if(!detail&&old)detail=old.detail;this.entries[src]={src,state,since:now(),detail}},
  expire(){for(const k in this.entries){const e=this.entries[k],ttl=LOOKS[e.state].ttl_s;if(ttl!==null&&now()-e.since>ttl)delete this.entries[k]}},
- ranked(kind){this.expire();return Object.values(this.entries).filter(e=>(!kind||LOOKS[e.state].kind===kind)&&(!this.focus||LOOKS[e.state].critical)).sort((a,b)=>LOOKS[b.state].priority-LOOKS[a.state].priority||b.since-a.since)},
- button(press){if(press==='long'){this.focus=!this.focus;return}const top=this.ranked()[0];if(top)delete this.entries[top.src]},
+ ranked(kind){this.expire();return Object.values(this.entries).filter(e=>(!kind||LOOKS[e.state].kind===kind)).sort((a,b)=>LOOKS[b.state].priority-LOOKS[a.state].priority||b.since-a.since)},
  frame(){const r=this.ranked(),top=r[0],a=this.ranked('agent'),c=this.ranked('ci');
   return {type:'frame',light:L(top?top.state:'idle'),zones:{agent:L(a[0]?a[0].state:'idle'),ci:L(c[0]?c[0].state:'idle')},
-   agents:[...a].sort((x,y)=>x.src<y.src?-1:1).map(e=>L(e.state)),sound:top?LOOKS[top.state].sound:'none',focus:this.focus,reason:top?(top.detail||top.src):''}}};
+   agents:[...a].sort((x,y)=>x.src<y.src?-1:1).map(e=>L(e.state)),sound:top?LOOKS[top.state].sound:'none',reason:top?(top.detail||top.src):''}}};
 
 let frame=null,ws=null,offline=false,everConnected=false;
 function setFrame(f){
  if(frame&&f.light.state!==frame.light.state){log(f.light,f.reason);if(f.sound!=='none')beep(f.sound)}
  if(!frame)log(f.light,f.reason);
- frame=f;showState();$('reason').textContent=(f.reason||'')+(f.focus?' · Fokus-Modus':'');
+ frame=f;showState();$('reason').textContent=f.reason||'';
 }
 // Zustand, Bedeutung und Handlungshinweis anzeigen
 function showState(){if(!frame)return;const f=frame,z=f.zones||{},top=f.light.state;
@@ -231,8 +228,7 @@ function draw(){const t=performance.now()-t0,m=mode.value;
  if(demoStart){const p=Math.min(1,(performance.now()-demoStart)/DEMO_MS);$('prog').firstChild.style.width=p*100+'%';$('prog').style.visibility=p<1?'visible':'hidden';if(p>=1)demoStart=0}
  requestAnimationFrame(draw)}
 // Lichtsprache: alle Zustände, nach Wichtigkeit
-// Nur was man wirklich braucht: Flaky und Absturz kommen in der Legende nicht vor
-const ORDER=Object.keys(LOOKS).filter(s=>s!=='ci_flaky'&&s!=='agent_error').sort((a,b)=>LOOKS[b].priority-LOOKS[a].priority);
+const ORDER=Object.keys(LOOKS).sort((a,b)=>LOOKS[b].priority-LOOKS[a].priority);
 $('legend').innerHTML=ORDER.map(s=>`<li data-s="${s}"><b></b>${NAMES[s]}<span>${PATTERN[LOOKS[s].anim]||''}</span></li>`).join('');
 const legendEls=[...$('legend').children];
 let demoStart=0;const DEMO_MS=STORY.reduce((a,s)=>a+s[0],0)*1000;

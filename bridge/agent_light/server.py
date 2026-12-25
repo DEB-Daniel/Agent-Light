@@ -3,12 +3,11 @@
 Endpunkte
   POST /hooks/claude   rohes Claude-Code-Hook-JSON (/hooks/gemini für Gemini CLI)
   POST /events         generisches Event {"source","state","detail"} (z.B. aus Skripten/CI)
-  POST /button         Taster simulieren {"press":"short|long"}
   POST /demo           Messe-Demo abspielen
   POST /analyze        CI-Log per KI analysieren (Demo/Eval)
   GET  /state          aktueller Frame + alle Quellen (Debug)
   GET  /devices        gekoppelte und wartende Geräte; POST /devices/allow, /devices/forget
-  WS   /ws             Geräte und Simulator: bekommen Frames, schicken hello/button
+  WS   /ws             Geräte und Simulator: bekommen Frames, schicken hello
   GET  /               Web-Simulator
 """
 from __future__ import annotations
@@ -26,7 +25,7 @@ from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocke
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import demo, discovery, sinks_discord, sinks_voice
+from . import demo, discovery, sinks_discord
 from .ai import providers
 from .ai.analysis import Analysis, analyze
 from .ai.history import History
@@ -62,10 +61,6 @@ class DeviceIn(BaseModel):
     device: str
 
 
-class ButtonIn(BaseModel):
-    press: str = "short"
-
-
 class AnalyzeIn(BaseModel):
     log: str
     repo: str = "manual/test"
@@ -92,7 +87,7 @@ class Analyst:
         self.history.add(repo, a.category, a.failing_test, a.summary)
         self.last = {"repo": repo, **a.model_dump()}
         if still_current():  # inzwischen neuer Build oder quittiert? Dann Licht nicht mehr anfassen
-            self.engine.set(f"ci:{repo}", "ci_flaky" if a.is_flaky else "ci_failed", a.summary)
+            self.engine.set(f"ci:{repo}", "ci_failed", a.summary)  # auch ein wackelnder Test ist erst mal rot
         if self.webhook:
             try:
                 await sinks_discord.post(self.webhook, sinks_discord.embed(a, repo, url, meta))
@@ -141,12 +136,8 @@ class Hub:
 
 def create_app(engine: Engine | None = None, token: str | None = None,
                tick_s: float = 0.5, provider="env", repos: list[str] | None = None,
-               pairing: Pairing | None = None, announce_port: int | None = None,
-               voice: sinks_voice.Voice | None = None) -> FastAPI:
+               pairing: Pairing | None = None, announce_port: int | None = None) -> FastAPI:
     engine = engine or Engine()
-    voice = voice if voice is not None else sinks_voice.from_env()
-    if voice:
-        engine.listeners.append(voice.on_change)
     token = token if token is not None else os.environ.get("AGENT_LIGHT_TOKEN", "")
     hub = Hub(engine)
     pairing = pairing or Pairing(os.environ.get("AGENT_LIGHT_DEVICES") or None)
@@ -240,13 +231,6 @@ def create_app(engine: Engine | None = None, token: str | None = None,
         f = await hub.push()
         return {"ok": True, "light": f["light"]["state"]}
 
-    @app.post("/button")
-    async def button(b: ButtonIn, request: Request, authorization: str | None = Header(None)):
-        check(authorization, request)
-        res = engine.button(b.press)
-        await hub.push()
-        return {"ok": True, "result": res}
-
     demo_task: dict = {}
 
     @app.post("/demo")
@@ -314,9 +298,6 @@ def create_app(engine: Engine | None = None, token: str | None = None,
                     continue
                 if msg.get("type") == "hello":
                     hub.devices[sock] = {k: msg.get(k) for k in ("device", "id", "fw", "leds", "mode")}
-                elif msg.get("type") == "button" and msg.get("press") in ("short", "long"):
-                    engine.button(msg["press"])
-                    await hub.push()
         except WebSocketDisconnect:
             pass
         finally:

@@ -1,7 +1,7 @@
 """Statusmaschine: hält den Zustand jeder Quelle und berechnet daraus das Licht.
 
 Eine Quelle ist z.B. "agent:<session_id>" oder "ci:<owner/repo>".
-Pro Quelle gibt es genau einen aktuellen Zustand. Das Licht zeigt den Zustand
+Pro Quelle gibt es genau einen aktuellen Zustand. Der ganze Ring zeigt den Zustand
 mit der höchsten Priorität über alle Quellen (bei gleicher Prio: der neueste).
 """
 from __future__ import annotations
@@ -26,10 +26,7 @@ class Entry:
 class Engine:
     clock: Callable[[], float] = time.monotonic
     entries: dict[str, Entry] = field(default_factory=dict)
-    focus: bool = False
     seq: int = 0
-    # Werden bei jedem echten Zustandswechsel einer Quelle aufgerufen (z. B. Sprachansage)
-    listeners: list[Callable[..., None]] = field(default_factory=list)
 
     # ---------- Eingänge ----------
     def set(self, source: str, state: str, detail: str = "") -> None:
@@ -42,28 +39,9 @@ class Engine:
         if not detail and old:  # z. B. Stop-Event ohne cwd: Projektname behalten
             detail = old.detail
         self.entries[source] = Entry(source, state, self.clock(), detail)
-        if old is None or old.state != state:
-            for fn in self.listeners:
-                try:
-                    fn(source, state, detail, self.focus)
-                except Exception:  # eine kaputte Ausgabe darf das Licht nie aufhalten
-                    pass
 
     def clear(self, source: str) -> None:
         self.entries.pop(source, None)
-
-    def button(self, press: str) -> str | None:
-        """Kurz: obersten Zustand quittieren. Lang: Fokus-Modus umschalten."""
-        if press == "long":
-            self.focus = not self.focus
-            return "focus_on" if self.focus else "focus_off"
-        top = self._ranked()
-        if not top:
-            return None
-        e = top[0]
-        # Quittieren entfernt den Eintrag. Der nächste Hook des Agents meldet ihn neu an.
-        self.entries.pop(e.source, None)
-        return f"ack:{e.source}"
 
     # ---------- Auswertung ----------
     def _expire(self) -> None:
@@ -75,9 +53,7 @@ class Engine:
 
     def _ranked(self, kind: str | None = None) -> list[Entry]:
         self._expire()
-        es = [e for e in self.entries.values()
-              if (kind is None or LOOKS[e.state].kind == kind)
-              and (not self.focus or LOOKS[e.state].critical)]
+        es = [e for e in self.entries.values() if kind is None or LOOKS[e.state].kind == kind]
         return sorted(es, key=lambda e: (LOOKS[e.state].priority, e.since), reverse=True)
 
     def frame(self, bump: bool = True) -> dict:
@@ -99,7 +75,6 @@ class Engine:
                       "ci": light_dict(ci[0].state if ci else "idle")},
             "agents": [light_dict(e.state) for e in agents],
             "sound": sound,
-            "focus": self.focus,
             "reason": (f"{top.source}: {top.detail}" if top and top.detail
                        else (top.source if top else "")),
         }

@@ -18,7 +18,7 @@ def test_looks_match_bridge():
     looks = block("looks")
     assert set(looks) == set(LOOKS)
     for k, v in LOOKS.items():
-        for field in ("priority", "color", "anim", "period_ms", "brightness", "ttl_s", "kind", "sound", "critical"):
+        for field in ("priority", "color", "anim", "period_ms", "brightness", "ttl_s", "kind", "sound"):
             assert looks[k][field] == getattr(v, field), (k, field)
 
 
