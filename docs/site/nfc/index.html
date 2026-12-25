@@ -1,86 +1,86 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Agent Light · Links</title>
+<title>Agent Light · Was die Farbe heißt</title>
 <meta name="description" content="Agent Light: ein Bausatz aus dem Studiengang Digital Engineering (DEB) der Hochschule Esslingen.">
 <meta name="theme-color" content="#141316">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='#141316'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='#46424E' stroke-width='8'/%3E%3Cpath d='M35.75 12.35A20 20 0 0 1 51.65 28.25' fill='none' stroke='#B57CF2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="Agent Light · Was die Farbe heißt">
+<meta property="og:description" content="Was jede Farbe der Lampe bedeutet. Ein Bausatz aus dem Studiengang Digital Engineering der HS Esslingen.">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://deb-daniel.github.io/agent-tower/logo/social.png">
 <style>
 /* Ziel des NFC-Tags in der Lampe. Eine Spalte, fürs Handy gemacht.
    Farben und Schrift: docs/brand/BRAND.md (dunkel, Lila führt, D-DIN). */
 @font-face{font-family:"D-DIN";src:url("../fonts/D-DIN.otf") format("opentype");font-weight:400;font-display:swap}@font-face{font-family:"D-DIN";src:url("../fonts/D-DIN-Bold.otf") format("opentype");font-weight:700;font-display:swap}@font-face{font-family:"D-DIN Condensed";src:url("../fonts/D-DINCondensed-Bold.otf") format("opentype");font-weight:700;font-display:swap}
 :root{color-scheme:dark;--bg:#141316;--pan:#1d1b21;--line:#2b2832;--ink:#f2f1f4;--mut:#a29fae;--lila:#8B2BE2;--l2:#b57cf2;--aus:#46424e}
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "D-DIN",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
+main{max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px 40px}
 /* Kopf: Logo quer, damit die Farben ohne Scrollen sichtbar sind */
-.kopf{display:flex;align-items:center;gap:14px;padding:0 4px 4px}
-.ring{position:relative;width:48px;aspect-ratio:1;flex:none}
-.ring i{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:var(--aus);translate:-50% -50%}
-h1{font:700 28px/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;letter-spacing:.04em;margin:0}
-.marke{font:400 12px/1 "D-DIN",Arial,sans-serif;letter-spacing:.22em;color:var(--mut);margin:5px 0 0}
+.kopf{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 4px;color:var(--ink);text-decoration:none}
+.kopf:hover h1,.kopf:focus-visible h1{color:var(--l2)}
+.ring{position:relative;width:40px;aspect-ratio:1;flex:none}
+.ring i{position:absolute;width:11.5%;aspect-ratio:1;border-radius:50%;background:var(--aus);translate:-50% -50%}
+h1{font:700 24px/1 "D-DIN Condensed","D-DIN",Arial,sans-serif;letter-spacing:.04em;margin:0}
+.marke{font:400 11px/1 "D-DIN",Arial,sans-serif;letter-spacing:.22em;color:var(--mut);margin:4px 0 0}
 /* Was die Farbe heißt: jede Zeile zeigt das Muster als kleinen Ring */
 #farben{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-#farben li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 14px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
-#farben .ring{width:34px}
-#farben b{display:block;font-size:17px;line-height:1.25}
+#farben li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 14px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+#farben .ring{width:32px}#farben .ring i{width:15%}
+#farben b{display:block;font-size:16px;line-height:1.2}
 #farben span{display:block;color:var(--mut);font-size:14px;line-height:1.3}
-#farben li.sonder{border-top:1px solid var(--line);margin-top:10px}
+#farben li.sonder{border-top:1px solid var(--line);margin-top:8px}
 .regel{color:var(--mut);font-size:14px;margin:10px 4px 0}
 .unter{color:var(--mut);font-size:15px;margin:0 4px}
-h2{font:700 13px/1 "D-DIN",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:26px 4px 10px}
+h2{font:700 13px/1 "D-DIN",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:32px 4px 10px}
+header+h2{margin-top:16px}
 a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 a.l:active{transform:scale(.985)}a.l:hover{border-color:var(--lila)}a.l:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
 a.l.pri{background:var(--lila);border-color:var(--lila);color:#fff}
 a.l svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#eadcff}
+a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#f3ebff}
 a.l::after{content:"›";font-size:24px;color:var(--mut)}a.l.pri::after{color:#fff}
-.soc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.soc a{display:grid;place-items:center;gap:6px;padding:14px 4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:13px}
-.soc a:hover{border-color:var(--lila)}.soc a:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
-.soc svg{width:24px;height:24px;fill:currentColor}
+.folgen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.folgen a{display:flex;align-items:center;min-height:44px;padding:0 12px 0 4px;color:var(--ink);text-decoration:none}
+.folgen a:hover{color:var(--l2)}.folgen a:focus-visible{outline:2px solid var(--l2);outline-offset:-2px}
+.folgen li+li a::before{content:"·";color:var(--mut);margin-right:12px}
 details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--mut);font-size:15px}
 summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
 details ol{padding-left:1.2em;margin:6px 0}details li{margin-bottom:6px}
-button{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--lila);background:transparent;color:var(--ink);font:700 16px "D-DIN",Arial,sans-serif;cursor:pointer;margin:6px 0 10px}
+button{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--lila);background:transparent;color:var(--ink);font:700 16px "D-DIN",Arial,sans-serif;cursor:pointer;margin:6px 0 10px}
 #nfcmsg{min-height:1.4em;color:var(--l2)}
 code{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
-footer{margin-top:28px;text-align:center;color:var(--mut);font-size:13px}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:13px}
 </style></head><body><main>
 
-<header class="kopf">
+<header><a class="kopf" href="../" aria-label="Agent Light, zur Projektseite">
   <div class="ring" id="logo" aria-hidden="true"></div>
   <div><h1>AGENT LIGHT</h1><p class="marke">DIGITAL ENGINEERING · DEB</p></div>
-</header>
+</a></header>
 
 <h2>Was die Farbe heißt</h2>
 <ul id="farben"></ul>
-<p class="regel">Oben steht das Wichtigste. Leuchtet mehr als eins, zeigt die Lampe das oberste. Lila ist immer der Agent.</p>
+<p class="regel">Passiert mehreres gleichzeitig, zeigt die Lampe das oberste. Agent heißt: ein KI-Assistent wie Claude Code, der für dich programmiert. Build heißt: der automatische Test deines Codes auf GitHub.</p>
 
 <h2>Deine Lampe</h2>
 <p class="unter" style="margin-bottom:12px">Ein Bausatz aus dem Studiengang Digital Engineering der Hochschule Esslingen, Campus Göppingen.</p>
-<a class="l pri" href="../simulator/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Live-Demo<small>Lichtsprache im Browser ausprobieren</small></span></a>
-<a class="l" href="../flash/"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, direkt im Browser</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Notebooks</small></span></a>
+<a class="l pri" href="../simulator/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Live-Demo<small>Lichtsprache im Browser ausprobieren</small></span></a>
+<a class="l" href="../flash/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, direkt im Browser</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Notebooks</small></span></a>
 
 <h2>Digital Engineering studieren</h2>
-<a class="l" href="https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Studiengang DEB<small>Bachelor in Göppingen</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Studieninfotag<small>Campus und Labore ansehen</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 4 8-4v12M12 10v10"/></svg><span>Schnuppervorlesung<small>Einfach mal reinhören</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span>Bewerben<small>Online-Bewerbung, dort DEB wählen</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Studiengang DEB<small>Bachelor in Göppingen</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Studieninfotag<small>Campus und Labore ansehen</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18V6l8 4 8-4v12M12 10v10"/></svg><span>Schnuppervorlesung<small>Einfach mal reinhören</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5L20 7"/></svg><span>Bewerben<small>Online-Bewerbung, dort „Digital Engineering“ wählen</small></span></a>
 
 <h2>Folgen</h2>
-<nav class="soc">
-<a href="https://www.instagram.com/hochschule.es/"><svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5-8a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.8.1 4.1 1.4 4.2 4.2.1 1 .1 1.4.1 4.1s0 3-.1 4.1c-.1 2.8-1.4 4.1-4.2 4.2-1 .1-1.4.1-4.1.1s-3 0-4.1-.1c-2.8-.1-4.1-1.4-4.2-4.2-.1-1-.1-1.4-.1-4.1s0-3 .1-4.1C3.8 5.1 5.1 3.8 7.9 3.7c1-.1 1.4-.1 4.1-.1z"/></svg>Instagram</a>
-<a href="https://www.tiktok.com/@hochschule.esslingen"><svg viewBox="0 0 24 24"><path d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.6-.3-3.9-1.1v5.9c0 7.6-8.3 9.9-11.6 4.5-2.1-3.4-.8-9.5 6.1-9.7v2.7c-.5.1-1.1.2-1.6.4-1.6.5-2.5 1.5-2.2 3.3.5 3.4 6.7 4.4 6.2-2.3V3z"/></svg>TikTok</a>
-<a href="https://www.youtube.com/c/hochschuleesslingen"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>YouTube</a>
-<a href="https://www.linkedin.com/school/hochschule-esslingen---university-of-applied-sciences/"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>LinkedIn</a>
-</nav>
+<ul class="folgen"><li><a href="https://www.instagram.com/hochschule.es/">Instagram</a></li><li><a href="https://www.tiktok.com/@hochschule.esslingen">TikTok</a></li><li><a href="https://www.youtube.com/c/hochschuleesslingen">YouTube</a></li><li><a href="https://www.linkedin.com/school/hochschule-esslingen---university-of-applied-sciences/">LinkedIn</a></li></ul>
 
 <details id="tag">
 <summary>Eigenen NFC-Tag beschreiben</summary>
-<p>Der Tag in der Lampe ist ab Werk leer. Schreib einmal diese Adresse drauf, dann öffnet sich die Seite, sobald ein Handy die Lampe berührt:<br><code id="ziel">https://deb-daniel.github.io/agent-tower/nfc/</code></p>
+<p>Der Tag in der Lampe ist ab Werk leer. Schreib einmal diese Adresse drauf, dann öffnet sich diese Seite, sobald jemand sein Handy seitlich an die Lampe hält:<br><code id="ziel">https://deb-daniel.github.io/agent-tower/nfc/</code></p>
 <div id="webnfc" hidden>
   <button id="schreib" type="button">Jetzt beschreiben (Android, Chrome)</button>
   <p id="nfcmsg" role="status"></p>
@@ -90,18 +90,18 @@ footer{margin-top:28px;text-align:center;color:var(--mut);font-size:13px}
 <p>Passende Tags: NTAG213, NTAG215 oder NTAG216.</p>
 </details>
 
-<footer>Studienprojekt Nutzerverhalten · Digital Engineering (B.Eng.) · HS Esslingen, Göppingen</footer>
+<footer>Ein Projekt aus der Vorlesung Nutzerverhalten · Digital Engineering (B.Eng.) · HS Esslingen, Campus Göppingen</footer>
 </main>
 <script>
-/* Farbplan wie docs/FARBPLAN.md und bridge/agent_light/states.py */
+/* Lichtsprache wie bridge/agent_light/states.py */
 const F=[
- ['#8B2BE2','breathe',1500,1,'Agent wartet auf dich','Lila, atmet · Claude fragt etwas oder will eine Freigabe'],
- ['#FF1E1E','double_flash',3000,1,'Build kaputt','Rot, blitzt doppelt · ein Test auf GitHub ist rot'],
- ['#FFB000','chase',1600,.6,'Build läuft','Gelb, Lauflicht · GitHub testet deinen Code'],
- ['#8B2BE2','chase',2000,.45,'Agent arbeitet','Lila, dunkles Lauflicht · du kannst weg'],
- ['#00E676','flash_then_dim',2600,1,'Fertig','Grün, blitzt einmal, dann ruhig · Agent fertig oder Build grün'],
- ['#2F6FD6','solid',1000,.22,'Ruhe','Blau, steht still, ganz schwach · nichts zu tun'],
- ['#FFFFFF','blink',4000,.8,'Keine Verbindung','Weiß, blinkt langsam · kein WLAN oder keine Bridge']];
+ ['#8B2BE2','breathe',1500,1,'Agent wartet auf dich','Lila, atmet · die KI braucht dich'],
+ ['#FF1E1E','double_flash',3000,1,'Build kaputt','Rot, blitzt doppelt · ein Test ist rot'],
+ ['#FFB000','chase',1600,1,'Build läuft','Gelb, Lauflicht · GitHub testet'],
+ ['#8B2BE2','chase',2000,.6,'Agent arbeitet','Lila, dunkles Lauflicht · du kannst weg'],
+ ['#00E676','flash_then_dim',2000,1,'Fertig','Grün, blitzt, dann ruhig · alles gut'],
+ ['#2F6FD6','solid',1000,.22,'Ruhe','Blau, glimmt still · nichts zu tun'],
+ ['#FFFFFF','blink',5000,.8,'Keine Verbindung','Weiß · blinkt: kein WLAN, atmet: PC fehlt']];
 const N=20,rings=[];
 function ring(el,c){const d=[];for(let n=0;n<N;n++){const i=document.createElement('i'),a=n/N*2*Math.PI;i.style.left=50+42*Math.sin(a)+'%';i.style.top=50-42*Math.cos(a)+'%';el.append(i);d.push(i)}rings.push([d,c])}
 const ul=document.getElementById('farben');
@@ -113,14 +113,15 @@ function lvl(f,t,n){const p=(t%f[2])/f[2];switch(f[1]){
  case 'breathe':return .15+.85*(.5-.5*Math.cos(2*Math.PI*p));
  case 'double_flash':return (p<.08||(p>.16&&p<.24))?1:.06;
  case 'chase':{const d=(p*N-n+N)%N;return d<5?1-d/5:0}
- case 'flash_then_dim':return p<.18?1:.35;
+ case 'flash_then_dim':return p<.25?1:.35;
  case 'blink':return p<.5?1:0;
  case 'logo':return (n>=1&&n<=4)?1:0;
  default:return 1}}
 function still(f,n){return f[1]==='chase'||f[1]==='logo'?((n>=1&&n<=4)?1:0):f[1]==='flash_then_dim'?.6:1}
 function hex(h,a){const v=parseInt(h.slice(1),16);return `rgba(${v>>16&255},${v>>8&255},${v&255},${a})`}
-function draw(now){const t=now-t0;for(const [d,f] of rings){d.forEach((i,n)=>{let k=(reduce?still(f,n):lvl(f,t,n))*f[3];if(f[1]!=='logo')k=.28+.72*k; /* Farbe bleibt immer erkennbar */i.style.background=k<.04?'':hex(f[0],Math.min(1,.12+k))})}if(!reduce)requestAnimationFrame(draw)}
+function draw(now){const t=now-t0;for(const [d,f] of rings){d.forEach((i,n)=>{let k=(reduce?still(f,n):lvl(f,t,n))*f[3];if(f[1]==='chase')k=.1+.9*k;else if(f[1]!=='logo')k=.28+.72*k; /* Farbe bleibt immer erkennbar */i.style.background=k<.04?'':hex(f[0],Math.min(1,.12+k))})}if(!reduce)requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
+if(location.protocol==='https:')document.getElementById('ziel').textContent=location.origin+location.pathname.replace(/index\.html$/,'');
 const ziel=document.getElementById('ziel').textContent;
 if('NDEFReader' in window){
   document.getElementById('webnfc').hidden=false;

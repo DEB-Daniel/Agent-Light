@@ -6,13 +6,13 @@
 [![CI](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml/badge.svg)](https://github.com/DEB-Daniel/agent-tower/actions/workflows/ci.yml)
 
 **Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.**
-Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn dein Build kaputt ist, und eine lokale KI erklärt dir, warum (im Simulator, auf Wunsch auch auf Discord).
+Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator, auf Wunsch auch auf Discord).
 
-**[▶ Im Browser ausprobieren](https://deb-daniel.github.io/agent-tower/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/agent-tower/)** · **[Bau-Anleitung](docs/ANLEITUNG.md)** · **[Lern-Notebooks](notebooks/)**
+**[▶ Im Browser ausprobieren](https://deb-daniel.github.io/agent-tower/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/agent-tower/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
 Ein Bausatz zum Selbermachen zu Hause, gebaut von Studierenden des Studiengangs **[Digital Engineering (DEB)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** der Hochschule Esslingen, Campus Göppingen. Elektronik, Firmware, Web-Schnittstellen und KI in einem Projekt, das man wirklich jeden Tag benutzt.
 
-| Was du brauchst | Kosten | Zeit |
+| Was du vorhast | Kosten | Zeit |
 |---|---|---|
 | Nur ausprobieren (Simulator, Notebooks) | 0 € | 2 bis 30 min |
 | Lokale KI-Fehleranalyse mit [Ollama](https://ollama.com) | 0 € | 15 min, ca. 2 bis 5 GB Download |
@@ -33,11 +33,11 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 | Lila | dunkles Lauflicht | Agent arbeitet | Claude-Code-Hook |
 | Grün | blitzt einmal, dann ruhig | Fertig: Agent fertig oder Build grün | Hook / GitHub |
 | Blau | steht still, ganz schwach | Ruhe, nichts zu tun | – |
-| Weiß | blinkt langsam | Keine Verbindung: kein WLAN oder keine Bridge | Lampe |
+| Weiß | blinkt / atmet | Keine Verbindung: blinkt = kein WLAN, atmet = PC nicht gefunden | Lampe |
 
 Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Lila ist immer der Agent. Vergessen, was eine Farbe heißt? Handy seitlich an die Lampe halten: Der NFC-Tag öffnet die [Farbübersicht](https://deb-daniel.github.io/agent-tower/nfc/). Zum Ausprobieren gibt es die [Lichtsprache auf der Projektseite](https://deb-daniel.github.io/agent-tower/#h-licht).
 
-Gestaltungsregeln: Lila ist exklusiv für den Agent. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“. Blinken nur, wenn du handeln musst. Muster statt nur Farbe, damit es auch bei Rot-Grün-Schwäche funktioniert.
+Gestaltungsregeln: Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“. Blinken nur, wenn du handeln musst. Muster statt nur Farbe, damit es auch bei Rot-Grün-Schwäche funktioniert.
 
 ## Architektur
 
@@ -68,7 +68,7 @@ Repo herunterladen ([ZIP](https://github.com/DEB-Daniel/agent-tower/archive/refs
 
 Beim ersten Mal richtet das Skript alles ein (1 bis 2 Minuten), danach öffnet sich der Simulator im Browser. Nötig ist [uv](https://docs.astral.sh/uv/getting-started/installation/) (holt sich Python selbst) oder [Python 3.11+](https://www.python.org/downloads/).
 
-Mit uv, wie an der Hochschule:
+Für Fortgeschrittene, von Hand mit uv (so arbeiten wir auch im Studium):
 
 ```bash
 uv sync                          # Python, Bridge, Tests und Jupyter in .venv
@@ -82,13 +82,13 @@ Claude Code verbinden: `uv run python -m agent_light.install_hooks` (ohne uv: ve
 
 Mit ESP-Gerät im WLAN: Firmware [im Browser flashen](https://deb-daniel.github.io/agent-tower/flash/), WLAN dort eintragen, im Simulator auf „Erlauben“ klicken. Die Bridge findet das Gerät von selbst, kein Token abtippen. Einstellungen wie Repos und KI-Anbieter stehen in `bridge/.env` (Vorlage: `.env.example`).
 
-Bonus: Claude kann das Licht auch selbst steuern (MCP). Den Befehl dafür (`claude mcp add …`) gibt `install_hooks` am Ende fertig aus, dann kann Claude dich mit lila Licht rufen, wenn es eine Entscheidung braucht.
+Bonus: Claude kann das Licht auch selbst steuern, über MCP, eine Art Steckdose, mit der KI-Assistenten Werkzeuge benutzen. Den Befehl dafür (`claude mcp add …`) gibt `install_hooks` am Ende fertig aus, dann kann Claude dich mit lila Licht rufen, wenn es eine Entscheidung braucht.
 
-Wie gut ist die KI? `uv run python -m agent_light.eval` prüft 20 typische Build-Fehler und zeigt die Trefferquote. So lassen sich Modelle ehrlich vergleichen.
+Wie gut ist die KI? `uv run python -m agent_light.eval` legt ihr 20 typische Build-Fehler vor und zählt, wie oft sie die Ursache richtig erkennt. So lassen sich Modelle ehrlich vergleichen.
 
-Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:7b` (schwächerer Laptop: `qwen2.5:3b`), fertig. Kein API-Key nötig.
+Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:7b` (schwächerer Laptop: `qwen2.5:3b`), fertig. Kein API-Key (Zugangsschlüssel für einen Online-Dienst) nötig.
 
-Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bau-Anleitung](docs/ANLEITUNG.md).
+Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bauanleitung](docs/ANLEITUNG.md).
 
 ## Was hat das mit einem Studium zu tun?
 
@@ -96,15 +96,15 @@ Wer Agent Light baut, hat ein bisschen von allem gemacht, was im Studiengang Dig
 
 | Im Projekt | Im Studium |
 |---|---|
-| Firmware für den ESP32, LED-Ring, Schaltplan | Elektrotechnik, Informatik, IoT |
+| Firmware für den ESP32, LED-Ring, Schaltplan | Elektrotechnik, Embedded Systems (Computer in Geräten) |
 | Bridge in Python, WebSocket, Tests, CI | Programmieren, Software-Projekte im Team |
-| KI-Fehleranalyse, Eval mit echten Zahlen | KI-Engineering |
+| KI-Fehleranalyse, Eval mit echten Zahlen | Künstliche Intelligenz, Daten |
 | Gehäuse in CAD, 3D-Druck | Konstruktion, Produktentwicklung |
 | Lichtsprache, Farben, Bedienung | Nutzerverhalten, Ergonomie |
 
-**Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Einschreibung fürs Wintersemester ab 30. April. Alles Aktuelle, Bewerbung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
+**Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Zulassungsfrei, also ohne NC. Einschreibung fürs Wintersemester ab Ende April. Alles Aktuelle, Bewerbung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
 
-Fragen zum Projekt oder zum Studium? Mach ein [Issue](https://github.com/DEB-Daniel/agent-tower/issues) auf, wir antworten.
+Fragen zum Projekt oder zum Studium? Schreib uns ein [Issue](https://github.com/DEB-Daniel/agent-tower/issues), das ist ein Beitrag im Fragen-Bereich auf GitHub (kostenloses Konto nötig). Wir antworten.
 
 ## Entwicklung
 

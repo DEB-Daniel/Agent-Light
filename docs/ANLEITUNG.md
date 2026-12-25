@@ -1,4 +1,4 @@
-# Bau-Anleitung
+# Bauanleitung
 
 In vier Schritten von „nichts“ zu „mein KI-Agent ruft mich mit Licht“, allein zu Hause. Schritt 1 bis 3 gehen ohne Hardware und ohne Geld.
 
@@ -61,7 +61,7 @@ uv run python -m agent_light.install_hooks --project . # oder nur für ein Proje
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
-Test: Claude Code starten, eine Aufgabe geben. Der Simulator wird lila gedimmt. Fragt Claude nach einer Erlaubnis, atmet das Licht lila.
+Test: Claude Code starten, eine Aufgabe geben. Im Simulator läuft ein dunkles lila Lauflicht. Fragt Claude nach einer Erlaubnis, atmet das Licht lila.
 
 **Gemini CLI statt Claude?** Geht auch, und [Gemini CLI](https://github.com/google-gemini/gemini-cli) ist mit Google-Konto kostenlos:
 
@@ -79,7 +79,7 @@ claude mcp add --scope user agent-light -- "<Pfad zu Python>" -m agent_light.mcp
 
 Den fertigen Befehl mit dem richtigen Python-Pfad gibt `install_hooks` am Ende aus: einfach kopieren. `--scope user` macht das Werkzeug in allen deinen Projekten verfügbar.
 
-**Ohne Claude Code:** Jedes Programm kann das Licht steuern, zum Beispiel ein eigenes Skript, ein anderer Agent oder ein Cronjob:
+**Ohne Claude Code:** Jedes Programm kann das Licht steuern, zum Beispiel ein eigenes Skript, ein anderer Agent oder ein zeitgesteuerter Auftrag (Cronjob):
 
 ```bash
 curl -X POST localhost:8787/events -H "Content-Type: application/json" \
@@ -190,7 +190,8 @@ Wird das Board nicht gefunden:
 Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem Gerät verbunden. Genau das ist **Digital Engineering**.
 
 - Eigene Animation bauen: [Notebook 2](../notebooks/02_animation.ipynb)
-- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues), wie es geht steht in [CONTRIBUTING](../CONTRIBUTING.md)
+- Etwas verbessern: [Issues](https://github.com/DEB-Daniel/agent-tower/issues); wie das geht, steht in [CONTRIBUTING](../CONTRIBUTING.md)
+- Weiterlernen in drei Stufen: [Lern-Bausatz](https://github.com/DEB-Daniel/DEB-Agent-Light)
 - Neugierig aufs Studium? [Digital Engineering an der Hochschule Esslingen](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng), Campus Göppingen
 
 ## Häufige Probleme

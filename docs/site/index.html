@@ -27,7 +27,7 @@ h3{font-size:19px;margin:0 0 .2em}
 
 /* Kopf mit Ring */
 .kopf{text-align:center;padding:8px 0 8px}
-.ring{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:0 auto 22px}
+.ring{position:relative;width:min(220px,46vw);aspect-ratio:1;margin:0 auto 22px}
 .ring i{position:absolute;left:50%;top:50%;width:8.5%;aspect-ratio:1;border-radius:50%;background:var(--aus);translate:-50% -50%}
 .ring b{position:absolute;inset:24%;border-radius:50%;opacity:0;transition:opacity .2s}
 /* Unterzeile wie im Logo (docs/brand/logo) */
@@ -43,7 +43,7 @@ a.l{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;m
 a.l:active{transform:scale(.985)}a.l:hover{border-color:var(--lila)}a.l:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
 a.l.pri{background:var(--lila);border-color:var(--lila);color:#fff}
 a.l svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#eadcff}
+a.l span{flex:1}a.l small{display:block;color:var(--mut);font-size:14px}a.l.pri small{color:#f3ebff}
 a.l::after{content:"›";font-size:24px;color:var(--mut)}a.l.pri::after{color:#fff}
 
 /* Lichtsprache: Zeilen zum Antippen, der Ring oben zeigt das Licht */
@@ -84,7 +84,12 @@ tr:first-child td{border-top:1px solid var(--line)}
 .fach .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:13px}
-@media(max-width:560px){#licht .a{grid-column:2/4;text-align:left}}
+@media(max-width:560px){#licht .a{display:none}#licht .m::before{content:attr(data-a) " · "}}
+@media(max-height:700px){.kopf>.ring{width:min(150px,38vw);margin-bottom:14px}#jetzt{margin-top:14px}}
+section>p{max-width:64ch}
+.cmd{margin:8px 0 0;padding:10px 12px;background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow-x:auto}.cmd code{overflow-wrap:normal;white-space:pre}
+.stufen{grid-template-columns:8.5em minmax(0,1fr)}.stufen div:nth-child(odd):not(.k){color:var(--ink);font-weight:700}
+.stufen i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aus);margin-right:3px;vertical-align:1px}.stufen i.an{background:var(--lila)}
 </style></head><body><main>
 
 <header class="kopf">
@@ -92,31 +97,31 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
   <h1>AGENT LIGHT</h1>
   <p class="marke">DIGITAL ENGINEERING · DEB</p>
   <p class="claim">Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.</p>
-  <p class="unter">Ein Bausatz von Studierenden der Hochschule Esslingen</p>
+  <p class="unter">KI-Assistenten programmieren heute selbstständig und brauchen dich nur ab und zu. Statt ständig auf den Bildschirm zu schauen, siehst du es am Licht.</p>
   <p id="jetzt"><b></b><span></span></p>
 </header>
 
 <nav class="links" aria-label="Loslegen">
-<a class="l pri" href="simulator/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Live-Demo<small>Lichtsprache im Browser ausprobieren, ohne Installation</small></span></a>
-<a class="l" href="flash/"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, im Browser</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Tests</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Lern-Bausatz<small>Ohne Vorwissen, Schritt für Schritt in drei Stufen</small></span></a>
+<a class="l pri" href="simulator/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Live-Demo<small>Lichtsprache im Browser ausprobieren, ohne Installation</small></span></a>
+<a class="l" href="flash/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Firmware flashen<small>ESP per USB-C, im Browser</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/agent-tower/blob/main/docs/ANLEITUNG.md"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Bauanleitung<small>Teile, Druck, Zusammenbau</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/agent-tower"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg><span>Code auf GitHub<small>Bridge, Firmware, Tests</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Lern-Bausatz<small>Ohne Vorwissen, Schritt für Schritt in drei Stufen</small></span></a>
 </nav>
 
 <section aria-labelledby="h-licht">
 <h2 id="h-licht">Lichtsprache</h2>
 <div class="mini" aria-hidden="true"><div class="ring" id="ring2"></div><b id="mini-n"></b></div>
 <ul id="licht"></ul>
-<p class="hinweis">Leuchten mehrere Dinge gleichzeitig, gewinnt das oberste. Ohne Verbindung zeigt die Lampe nur Weiß. Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“, und jedes Licht hat ein eigenes Muster, damit man es auch mit Rot-Grün-Schwäche erkennt.</p>
+<p class="hinweis">Passiert mehreres gleichzeitig, gewinnt das oberste. Ohne Verbindung zeigt die Lampe nur Weiß. Lila gehört nur dem Agenten. Bewegung heißt „läuft“, ruhiges Licht heißt „Ergebnis“, und jedes Licht hat ein eigenes Muster, damit man es auch mit Rot-Grün-Schwäche erkennt.</p>
 </section>
 
 <section aria-labelledby="h-weg">
 <h2 id="h-weg">So funktioniert es</h2>
 <ol class="weg">
-<li><div><h3>Die KI meldet sich</h3><p>Claude Code ist ein KI-Assistent, der für dich programmiert. Bei jedem Schritt schickt er eine kurze Nachricht an deinen PC, das nennt man Hook. Ob dein Code auf GitHub alle Tests besteht, fragt der PC selbst nach.</p></div></li>
+<li><div><h3>Die KI meldet sich</h3><p>Claude Code ist ein KI-Assistent, der für dich programmiert. Bei jedem Schritt schickt er eine kurze Nachricht an ein Programm auf deinem PC. So eine automatische Meldung nennt man Hook. Außerdem fragt dein PC regelmäßig bei GitHub nach, ob dein Code alle automatischen Tests besteht (der „Build“).</p></div></li>
 <li><div><h3>Dein PC entscheidet</h3><p>Ein kleines Python-Programm, die Bridge, sammelt alle Meldungen und sucht die wichtigste aus. Geht ein Test schief, erklärt eine KI auf deinem eigenen Rechner (Ollama, kostenlos) in einem Satz, warum.</p></div></li>
-<li><div><h3>Die Lampe leuchtet</h3><p>Im Sockel steckt ein ESP32, ein Mini-Computer für ein paar Euro. Er findet deinen PC im WLAN von selbst und steuert den LED-Ring. Passwörter und Logik bleiben auf dem PC, die Lampe zeigt nur an.</p></div></li>
+<li><div><h3>Die Lampe leuchtet</h3><p>Im Sockel steckt ein ESP32, ein Mini-Computer für ein paar Euro. Er findet deinen PC im WLAN von selbst und steuert den LED-Ring. Passwörter und alle Entscheidungen bleiben auf dem PC, die Lampe zeigt nur an.</p></div></li>
 </ol>
 </section>
 
@@ -125,12 +130,12 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <p>Noch nie programmiert? Passt. Der Lern-Bausatz nimmt dich an die Hand: kurze Theorie, dann ein Schritt nach dem anderen, bis die Lampe genau das macht, was du willst.</p>
 <div class="fach stufen">
 <div class="k">Stufe</div><div class="k">Was du machst</div>
-<div>1 · Einfach</div><div>Lampe zum Leuchten bringen, Farben und Muster verstehen</div>
-<div>2 · Normal</div><div>Eigene Lichtmuster programmieren, die KI anbinden</div>
-<div>3 · Schwer</div><div>Eigene Erweiterung bauen, offene Aufgabe zum Vorzeigen</div>
+<div><i class="an"></i><i></i><i></i> Einfach</div><div>Lampe zum Leuchten bringen, Farben und Muster verstehen</div>
+<div><i class="an"></i><i class="an"></i><i></i> Normal</div><div>Eigene Lichtmuster programmieren, die KI anbinden</div>
+<div><i class="an"></i><i class="an"></i><i class="an"></i> Schwer</div><div>Eigene Erweiterung bauen, offene Aufgabe zum Vorzeigen</div>
 </div>
-<p class="mut">Die offene Aufgabe am Ende ist dein eigenes Projekt. Zeig es her, zum Beispiel wenn du dich für Digital Engineering bewirbst.</p>
-<nav class="links" aria-label="Lern-Bausatz"><a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Zum Lern-Bausatz<small>Auf GitHub, kostenlos, ohne Anmeldung lesbar</small></span></a></nav>
+<p class="mut">Die offene Aufgabe am Ende ist dein eigenes Projekt. Zeig es her: auf GitHub, beim Studieninfotag oder in deiner Bewerbung fürs Praktikum.</p>
+<nav class="links" aria-label="Lern-Bausatz"><a class="l" href="https://github.com/DEB-Daniel/DEB-Agent-Light"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></svg><span>Zum Lern-Bausatz<small>Auf GitHub, kostenlos, ohne Anmeldung lesbar</small></span></a></nav>
 </section>
 
 <section aria-labelledby="h-bau">
@@ -138,12 +143,12 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <ol class="weg">
 <li><div><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installieren (holt sich Python selbst), dann das Repo als <a href="https://github.com/DEB-Daniel/agent-tower/archive/refs/heads/main.zip">ZIP</a> laden und entpacken.</div></li>
 <li><div><b>Windows:</b> <code>start.bat</code> doppelklicken. <b>Linux/macOS:</b> <code>sh start.sh</code>. Der Simulator öffnet sich.</div></li>
-<li><div>Claude Code verbinden: im Terminal <code>uv run python -m agent_light.install_hooks</code> eintippen. Ab jetzt leuchtet der Simulator, sobald Claude arbeitet.</div></li>
+<li><div>Optional, Claude Code verbinden: Terminal im Ordner <code>bridge</code> öffnen und eintippen:<pre class="cmd"><code>uv run python -m agent_light.install_hooks</code></pre>Ab jetzt leuchtet der Simulator, sobald Claude arbeitet. Ohne Abo geht es mit der kostenlosen Gemini CLI: <code>--gemini</code> anhängen.</div></li>
 <li><div>ESP per USB-C anstecken, auf der <a href="flash/">Flash-Seite</a> Firmware aufspielen und WLAN eintragen.</div></li>
 <li><div>Im Simulator auf <b>Erlauben</b> klicken. Fertig, die Lampe zeigt dasselbe.</div></li>
 </ol>
 <table>
-<tr><td>Nur ausprobieren: Simulator und Notebooks</td><td>0 €</td></tr>
+<tr><td>Nur ausprobieren: Simulator und Notebooks (Übungen mit Code zum Ausführen)</td><td>0 €</td></tr>
 <tr><td>Echte Lampe: ESP32 und LED-Ring, dazu etwas Filament</td><td>ca. 5 bis 15 €</td></tr>
 <tr><td>KI-Fehleranalyse mit Ollama</td><td>0 €</td></tr>
 <tr><td>Claude Code (Gemini CLI geht kostenlos)</td><td>optional</td></tr>
@@ -155,23 +160,23 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);text-al
 <p>Wer Agent Light baut, druckt ein Gehäuse, programmiert eine Firmware, schreibt Tests und bindet eine KI an. Genau diese Mischung ist der Studiengang <b>Digital Engineering (B.Eng.)</b> an der Hochschule Esslingen: Mechatronik, Informatik und Elektrotechnik in einem, mit Vertiefung in Informatik, Robotik oder Medizintechnik.</p>
 <div class="fach">
 <div class="k">Im Bausatz</div><div class="k">Im Studium</div>
-<div>ESP32, LED-Ring, Schaltplan</div><div>Elektrotechnik, Embedded Systems</div>
+<div>ESP32, LED-Ring, Schaltplan</div><div>Elektrotechnik, Embedded Systems (Computer in Geräten)</div>
 <div>Bridge in Python, Tests, CI</div><div>Programmieren, Softwareprojekte im Team</div>
 <div>KI erklärt Build-Fehler</div><div>Künstliche Intelligenz, Daten</div>
 <div>Gehäuse in CAD, 3D-Druck</div><div>Konstruktion, Produktentwicklung</div>
 <div>Lichtsprache, Farben, Bedienung</div><div>Nutzerverhalten, Ergonomie</div>
 </div>
-<p class="mut">7 Semester mit Praxissemester, Campus Göppingen in der Region Stuttgart. Zulassungsfrei, also ohne NC: Einschreibung fürs Wintersemester jedes Jahr vom 30. April bis 23. September.</p>
+<p class="mut">7 Semester mit Praxissemester, Campus Göppingen in der Region Stuttgart. Zulassungsfrei, also ohne NC. Einschreibung fürs Wintersemester ab Ende April, die genauen Fristen stehen auf der Studiengangsseite.</p>
 <div class="links">
-<a class="l pri" href="https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Studiengang DEB<small>Inhalte, Studienmodelle, Bewerbung</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Studieninfotag<small>Campus und Labore ansehen</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung"><svg viewBox="0 0 24 24"><path d="M4 18V6l8 4 8-4v12M12 10v10"/></svg><span>Schnuppervorlesung<small>Einfach mal reinhören</small></span></a>
-<a class="l" href="https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span>Bewerben<small>Online-Bewerbung, dort DEB wählen</small></span></a>
-<a class="l" href="https://github.com/DEB-Daniel/agent-tower/issues"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Frag uns<small>Zum Bausatz oder zum Studium, als Issue auf GitHub</small></span></a>
+<a class="l pri" href="https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Studiengang DEB<small>Inhalte, Studienmodelle, Bewerbung</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Studieninfotag<small>Campus und Labore ansehen</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/netzwerke/schuelerinnen-und-schueler/schnuppervorlesung"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18V6l8 4 8-4v12M12 10v10"/></svg><span>Schnuppervorlesung<small>Einfach mal reinhören</small></span></a>
+<a class="l" href="https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5L20 7"/></svg><span>Bewerben<small>Online-Bewerbung, dort „Digital Engineering“ wählen</small></span></a>
+<a class="l" href="https://github.com/DEB-Daniel/agent-tower/issues"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Frag uns<small>Zum Bausatz oder zum Studium, auf GitHub (kostenloses Konto)</small></span></a>
 </div>
 </section>
 
-<footer>Studienprojekt Nutzerverhalten · Digital Engineering (B.Eng.) · HS Esslingen, Campus Göppingen<br>Gebaut mit Claude Code · Lizenz MIT</footer>
+<footer>Ein Projekt aus der Vorlesung Nutzerverhalten · Digital Engineering (B.Eng.) · HS Esslingen, Campus Göppingen<br>Gebaut mit Claude Code · Lizenz MIT</footer>
 </main>
 <script>{
 /* Lichtsprache wie in bridge/agent_light/states.py, nach Priorität */
@@ -187,7 +192,7 @@ const N=20,ring=document.getElementById('ring'),glow=ring.querySelector('b'),dot
 function build(el,arr){for(let n=0;n<N;n++){const i=document.createElement('i'),a=n/N*2*Math.PI;i.style.left=50+42*Math.sin(a)+'%';i.style.top=50-42*Math.cos(a)+'%';el.append(i);arr.push(i)}}
 build(ring,dots);build(document.getElementById('ring2'),dots2);const miniN=document.getElementById('mini-n');
 const list=document.getElementById('licht'),jetzt=document.getElementById('jetzt');
-list.innerHTML=L.map((s,k)=>`<li${s[0]==='offline'?' class="sonder"':''}><button type="button" data-k="${k}" aria-pressed="false"><span class="p" style="background:${s[1]}"></span><span class="n">${s[4]}</span><span class="a">${s[6]}</span><span class="m">${s[5]}</span></button></li>`).join('');
+list.innerHTML=L.map((s,k)=>`<li${s[0]==='offline'?' class="sonder"':''}><button type="button" data-k="${k}" aria-pressed="false"><span class="p" style="background:${s[1]}"></span><span class="n">${s[4]}</span><span class="a">${s[6]}</span><span class="m" data-a="${s[6]}">${s[5]}</span></button></li>`).join('');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=0,t0=performance.now(),auto=true,last=0;
 function pick(k,byUser){cur=k;t0=performance.now()-(L[k][2]==='breathe'?L[k][3]/2:0);if(byUser){auto=false;jetzt.setAttribute('aria-live','polite')}miniN.textContent=L[k][4];
