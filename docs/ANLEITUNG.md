@@ -129,16 +129,18 @@ Abschalten: die drei Einträge in der Cloud löschen und `AGENT_LIGHT_NTFY_TOPIC
 
 ## 3. KI-Fehleranalyse mit Ollama (kostenlos, lokal)
 
-1. [Ollama](https://ollama.com) installieren, dann `ollama pull qwen2.5:7b` (ca. 5 GB; schwächerer Rechner: `qwen2.5:3b`).
+1. [Ollama](https://ollama.com) installieren, dann `ollama pull qwen2.5:3b` (ca. 2 GB).
 2. In `bridge/` die Datei `.env.example` nach `.env` kopieren und eintragen:
    ```
    AGENT_LIGHT_REPOS=dein-name/dein-repo
-   OLLAMA_MODEL=qwen2.5:7b
+   OLLAMA_MODEL=qwen2.5:3b
    ```
 3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
 
-> **Laptop zu schwach oder zu wenig Platz?** `qwen2.5:3b` braucht nur ca. 2 GB und ist schneller, trifft aber seltener. Oder du nimmst das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
+> **Stärkerer PC?** `qwen2.5:7b` braucht ca. 5 GB, ist langsamer und trifft dafür öfter. In `.env` `OLLAMA_MODEL=qwen2.5:7b` eintragen.
+>
+> **Laptop zu schwach oder zu wenig Platz?** Nimm das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
 >
 > **Kein eigenes Repo mit roten Builds?** Leg dir ein Test-Repo mit einem absichtlich kaputten Test an, oder probier die KI direkt mit `uv run python -m agent_light.eval` aus.
 
@@ -215,7 +217,7 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 
    Geht ein Pin auf deinem Board nicht, sagt dir das schon der Build.
 3. *Nur für WLAN, am USB-Kabel überspringen:* `firmware/src/config.example.h` nach `config.h` kopieren und WLAN-Name und Passwort eintragen.
-4. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Gerät mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
+4. *Nur für WLAN:* IP und Token des PCs. Beides zeigt die Bridge beim Start im Terminal an (`Im WLAN unter 192.168.… Lampe mit config.h: BRIDGE_TOKEN "…"`). Das Token erzeugt sie beim ersten Start selbst und merkt es sich in `bridge/.env`.
 5. Hochladen:
    ```bash
    cd firmware
@@ -275,10 +277,10 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 | LED blinkt dauerhaft weiß (Betrieb im WLAN) | Kein WLAN. Name und Passwort nochmal über die Flash-Seite (oder `config.h`) eingeben. Der ESP kann nur 2,4-GHz-WLAN. |
 | LED atmet dauerhaft weiß (Betrieb im WLAN) | WLAN ok, aber keine Bridge. Läuft die Bridge (`start.bat`)? Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben. Mit fester IP in `config.h`: PC-IP prüfen (sie kann sich nach einem Router-Neustart ändern). |
 | „Erlauben“ erscheint nicht im Simulator | Simulator unter `http://localhost:8787` öffnen. Findet der ESP die Bridge nicht (mDNS wird von manchen Routern blockiert), die PC-IP als `BRIDGE_HOST` in `config.h` eintragen. |
-| Nach dem Neu-Flashen kommt das Gerät nicht mehr rein | Normal: Es hat einen neuen Schlüssel. Im Simulator erscheint es wieder mit „Erlauben“. Vergleiche den Code mit dem im seriellen Monitor. |
+| Nach dem Neu-Flashen kommt die Lampe nicht mehr rein | Normal: Sie hat einen neuen Schlüssel. Im Simulator erscheint sie wieder mit „Erlauben“. Vergleiche den Code mit dem im seriellen Monitor. |
 | Lampe hängt auf einer Farbe fest | Im Simulator „Licht zurücksetzen“ (Taste 0). Die Bridge vergisst dann alle Zustände. |
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |
 | Claude Code ändert das Licht nicht | Läuft die Bridge überhaupt? Sonst Claude Code nach `install_hooks` neu starten. Läuft sie auf einem anderen Port? Dann `--url` angeben. |
 | Farben vertauscht | RGB-LED anders belegt: Pins in `config.h` tauschen. Ring: `NEO_GRB` in `led_driver.h` auf `NEO_RGB` ändern. |
 | LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? In `lampe.ini` `langes_bein = plus` eintragen und neu hochladen. |
-| KI-Analyse sehr langsam | Kleineres Modell nehmen (`qwen2.5:3b`) oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |
+| KI-Analyse sehr langsam | Mit `qwen2.5:7b` in `.env` auf `qwen2.5:3b` wechseln oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |

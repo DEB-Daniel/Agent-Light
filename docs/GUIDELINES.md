@@ -23,7 +23,7 @@ Daraus folgt: **professionell, aber nie abschreckend.** Er soll in 30 Sekunden e
 - Kein Uni-Ton, keine Marketing-Floskeln. Wie ein guter README eines Open-Source-Projekts.
 - Fehlermeldungen sagen, was zu tun ist („Bridge nicht erreichbar: läuft `start.bat`?“).
 
-## 5. Licht und Farbe (Fach Nutzerverhalten)
+## 5. Licht und Farbe (Fach NutzerInnenverhalten)
 - **Lila gehört dem Agent.** Keine andere Bedeutung bekommt Lila.
 - Bewegung = läuft, ruhiges Licht = Ergebnis, Blinken nur bei Handlungsbedarf.
 - Muster statt nur Farbe (Rot-Grün-Schwäche): Rot blitzt doppelt, Grün blitzt einmal kurz und wird dann ruhig.
