@@ -18,7 +18,7 @@ jobs:
         run: uv run pytest -q
       - name: QR-Code im echten Browser lesbar (Chromium + zxing)
         run: |
-          uv run --with playwright --with zxing-cpp --with pillow playwright install --with-deps chromium-headless-shell
+          uv run --with playwright --with zxing-cpp --with pillow playwright install --with-deps chromium
           uv run --with playwright --with zxing-cpp --with pillow pytest -q -rs bridge/tests/test_qr_browser.py
       - name: Firmware-Logik auf dem PC (Improv-Protokoll)
         working-directory: firmware/test
