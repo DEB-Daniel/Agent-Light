@@ -248,6 +248,16 @@ Wird das Board nicht gefunden:
 - **Upload hängt:** BOOT-Taste gedrückt halten, kurz RESET drücken, BOOT loslassen, nochmal hochladen.
 - Manche USB-Kabel laden nur und übertragen keine Daten. Anderes Kabel probieren.
 
+### Helligkeit und Nachtmodus einstellen
+
+Öffne bei laufender Bridge [localhost:8787/einstellen](http://localhost:8787/einstellen) (im Simulator unten: „Helligkeit & Handy“). Dort stellst du die Helligkeit ein und einen Nachtmodus, der die Lampe zu einer Uhrzeit automatisch dimmt. Die Lampe übernimmt es sofort, gespeichert wird in `bridge/settings.json`.
+
+**Am Handy:** Auf derselben Seite steht am PC ein QR-Code. Mit der Handy-Kamera scannen, fertig. Keine App, kein Konto.
+
+- Handy und PC müssen im selben WLAN sein. Aus dem Internet ist die Seite nicht erreichbar.
+- Der QR-Code enthält einen Schlüssel, der **nur** Helligkeit und Nachtmodus ändern darf, nicht das Licht steuern. Neues `AGENT_LIGHT_TOKEN` in `bridge/.env` macht alte QR-Codes ungültig.
+- Windows fragt beim ersten Mal nach der Firewall: „Private Netzwerke“ erlauben.
+
 ## Geschafft, und jetzt?
 
 Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem Gerät verbunden. Genau das ist **Digital Engineering**.
