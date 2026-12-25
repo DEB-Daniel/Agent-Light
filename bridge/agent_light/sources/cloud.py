@@ -89,14 +89,17 @@ Auf claude.ai/code die Cloud-Umgebung öffnen, die auch das Projekt nutzt, und e
 1) Environment variables (Zeile ergänzen):
 AGENT_LIGHT_NTFY_TOPIC={topic}
 
-2) Network access: "Limited" und bei "Allowed domains" eine Zeile ergänzen
-   ("Allow package managers" angehakt lassen):
+2) Network access: nur nötig, wenn dort "Limited" steht. Dann bei "Allowed domains"
+   eine Zeile ergänzen und den Rest so lassen:
 ntfy.sh
 
 3) Setup script (Zeile unten anhängen):
 {setup}
 
-Speichern. Es gilt für neue Threads. Abschalten: die drei Einträge wieder löschen.
+Speichern. Es gilt für neue Threads.
+Noch ein Versuch: Ob die Hooks in jeder Cloud-Sitzung laufen, zeigt erst der Test dort.
+Fragen, die nur im Text stehen (ohne Auswahlkarte), erkennt die Lampe nicht.
+ Abschalten: die drei Einträge wieder löschen.
 """
 RAW = "https://raw.githubusercontent.com/DEB-Daniel/Agent-Light/main/bridge/agent_light/cloud_hook.py"
 SETUP = f"curl -fsSL {RAW} -o /tmp/agent_light_hook.py && python3 /tmp/agent_light_hook.py --install || true"
