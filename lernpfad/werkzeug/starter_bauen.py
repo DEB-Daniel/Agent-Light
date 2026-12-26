@@ -28,8 +28,8 @@ LINKS = {
 
 UEBERNEHMEN = ["bridge", "firmware", "simulator", "protocol", "examples", "docs/brand", "docs/img",
                "docs/site", "docs/FARBPLAN.md", "docs/farbplan",
-               "start.bat", "start.sh", "pyproject.toml", "uv.lock", "LICENSE", ".gitattributes", ".gitignore",
-               ".github/pull_request_template.md"]
+               "start.bat", "stop.bat", "start.sh", "pyproject.toml", "uv.lock", "LICENSE",
+               ".gitattributes", ".gitignore", ".github/pull_request_template.md"]
 # Dateien der fertigen Lösung, die es im Lern-Repo nicht geben soll
 WEGLASSEN: list[str] = []
 

@@ -6,11 +6,15 @@
 [![CI](https://github.com/DEB-Daniel/Agent-Light/actions/workflows/ci.yml/badge.svg)](https://github.com/DEB-Daniel/Agent-Light/actions/workflows/ci.yml)
 
 **Die Lampe neben deinem Monitor, die zeigt, wann dein KI-Agent dich braucht.**
+Ein Bausatz zum Selbermachen, gebaut von Studierenden im Studiengang **[Digital Engineering (DEB)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** der Hochschule Esslingen, Campus Göppingen.
+
+<a href="https://deb-daniel.github.io/Agent-Light/"><img src="docs/img/lampe.webp" width="720" alt="Die Lampe leuchtet lila, solange der Agent arbeitet, und wird grün, wenn er fertig ist."></a>
+
 Lila atmet sie, wenn Claude Code auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/Agent-Light/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/Agent-Light/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
-Ein Bausatz zum Selbermachen zu Hause, gebaut von Studierenden des Studiengangs **[Digital Engineering (DEB)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** der Hochschule Esslingen, Campus Göppingen. Elektronik, Firmware, Web-Schnittstellen und KI in einem Projekt, das man wirklich jeden Tag benutzt.
+Elektronik, Firmware, Web-Schnittstellen und KI in einem Projekt für zu Hause. Du brauchst kein Vorwissen: Der Lern-Bausatz erklärt alles Schritt für Schritt.
 
 | Was du vorhast | Kosten | Zeit |
 |---|---|---|
@@ -29,7 +33,7 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 |---|---|---|---|
 | Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
 | Rot | blitzt doppelt | Build kaputt | GitHub + KI |
-| Grün | blitzt einmal, dann ruhig | Fertig: Agent fertig oder Build grün | Hook / GitHub |
+| Grün | blitzt einmal, dann ruhig | Fertig (Agent fertig oder Build grün) | Hook / GitHub |
 | Gelb | Lauflicht | Build läuft | GitHub Actions |
 | Lila | dunkles Lauflicht | Agent arbeitet | Hook des Agenten |
 | Blau | steht still, ganz schwach | Ruhe, nichts zu tun | – |
@@ -42,7 +46,7 @@ Gestaltungsregeln: Lila gehört nur dem Agenten. Bewegung heißt „läuft“, r
 ## Architektur
 
 ```
-Claude Code ─(HTTP-Hook)─┐
+Claude Code ─(Hook)──────┐
 Gemini/Codex ─(Hook)─────┤─► bridge/  (Python, läuft auf dem PC) ─WebSocket─► ESP32 + LED-Ring
 GitHub Actions ─(Poll)───┘      ├─► KI-Analyse: Ollama lokal (kostenlos) / Gemini / OpenAI / Claude
                                 └─► simulator/  (Browser, gleiches Protokoll, zeigt die Erklärung)
@@ -55,7 +59,7 @@ Der Mikrocontroller zeigt nur an. Logik, Schlüssel und KI bleiben auf dem PC: D
 | [`protocol/`](protocol/schema.json) | Nachrichtenformat (JSON-Schema) |
 | [`bridge/`](bridge/) | Statusmaschine, Hooks, GitHub-Polling, KI-Analyse, Tests |
 | [`simulator/`](simulator/index.html) | Web-Vorschau der LED, ersetzt die Hardware beim Entwickeln |
-| [`firmware/`](firmware/) | PlatformIO, ESP32-C3 (Ziel) und ESP8266, WS2812-Ring (Standard) oder einzelne RGB-LED |
+| [`firmware/`](firmware/) | PlatformIO, für ESP32 (Standard), ESP32-C3 und ESP8266, mit LED-Ring (Standard), LED-Band oder einzelner RGB-LED |
 | [`examples/`](examples/claude-settings.json) | Hook-Konfiguration für Claude Code |
 
 ## Schnellstart
@@ -91,21 +95,22 @@ Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bauanlei
 
 ## Was hat das mit einem Studium zu tun?
 
-Wer Agent Light baut, hat ein bisschen von allem gemacht, was im Studiengang Digital Engineering vorkommt:
+Du programmierst gern, willst aber auch, dass am Ende etwas auf dem Tisch steht? Dafür ist **[Digital Engineering (B.Eng.)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** da: Informatik, Elektrotechnik und Mechatronik in einem Studium. Vieles, was in Agent Light steckt, kommt dort dran:
 
-| Im Projekt | Im Studium |
-|---|---|
-| Firmware für den ESP32, LED-Ring, Schaltplan | Elektrotechnik 1 und 2, Elektronik, Technische Informatik |
-| Bridge in Python, WebSocket, Tests, CI | Informatik 1 und 2, Produktentwicklung 1 |
-| KI-Fehleranalyse, Eval mit echten Zahlen | KI & Data Analytics 1, KI-Systeme |
-| Gehäuse in CAD, 3D-Druck | Konstruieren und Entwerfen 1 und 2 |
-| Lichtsprache, Farben, Bedienung | NutzerInnenverhalten |
+| Im Bausatz | Im Studium | Fächer |
+|---|---|---|
+| 20 LEDs, Widerstände, Schaltplan | Strom und Spannung berechnen, Schaltungen verstehen | Elektrotechnik 1 und 2 (1. und 2. Semester) |
+| Bridge in Python, Tests, Pull Requests | Programmieren, testen, mit GitHub im Team arbeiten | Informatik 1 und 2, Produktentwicklung 1 (ab dem 1. Semester) |
+| ESP32 spricht über WLAN mit dem PC | Geräte vernetzen, Daten austauschen | Technische Informatik (3. Semester) |
+| Gehäuse in CAD, 3D-Druck | Bauteile konstruieren | Konstruieren und Entwerfen 1 und 2 (2. und 3. Semester) |
+| KI erklärt Build-Fehler, 20 Testfälle | KI einsetzen, testen und überwachen | KI & Data Analytics 1, KI-Systeme (5. und 6. Semester) |
+| Lichtsprache, Farben, Bedienung | Technik so gestalten, dass Menschen sie verstehen | NutzerInnenverhalten (5. Semester) |
 
-Du willst dein Hobby zum Beruf machen? DEB ist zulassungsfrei, du schreibst dich direkt ein, ohne NC und ohne Auswahlverfahren. Der Bausatz zeigt dir vorher, ob DEB zu dir passt. Bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit oder schick uns den Link zu deinem Repo.
+Mathe und Physik gehören auch dazu, das sagen wir lieber gleich. Dafür gibt es im 5. und 6. Semester eigene digitale Projekte und davor ein ganzes Praxissemester.
 
-**Digital Engineering (B.Eng.)** an der Hochschule Esslingen: 7 Semester mit Praxissemester, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Einschreibung fürs Wintersemester ab Ende April. Alles Aktuelle, Einschreibung und Studienberatung: **[Studiengang Digital Engineering](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)**.
+**Eckdaten:** 7 Semester, Hochschule Esslingen, Campus Göppingen, Vertiefung in Informatik, Robotik oder Medizintechnik. Kein NC, kein Auswahlverfahren: Du schreibst dich direkt ein, fürs Wintersemester ab Ende April. Die genauen Fristen stehen auf der [Studiengangsseite](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng).
 
-Fragen zum Projekt oder zum Studium? Schreib uns ein [Issue](https://github.com/DEB-Daniel/Agent-Light/issues), das ist ein Beitrag im Fragen-Bereich auf GitHub (kostenloses Konto nötig). Wir antworten.
+**Neugierig?** Bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit, frag die [Studienberatung](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/studienorientierung/studienberatung) oder schreib uns ein [Issue](https://github.com/DEB-Daniel/Agent-Light/issues), gern mit dem Link zu deinem Repo. Ein Issue ist ein Beitrag auf GitHub (kostenloses Konto nötig), wir antworten.
 
 ## Entwicklung
 
