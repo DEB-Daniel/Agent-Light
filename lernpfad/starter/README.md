@@ -7,13 +7,15 @@
 
 **Bau dir das Licht, das dir sagt, wann dein KI-Agent dich braucht. Und lern dabei, wie es funktioniert.**
 
+<a href="{{SEITE}}/"><img src="docs/img/lampe.webp" width="720" alt="Die Lampe leuchtet lila, solange der Agent arbeitet, und wird grün, wenn er fertig ist."></a>
+
 Lila atmen heißt „Claude wartet auf dich“, Rot blitzen heißt „Build kaputt“. Dieses Repo ist die **Lernfassung** von Agent Light: halb fertig, mit Lücken zum Selbstfüllen. Du forkst es, arbeitest dich durch neun Notebooks und hast am Ende eine Lampe auf dem Tisch, deren wichtigste Teile du selbst verstanden und gebaut hast.
 
 Gemacht von Studierenden des Studiengangs **[Digital Engineering (DEB)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** an der Hochschule Esslingen, Campus Göppingen. Die Aufgaben sind so aufgebaut wie bei uns im Studium: Theorie kurz erklärt, dann selbst rechnen und programmieren, am Ende ein offenes Projekt.
 
 **[Simulator im Browser]({{SEITE}}/simulator/)** · **[Erste Schritte](docs/01_ERSTE_SCHRITTE.md)** · **[Notebooks](notebooks/)** · **[Hardware](docs/02_HARDWARE.md)** · **[Fertige Lösung]({{HAUPTREPO}})**
 
-## In 5 Minuten starten
+## Loslegen
 
 1. Oben rechts auf **Fork** klicken. Jetzt hast du deine eigene Kopie.
 2. [uv installieren](docs/01_ERSTE_SCHRITTE.md#1-uv-installieren) (ein Befehl, holt sich Python selbst).
