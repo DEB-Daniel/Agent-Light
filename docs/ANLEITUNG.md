@@ -110,7 +110,7 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
 
 ### Cloud-Sitzungen (optional)
 
-> **Getestet:** „arbeitet“ und „fertig“ kommen aus einem Cloud-Thread eines Projekts an der Lampe an. „Wartet“ ist dort noch nicht getestet.
+> **Getestet:** „arbeitet“, „wartet“ und „fertig“ kommen aus einem Cloud-Thread eines Projekts an der Lampe an.
 
 Claude-Sitzungen auf claude.ai/code laufen nicht auf deinem PC. Sie melden sich deshalb über den kostenlosen Dienst [ntfy.sh](https://ntfy.sh), und deine Bridge holt die Meldungen dort ab. Von außen greift dabei niemand auf deinen PC zu.
 
