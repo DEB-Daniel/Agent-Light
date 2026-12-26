@@ -1,7 +1,7 @@
 # %% md
 # 1 · Die Lichtsprache
 
-Dein Agent arbeitet, wartet auf dich, ein Build läuft, ein Test ist rot: **ein einziges Licht** muss das alles zeigen. Passiert zwei Dinge gleichzeitig, braucht es eine Regel, welches wichtiger ist.
+Dein Agent arbeitet, wartet auf dich, ein Build läuft, ein Test ist rot: **ein einziges Licht** muss das alles zeigen. Passieren zwei Dinge gleichzeitig, braucht es eine Regel, welches wichtiger ist.
 
 In diesem Notebook baust du genau diese Regel, die später in der echten Lampe läuft, und entwirfst einen eigenen Zustand.
 

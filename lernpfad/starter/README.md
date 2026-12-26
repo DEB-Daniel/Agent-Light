@@ -75,7 +75,7 @@ Genaue Liste mit Links: [Voraussetzungen](docs/00_VORAUSSETZUNGEN.md). Der Bausa
 | :-: | --- | --- |
 | <img src="docs/farbplan/agent_waiting.svg" width="56" alt="Lila, atmet"> | **Agent wartet auf dich** | Lila, atmet |
 | <img src="docs/farbplan/ci_failed.svg" width="56" alt="Rot, blitzt doppelt"> | **Build kaputt** | Rot, blitzt doppelt |
-| <img src="docs/farbplan/agent_done.svg" width="56" alt="Grün, blitzt einmal"> | **Agent fertig, Build grün** | Grün, blitzt einmal, dann ruhig |
+| <img src="docs/farbplan/agent_done.svg" width="56" alt="Grün, blitzt einmal"> | **Fertig** (Agent fertig oder Build grün) | Grün, blitzt einmal, dann ruhig |
 | <img src="docs/farbplan/ci_running.svg" width="56" alt="Gelb, Lauflicht"> | **Build läuft** | Gelb, Lauflicht |
 | <img src="docs/farbplan/agent_working.svg" width="56" alt="Lila, Lauflicht"> | **Agent arbeitet** | Lila, Lauflicht, gedimmt |
 | <img src="docs/farbplan/idle.svg" width="56" alt="Blau, steht still"> | **Ruhe** | Blau, ganz schwach |
@@ -100,7 +100,7 @@ Das Repo ist aufgebaut wie unsere Projekte im Studium: **uv** für Python, **Tes
 
 ## Und dann?
 
-Dein Fork zeigt, was du gebaut hast. Bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit oder schick uns den Link, und frag uns, wie es im Studium weitergeht. Du willst dein Hobby zum Beruf machen? DEB ist zulassungsfrei, du [schreibst dich direkt ein](https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben), ohne NC und ohne Auswahlverfahren. Der Bausatz zeigt dir vorher, ob DEB zu dir passt. Alles zum Studiengang: [Digital Engineering (B.Eng.)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng).
+Dein Fork zeigt, was du gebaut hast. Bring deine Lampe zum [Studieninfotag](https://www.hs-esslingen.de/studium/studienorientierung/studieninfotag) mit oder schick uns den Link als [Issue]({{LERNREPO}}/issues), und frag uns, wie es im Studium weitergeht. Du willst dein Hobby zum Beruf machen? DEB ist zulassungsfrei, du [schreibst dich direkt ein](https://www.hs-esslingen.de/studium/bewerbung-und-studienbeginn/online-bewerben), ohne NC und ohne Auswahlverfahren. Alles zum Studiengang: [Digital Engineering (B.Eng.)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng).
 
 Fragen oder einen Fehler gefunden? [Issue aufmachen]({{LERNREPO}}/issues), wir antworten.
 

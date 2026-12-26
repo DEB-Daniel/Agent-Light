@@ -1,11 +1,11 @@
 # Bauanleitung
 
-In vier Schritten von „nichts“ zu „mein KI-Agent ruft mich mit Licht“, allein zu Hause. Schritt 1 bis 3 gehen ohne Hardware und ohne Geld.
+In vier Schritten von „nichts“ zu „mein KI-Agent ruft mich mit Licht“, allein zu Hause. Schritt 1 bis 3 gehen ohne Hardware und ohne Geld, in Schritt 2 nimmst du dafür die kostenlose Gemini CLI.
 
 | Schritt | Was | Zeit |
 |---|---|---|
 | 1 | Simulator ausprobieren | 2 min |
-| 2 | Claude Code verbinden (optional) | 5 min |
+| 2 | Einen Agenten verbinden: Claude Code, Gemini CLI oder Codex CLI (optional) | 5 min |
 | 3 | KI-Fehleranalyse mit Ollama | 15 min |
 | 4 | Hardware: LED-Ring anschließen und flashen | ein Abend |
 
@@ -48,9 +48,9 @@ Unter Windows heißt der Befehl manchmal `py` statt `python`.
 
 Dann http://localhost:8787 öffnen. Oben rechts steht „mit Bridge verbunden“.
 
-## 2. Claude Code verbinden (optional)
+## 2. Einen Agenten verbinden (optional)
 
-[Claude Code](https://claude.com/claude-code) braucht ein kostenpflichtiges Claude-Abo. Hast du keins, überspring diesen Schritt: Alles andere funktioniert trotzdem, und unten steht, wie du das Licht aus eigenen Skripten steuerst.
+[Claude Code](https://claude.com/claude-code) braucht ein kostenpflichtiges Claude-Abo. Hast du keins, nimm weiter unten die kostenlose Gemini CLI oder überspring den Schritt: Alles andere funktioniert trotzdem.
 
 Claude Code kann bei jedem Schritt eine kleine Nachricht an die Bridge schicken (*Hooks*). Ein Befehl trägt sie ein (im Ordner `bridge/`; ohne uv: venv aktivieren und `uv run` weglassen):
 
@@ -62,7 +62,7 @@ Das gilt für alle deine Projekte. Nur für eins: `--project "C:\Pfad\zu\deinem\
 
 Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.bak` angelegt. Austragen geht mit `--remove`. Wer lieber selbst schaut: [`examples/claude-settings.json`](../examples/claude-settings.json) zeigt, was eingetragen wird.
 
-Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Desktop-App. Sitzungen in der Cloud brauchen einen Umweg, siehe [Cloud-Sitzungen](#cloud-sitzungen-optional). Andere Rechner kommen nicht an. Läuft die Bridge nicht, arbeitet Claude Code normal weiter.
+Danach zählt jede Claude-Code-Sitzung auf diesem PC, im Terminal und in der Desktop-App. Sitzungen in der Cloud brauchen einen Umweg, siehe [Cloud-Sitzungen](CLOUD.md). Andere Rechner kommen nicht an. Läuft die Bridge nicht, arbeitet Claude Code normal weiter.
 
 Test: Claude Code eine Aufgabe geben. Das Licht läuft gedimmt lila. Fragt Claude nach einer Erlaubnis, atmet es hell lila, und am Ende blitzt es grün. Alle Farben stehen im [Farbplan](FARBPLAN.md).
 
@@ -108,28 +108,6 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8787/events -ContentType ap
 
 Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](../bridge/agent_light/states.py).
 
-### Cloud-Sitzungen (optional)
-
-> **Getestet:** „arbeitet“, „wartet“ und „fertig“ kommen aus einem Cloud-Thread eines Projekts an der Lampe an.
-
-Claude-Sitzungen auf claude.ai/code laufen nicht auf deinem PC. Sie melden sich deshalb über den kostenlosen Dienst [ntfy.sh](https://ntfy.sh), und deine Bridge holt die Meldungen dort ab. Von außen greift dabei niemand auf deinen PC zu.
-
-**Was dabei nach draußen geht:** nur ein Wort und eine Zufallsnummer, zum Beispiel `wartet 3fa9c1d2`. Keine Texte, keine Titel, keine Projektnamen. ntfy speichert die Meldungen etwa 12 Stunden und sieht wie jeder Server die IP-Adressen. Wer deinen Kanalnamen kennt, kann mitlesen und falsche Zustände schicken. Er ist deshalb lang und zufällig und gehört nicht in ein Repo.
-
-1. Im Ordner `bridge/` den geheimen Kanal und das Plugin anlegen:
-   ```bash
-   uv run python -m agent_light.sources.cloud
-   ```
-2. Bridge neu starten.
-3. `bridge/cloud-einrichtung.txt` öffnen. Dort stehen die Einträge für deine Cloud-Umgebung auf claude.ai/code: eine Umgebungsvariable und, falls nötig, die erlaubte Domain `ntfy.sh`.
-4. Auf [claude.ai/customize/plugins](https://claude.ai/customize/plugins) „Add“ und „Upload plugin“ wählen und `bridge/agent-light-cloud.zip` hochladen. Der Kanalname steht nicht in der Datei.
-
-Beides gilt für neue Sitzungen. Das Plugin ist nötig, weil Projekt-Threads die Hooks aus Repos und vom eigenen PC nicht laden. Es landet auch in Claude Code auf deinem PC, tut dort ohne die Variable aber nichts.
-
-Das Licht atmet lila, wenn Claude in der Cloud um Erlaubnis fragt oder dir eine Auswahl zeigt. Stellt es eine Frage nur im Text, blitzt es grün wie bei „fertig“. Grün kommt etwa 30 Sekunden später, damit kurze Zwischenschritte keine Meldungen verbrauchen. ntfy erlaubt 250 Meldungen am Tag pro IP-Adresse, deshalb wird nur gemeldet, wenn sich etwas ändert. Vermutlich teilen sich viele Cloud-Sitzungen eine Adresse, dann kann ntfy auch früher ablehnen. Abgelehnte Meldungen werden mit immer längeren Pausen nachgeholt (30 Sekunden bis 15 Minuten), solange die Cloud-Sitzung läuft.
-
-Abschalten: das Plugin entfernen, die Einträge in der Cloud löschen und `AGENT_LIGHT_NTFY_TOPIC` in `bridge/.env` leeren.
-
 ## 3. KI-Fehleranalyse mit Ollama (kostenlos, lokal)
 
 1. [Ollama](https://ollama.com) installieren, dann `ollama pull qwen2.5:3b` (ca. 2 GB).
@@ -154,7 +132,9 @@ Abschalten: das Plugin entfernen, die Einträge in der Cloud löschen und `AGENT
 
 Standard ist der **Grove-LED-Ring** mit 20 LEDs: ein Stecker, kein Löten, er passt ins gedruckte Gehäuse. Die einzelne RGB-LED ist die Minimal-Variante ohne Gehäuse.
 
-Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Gehäuse hat für jedes eine Kassette.
+> **Zum Gehäuse:** Die Druckdateien sind noch nicht veröffentlicht. Bis dahin leuchtet der Ring auch ohne. Ein Blatt weißes Papier davor macht das Licht weich.
+
+Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, im Gehäuse sitzt es in einer passenden Kassette.
 
 | Teil | Anzahl | Amazon | Sonst | Achte auf |
 |---|---|---|---|---|
@@ -182,7 +162,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, das Ge
 | 5 V | VIN (5 V vom USB) | 5V / VBUS | 5V |
 | GND | GND | GND | GND |
 
-Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Bei 8 bis 12 LEDs über USB brauchst du keinen Kondensator. Die Firmware begrenzt den Strom der LEDs auf 700 mA (`strom_ma` in `lampe.ini`), damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `lampe.ini` `strom_ma = 350` eintragen.
+Auf die Beschriftung achten: Daten gehen in **DIN** (oder IN), nicht in DOUT. Einen Kondensator brauchst du über USB nicht, denn die Firmware begrenzt den Strom der LEDs: auf 700 mA beim ESP32, auf 350 mA bei den anderen beiden (`strom_ma` in `lampe.ini`). Damit reicht ein USB-3-Anschluss für den 20er-Ring. Startet das Board bei hellem Licht neu, liefert der Anschluss zu wenig Strom: anderen Anschluss nehmen oder in `lampe.ini` `strom_ma = 350` eintragen.
 
 > Der ESP liefert 3,3 V auf der Datenleitung, der Ring erwartet eigentlich mehr. Mit kurzen Kabeln klappt das fast immer. Flackert es, hilft der 330-Ω-Widerstand vor DIN oder ein Pegelwandler (74AHCT125).
 
@@ -268,7 +248,7 @@ Wird das Board nicht gefunden:
 
 ## Geschafft, und jetzt?
 
-Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem Gerät verbunden. Genau das ist **Digital Engineering**.
+Auf deinem Tisch steht jetzt ein Gerät, in dem Elektronik, Software und KI zusammenarbeiten. Genau darum geht es in **Digital Engineering**.
 
 - Eigene Animation bauen: [Notebook 2](../notebooks/02_animation.ipynb)
 - Etwas verbessern: [Issues](https://github.com/DEB-Daniel/Agent-Light/issues); wie das geht, steht in [CONTRIBUTING](../CONTRIBUTING.md)
@@ -287,6 +267,6 @@ Du hast gerade Elektronik, Firmware, eine Web-Schnittstelle, CI und KI zu einem 
 | Lampe hängt auf einer Farbe fest | Im Simulator „Licht zurücksetzen“ (Taste 0). Die Bridge vergisst dann alle Zustände. |
 | Simulator bleibt im „Browser-Modus“ | Bridge läuft nicht oder unter anderem Port. `start.bat` bzw. `start.sh` starten. |
 | Claude Code ändert das Licht nicht | Läuft die Bridge überhaupt? Sonst Claude Code nach `install_hooks` neu starten. Läuft sie auf einem anderen Port? Dann `--url` angeben. |
-| Farben vertauscht | RGB-LED anders belegt: Pins in `config.h` tauschen. Ring: `NEO_GRB` in `led_driver.h` auf `NEO_RGB` ändern. |
+| Farben vertauscht | In `firmware/lampe.ini` ändern und neu hochladen. Ring oder Band: `farbfolge = RGB`. RGB-LED: `pin_rot`, `pin_gruen` und `pin_blau` passend eintragen. |
 | LED leuchtet gar nicht | Gemeinsame Anode statt Kathode? In `lampe.ini` `langes_bein = plus` eintragen und neu hochladen. |
 | KI-Analyse sehr langsam | Mit `qwen2.5:7b` in `.env` auf `qwen2.5:3b` wechseln oder Gemini-Gratiskontingent nutzen (`AGENT_LIGHT_LLM=gemini`). |
