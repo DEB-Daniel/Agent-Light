@@ -12,7 +12,7 @@ Nach dem [Architecture Communication Canvas](https://canvas.arc42.org/) (arc42).
 | **Kernentscheidungen** | Logik auf dem PC, ESP zeigt nur an (ESP8266 hat zu wenig Speicher für HTTPS) · GitHub per Polling statt Webhook (funktioniert hinter jedem Router) · WebSocket im Heimnetz · Bridge schickt Zustände, das Gerät rendert die Animation selbst · KI-Anbieter austauschbar |
 | **Technologien** | Python 3.12, FastAPI, httpx, pydantic, pytest, ruff · C++ mit Arduino-Framework, PlatformIO, ArduinoJson, WebSockets, Adafruit NeoPixel · ESP32-C3 (Ziel), ESP8266 (Fallback) · GitHub Actions |
 | **Bausteine** | `engine` (Prioritäten, Ablaufzeiten) · `sources` (Claude-Hooks, GitHub) · `ai` (Log-Filter, Analyse, Anbieter) · `sinks` (USB-Kabel zur Lampe) · `server` (HTTP + WebSocket) · `simulator` · `firmware` (LED-Treiber, Animationen) · `protocol` (JSON-Schema) |
-| **Risiken / offen** | Firmware noch nicht auf echter Hardware getestet (#6, #7) · Hürden beim Selbermachen zu Hause: Flashen, WLAN, feste IP der Bridge · kleine lokale Modelle treffen nicht immer (Laptop-Test: 10 von 15 mit qwen2.5:7b, #5) · WS2812 am ESP8266 kann bei WLAN-Last flackern |
+| **Risiken / offen** | Firmware läuft auf dem ESP32 mit 20er-Ring, ESP32-C3 und ESP8266 sind noch nicht auf echter Hardware getestet (#6, #7) · Hürden beim Selbermachen zu Hause: Flashen, WLAN, feste IP der Bridge · kleine lokale Modelle treffen nicht immer (Laptop-Test: 19 von 20 mit qwen2.5:7b, qwen2.5:3b noch nicht gemessen, #5) · WS2812 am ESP8266 kann bei WLAN-Last flackern |
 
 ## Überblick
 

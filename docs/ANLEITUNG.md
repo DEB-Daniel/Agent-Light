@@ -137,10 +137,11 @@ Abschalten: die drei Einträge in der Cloud löschen und `AGENT_LIGHT_NTFY_TOPIC
    ```
 3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
+   Zum Vergleich: `qwen2.5:7b` hat auf einem Laptop mit 4-GB-Grafikkarte 19 von 20 Fällen richtig erkannt (Dezember 2026) und braucht etwa 20 Sekunden pro Log, beim ersten Mal rund eine Minute. Für das kleinere `qwen2.5:3b` haben wir noch keine Messung.
 
-> **Stärkerer PC?** `qwen2.5:7b` braucht ca. 5 GB, ist langsamer und trifft dafür öfter. In `.env` `OLLAMA_MODEL=qwen2.5:7b` eintragen.
+> **Stärkerer PC?** `qwen2.5:7b` braucht ca. 5 GB, ist langsamer und sollte dafür öfter treffen. In `.env` `OLLAMA_MODEL=qwen2.5:7b` eintragen.
 >
-> **Laptop zu schwach oder zu wenig Platz?** Nimm das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Dann gehen die Logs allerdings an Google.
+> **Laptop zu schwach oder zu wenig Platz?** Nimm das kostenlose Kontingent von Google Gemini: Schlüssel bei [Google AI Studio](https://aistudio.google.com/apikey) holen und in `.env` `AGENT_LIGHT_LLM=gemini` und `GEMINI_API_KEY=...` eintragen. Standard ist `gemini-3.5-flash-lite`, stärker und ebenfalls gratis ist `GEMINI_MODEL=gemini-helium`. Die Logs gehen dann allerdings an Google, und im kostenlosen Kontingent darf Google sie zum Verbessern seiner Produkte nutzen.
 >
 > **Kein eigenes Repo mit roten Builds?** Leg dir ein Test-Repo mit einem absichtlich kaputten Test an, oder probier die KI direkt mit `uv run python -m agent_light.eval` aus.
 
