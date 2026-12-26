@@ -9,7 +9,6 @@ Nicht zu Hause starten: Der Test legt Einstellungen im Benutzerordner an.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -167,8 +166,10 @@ HEADLESS = {
 ASKING = {
     "codex": ["codex", "--dangerously-bypass-hook-trust", "-a", "on-request", "-s", "read-only", "Los"],
     "gemini": ["gemini", "-m", "gemini-2.5-flash", "-i", "Los"],
-    "antigravity": ["agy", "-i", "Los"],
 }
+# Antigravity fehlt hier mit Absicht: Beim ersten Start mit Oberfläche muss ein Mensch den
+# Nutzungsbedingungen und der Datennutzung zustimmen. Das klickt kein Test weg. Die Meldung der
+# Statuszeile prüft darum nur tests/test_antigravity.py mit nachgebauten Daten.
 
 
 def states() -> list[str]:
@@ -198,7 +199,12 @@ def asking(tool: str, env: dict, work: Path) -> bool:
     import pyte
     seen.clear()
     escalate = True
-    screen = pyte.Screen(130, 40)
+
+    class Screen(pyte.Screen):
+        def select_graphic_rendition(self, *attrs, private=False):     # private Farbbefehle kennt pyte nicht
+            if not private:
+                super().select_graphic_rendition(*attrs)
+    screen = Screen(130, 40)
     stream = pyte.Stream(screen)
     cmd = ASKING[tool]
     if WINDOWS:
@@ -214,7 +220,7 @@ def asking(tool: str, env: dict, work: Path) -> bool:
                 data = p.read(4096)
                 if "\x1b[6n" in data:         # „Wo steht der Cursor?“ beantwortet sonst das Terminal
                     p.write("\x1b[1;1R")
-                stream.feed(re.sub(r"\x1b\[[?>=][\d;]*[mu]", "", data))     # kennt pyte nicht
+                stream.feed(data)
         except (EOFError, OSError):
             pass
     threading.Thread(target=read, daemon=True).start()
@@ -225,10 +231,7 @@ def asking(tool: str, env: dict, work: Path) -> bool:
 
     end = time.time() + 60
     while time.time() < end and "agent_waiting" not in states():
-        time.sleep(2)
-        if not states():                   # beim ersten Start: Farbschema, Hinweise und Ähnliches bestätigen
-            show("Willkommen")
-            p.write("\r")
+        time.sleep(0.5)
     time.sleep(1.5)
     show("Frage")
     asked = "agent_waiting" in states()
@@ -250,6 +253,8 @@ def main(tools: list[str]) -> None:
     result = {}
     for tool in tools:
         for name, check in (("arbeitet und fertig", headless), ("wartet auf Erlaubnis", asking)):
+            if check is asking and tool not in ASKING:
+                continue
             print(f"\n================ {tool}: {name}", flush=True)
             requests.clear()
             work = Path(tempfile.mkdtemp()).resolve()
