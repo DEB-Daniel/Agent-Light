@@ -24,10 +24,10 @@ Daraus folgt: **professionell, aber nie abschreckend.** Er soll in 30 Sekunden e
 - Fehlermeldungen sagen, was zu tun ist („Bridge nicht erreichbar: läuft `start.bat`?“).
 
 ## 5. Licht und Farbe (Fach NutzerInnenverhalten)
-- **Lila gehört dem Agent.** Keine andere Bedeutung bekommt Lila.
+- **Lila gehört dem Agenten.** Keine andere Bedeutung bekommt Lila.
 - Bewegung = läuft, ruhiges Licht = Ergebnis, Blinken nur bei Handlungsbedarf.
 - Muster statt nur Farbe (Rot-Grün-Schwäche): Rot blitzt doppelt, Grün blitzt einmal kurz und wird dann ruhig.
-- Nicht nerven: nur der wichtigste Zustand leuchtet, Arbeit ist gedimmt, volle Helligkeit nur bei Handlungsbedarf.
+- Nicht nerven: nur der wichtigste Zustand leuchtet, Arbeit ist gedimmt, volle Helligkeit nur bei Handlungsbedarf und kurz beim Fertigwerden.
 - Kein Taster, keine Einstellungen am Gerät: Die Lampe zeigt nur an.
 
 ## 6. Oberflächen (Simulator, Doku-Seiten)
