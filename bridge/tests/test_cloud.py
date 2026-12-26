@@ -12,13 +12,19 @@ from agent_light.sources import cloud
 
 
 def run(monkeypatch, tmp_path, *events):
-    """Spielt Hook-Ereignisse durch und gibt zurück, was verschickt würde."""
+    """Spielt Hook-Ereignisse durch, danach ist Ruhe. Gibt zurück, was verschickt würde."""
     monkeypatch.setattr(cloud_hook, "HOME", tmp_path)
-    sent = []
+    sent, runs, clock = [], [], [time.time()]
     for e in events:
         e = {"session_id": "geheime-sitzung", **e}
         cloud_hook.report(e["session_id"], lambda st, e=e: cloud_hook.step(st, e),
-                          sender=lambda word, nr: sent.append((word, nr)) or True)
+                          sender=lambda word, nr: sent.append((word, nr)) or True, later=lambda *a: runs.append(a))
+
+    def sleep(s):
+        clock[0] += s
+    for r in runs:
+        cloud_hook.retry(*r, sender=lambda word, nr: sent.append((word, nr)) or True,
+                         sleep=sleep, clock=lambda: clock[0])
     return sent
 
 
@@ -35,7 +41,7 @@ def test_normal_turn_sends_only_changes(monkeypatch, tmp_path):
                ev("PostToolUse", tool_name="Bash"), ev("PostToolUse", tool_name="Read"),
                ev("PermissionRequest", tool_name="Bash"),
                ev("PostToolUse", tool_name="Bash"), ev("Stop"), ev("SessionEnd"))
-    assert words(sent) == ["arbeitet", "wartet", "arbeitet", "fertig", "aus"]
+    assert words(sent) == ["arbeitet", "wartet", "arbeitet", "fertig"]
     assert len({nr for _, nr in sent}) == 1
     assert all(cloud.FORM.fullmatch(f"{w} {nr}") for w, nr in sent)
 
@@ -48,6 +54,17 @@ def test_open_card_keeps_waiting_until_you_write(monkeypatch, tmp_path):
     assert words(sent) == ["arbeitet", "wartet"]
     sent = run(monkeypatch, tmp_path, ev("UserPromptSubmit", prompt='<wake><message trust="principal">ja'), ev("Stop"))
     assert words(sent) == ["arbeitet", "fertig"]
+
+
+def test_short_turns_in_a_row_send_one_done(monkeypatch, tmp_path):
+    turn = ev("UserPromptSubmit", prompt="los"), ev("Stop")
+    assert words(run(monkeypatch, tmp_path, *turn * 10)) == ["arbeitet", "fertig"]
+
+
+def test_waiting_does_not_wait_for_calm(monkeypatch, tmp_path):
+    sent = run(monkeypatch, tmp_path, ev("UserPromptSubmit", prompt="los"), ev("Stop"),
+               ev("PermissionRequest", tool_name="Bash"))
+    assert words(sent) == ["arbeitet", "wartet"]
 
 
 def test_subagents_only_count_when_they_need_you(monkeypatch, tmp_path):
