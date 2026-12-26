@@ -217,7 +217,7 @@ Steckt die Lampe am PC, auf dem die Bridge läuft, brauchst du kein WLAN, kein T
 - Solange die Bridge läuft, ist der USB-Anschluss belegt. Vor dem Flashen und vor `uvx platformio device monitor` die Bridge beenden, unter Windows zum Beispiel mit `stop.bat`.
 - Mit `AGENT_LIGHT_SERIAL` in `bridge/.env` legst du den Anschluss fest (z. B. `COM6`), `off` schaltet das Kabel ab.
 
-**Von selbst starten (Windows):** Ein Befehl im Ordner `bridge/`, dann läuft die Bridge nach jeder Anmeldung ohne Fenster im Hintergrund:
+**Von selbst starten (Windows):** Ein Befehl im Ordner `bridge/`, dann startet die Bridge direkt bei jeder Anmeldung, ohne Fenster im Hintergrund:
 
 ```bash
 uv run python -m agent_light.autostart
@@ -225,7 +225,9 @@ uv run python -m agent_light.autostart
 
 - Beenden: `stop.bat` doppelklicken. Wieder starten: `start.bat`, oder neu anmelden.
 - Simulator öffnen: `start.bat` erkennt die laufende Bridge und öffnet nur die Seite.
-- Autostart ausschalten: denselben Befehl mit `--remove`, oder in den Windows-Einstellungen unter *Apps > Autostart*.
+- Autostart ausschalten: denselben Befehl mit `--remove`, oder die Aufgabe „Agent Light“ in der Windows-Aufgabenplanung deaktivieren.
+- Beim Hochfahren atmet oder blinkt die Lampe kurz weiß, bis du angemeldet bist und die Bridge läuft.
+- Früher eingerichtet? Den Befehl einmal neu ausführen, dann startet die Bridge schneller.
 - Meldungen stehen in `bridge/agent_light.log`.
 
 Wird das Board nicht gefunden:
