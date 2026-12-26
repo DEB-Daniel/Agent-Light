@@ -2,6 +2,7 @@
 import asyncio
 import json
 import time
+import zipfile
 
 import httpx
 
@@ -179,3 +180,15 @@ def test_setup_keeps_env_and_topic(tmp_path):
     env = (tmp_path / ".env").read_text(encoding="utf-8")
     assert env.startswith("AGENT_LIGHT_PORT=8787\n") and env.count("NTFY_TOPIC") == 1
     assert cloud.setup(tmp_path).read_text(encoding="utf-8") == first
+
+
+def test_plugin_has_every_hook_and_no_topic(tmp_path):
+    cloud.setup(tmp_path)
+    topic = (tmp_path / ".env").read_text(encoding="utf-8").split("=")[1].strip()
+    with zipfile.ZipFile(tmp_path / "agent-light-cloud.zip") as z:
+        files = {n: z.read(n).decode() for n in z.namelist()}
+    assert set(files) == {".claude-plugin/plugin.json", "hooks/hooks.json", "cloud_hook.py"}
+    assert topic not in "".join(files.values())
+    hooks = json.loads(files["hooks/hooks.json"])["hooks"]
+    assert set(hooks) == set(cloud_hook.EVENTS)
+    assert all(g[0]["hooks"][0]["command"].startswith('[ -z "$AGENT_LIGHT_NTFY_TOPIC" ] ||') for g in hooks.values())
