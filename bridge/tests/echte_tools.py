@@ -9,6 +9,7 @@ Nicht zu Hause starten: Der Test legt Einstellungen im Benutzerordner an.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,7 @@ MODEL_URL = f"http://127.0.0.1:{MODEL_PORT}"
 COMMAND = "echo hallo > lampe.txt"       # schreibt eine Datei: dafür fragen die Tools um Erlaubnis
 seen: list[tuple[str, str]] = []         # (Quelle, Zustand) in der Reihenfolge, wie die Lampe es sieht
 requests: list[str] = []
+escalate = False                         # Codex fragt nur, wenn das Modell um mehr Rechte bittet
 
 
 # ---------- das gespielte Sprachmodell ----------
@@ -39,10 +41,12 @@ def shell_tool(tools: list) -> tuple[str, dict]:
         if name in ("exec_command", "shell_command", "shell", "run_shell_command", "run_command"):
             schema = t.get("parameters") or t.get("parametersJsonSchema") or {}
             args = {}
+            if escalate and "sandbox_permissions" in schema.get("properties", {}):
+                args = {"sandbox_permissions": "require_escalated", "justification": "Darf ich die Datei anlegen?"}
             for key, spec in schema.get("properties", {}).items():
                 if key in ("cmd", "command", "CommandLine"):
                     args[key] = ["bash", "-lc", COMMAND] if spec.get("type") == "array" else COMMAND
-                elif key in schema.get("required", []):
+                elif key in schema.get("required", []) and key not in args:
                     kind = str(spec.get("type", "")).lower()
                     args[key] = {"integer": 1000, "number": 1000, "boolean": False}.get(kind, "Test")
             return name, args
@@ -71,7 +75,7 @@ class Model(BaseHTTPRequestHandler):
             tools, done = body.get("tools", []), "function_call_output" in text
         else:
             tools = [d for t in body.get("tools", []) for d in t.get("functionDeclarations", [])]
-            done = "functionResponse" in text
+            done = any("functionResponse" in p for c in body.get("contents", []) for p in c.get("parts", []))
         name, args = ("", {}) if done else shell_tool(tools)
         requests.append(f"POST {self.path} -> {name or 'Text'} {args or ''} von {[t.get('name') for t in tools][:40]}")
         if "/responses" in self.path:
@@ -156,13 +160,13 @@ def setup(tool: str, work: Path) -> dict:
 HEADLESS = {
     "codex": ["codex", "exec", "--dangerously-bypass-hook-trust", "--skip-git-repo-check",
               "--dangerously-bypass-approvals-and-sandbox", "Los"],
-    "gemini": ["gemini", "--yolo", "-p", "Los"],
+    "gemini": ["gemini", "-m", "gemini-2.5-flash", "--yolo", "-p", "Los"],
     "antigravity": ["agy", "--dangerously-skip-permissions", "-p", "Los"],
 }
 # Mit Oberfläche: Das Tool hält an und fragt um Erlaubnis
 ASKING = {
-    "codex": ["codex", "--dangerously-bypass-hook-trust", "-a", "untrusted", "-s", "read-only", "Los"],
-    "gemini": ["gemini", "-i", "Los"],
+    "codex": ["codex", "--dangerously-bypass-hook-trust", "-a", "on-request", "-s", "read-only", "Los"],
+    "gemini": ["gemini", "-m", "gemini-2.5-flash", "-i", "Los"],
     "antigravity": ["agy", "-i", "Los"],
 }
 
@@ -190,8 +194,10 @@ def headless(tool: str, env: dict, work: Path) -> bool:
 
 
 def asking(tool: str, env: dict, work: Path) -> bool:
+    global escalate
     import pyte
     seen.clear()
+    escalate = True
     screen = pyte.Screen(130, 40)
     stream = pyte.Stream(screen)
     cmd = ASKING[tool]
@@ -208,7 +214,7 @@ def asking(tool: str, env: dict, work: Path) -> bool:
                 data = p.read(4096)
                 if "\x1b[6n" in data:         # „Wo steht der Cursor?“ beantwortet sonst das Terminal
                     p.write("\x1b[1;1R")
-                stream.feed(data)
+                stream.feed(re.sub(r"\x1b\[[?>=][\d;]*[mu]", "", data))     # kennt pyte nicht
         except (EOFError, OSError):
             pass
     threading.Thread(target=read, daemon=True).start()
@@ -219,17 +225,21 @@ def asking(tool: str, env: dict, work: Path) -> bool:
 
     end = time.time() + 60
     while time.time() < end and "agent_waiting" not in states():
-        time.sleep(0.5)
+        time.sleep(2)
+        if not states():                   # beim ersten Start: Farbschema, Hinweise und Ähnliches bestätigen
+            show("Willkommen")
+            p.write("\r")
     time.sleep(1.5)
     show("Frage")
     asked = "agent_waiting" in states()
     if asked:
-        p.write({"codex": "y", "antigravity": "y"}.get(tool, "\r"))
+        p.write("y" if tool == "codex" else "\r")
         end = time.time() + 30
         while time.time() < end and states()[-1] != "agent_done":
             time.sleep(0.5)
         show("nach der Antwort")
     p.terminate(force=True)
+    escalate = False
     return asked and states()[-1] in ("agent_done", "aus") and "agent_done" in states()
 
 

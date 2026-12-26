@@ -11,6 +11,7 @@ on:
       - bridge/agent_light/sources/*_hooks.py
       - bridge/tests/echte_tools.py
       - .github/workflows/ki-tools.yml
+concurrency: {group: "ki-tools-${{ github.ref }}", cancel-in-progress: true}
 jobs:
   test:
     name: ${{ matrix.tool }} (${{ matrix.os }})
