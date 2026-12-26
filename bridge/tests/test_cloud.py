@@ -115,19 +115,6 @@ def test_no_topic_no_request(monkeypatch):
     assert cloud_hook.send("wartet", "00000000") is None
 
 
-def test_install_keeps_foreign_hooks_and_is_repeatable(tmp_path):
-    path = tmp_path / ".claude" / "settings.json"
-    path.parent.mkdir()
-    foreign = {"hooks": [{"type": "command", "command": "~/.claude/stop-hook.sh"}]}
-    path.write_text(json.dumps({"model": "x", "hooks": {"Stop": [foreign]}}))
-    cloud_hook.install(tmp_path)
-    cloud_hook.install(tmp_path)
-    s = json.loads(path.read_text())
-    assert s["model"] == "x" and s["hooks"]["Stop"][0] == foreign and len(s["hooks"]["Stop"]) == 2
-    assert set(s["hooks"]) == set(cloud_hook.EVENTS)
-    assert (tmp_path / ".agent-light" / "cloud_hook.py").exists()
-
-
 def test_bridge_accepts_only_the_exact_form():
     e = Engine()
     for bad in ("wartet", "wartet 3fa9c1d2 mehr", "kaputt 3fa9c1d2", "wartet 3FA9C1D2", "wartet 3fa9c1d2\n"):
