@@ -85,7 +85,7 @@ Bonus: Claude kann das Licht auch selbst steuern, über MCP, eine Art Steckdose,
 
 Wie gut ist die KI? `uv run python -m agent_light.eval` legt ihr 20 typische Build-Fehler vor und zählt, wie oft sie die Ursache richtig erkennt. So lassen sich Modelle ehrlich vergleichen.
 
-Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:3b` (stärkerer PC: `qwen2.5:7b`, trifft öfter), fertig. Kein API-Key (Zugangsschlüssel für einen Online-Dienst) nötig.
+Kostenlose KI: [Ollama](https://ollama.com) installieren, `ollama pull qwen2.5:3b` (stärkerer PC: `qwen2.5:7b`, meist genauer), fertig. Kein API-Key (Zugangsschlüssel für einen Online-Dienst) nötig.
 
 Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bauanleitung](docs/ANLEITUNG.md).
 
