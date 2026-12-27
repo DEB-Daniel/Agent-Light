@@ -1,7 +1,7 @@
 # %% md
 # 0 · Start: Dein Bausatz
 
-Willkommen bei **Agent Light**. Am Ende steht neben deinem Monitor eine kleine Lampe, deren Licht zeigt, was dein KI-Agent gerade tut: Lila atmen heißt „Claude braucht dich“, Rot heißt „Build kaputt“.
+Willkommen bei **Agent Light**. Am Ende steht neben deinem Monitor eine kleine Lampe, deren Licht zeigt, was dein KI-Agent gerade tut: Lila blitzen heißt „Claude braucht dich“, Rot blinken heißt „Build kaputt“.
 
 Den Code dafür gibt es schon fertig. Hier baust du die wichtigsten Teile **selbst nach** und lernst dabei, was dahintersteckt: Physik, Elektronik, Datenübertragung, Wahrnehmung, Netzwerk und KI. Das sind Themen aus dem ersten bis sechsten Semester im Studiengang **Digital Engineering (DEB)** an der Hochschule Esslingen in Göppingen.
 
