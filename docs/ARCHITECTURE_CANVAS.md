@@ -37,7 +37,7 @@ sequenceDiagram
   participant L as LED
   B->>GH: Läuft ein Build? (alle 30–90 s)
   GH-->>B: failure
-  B->>L: rot, Doppelblitz
+  B->>L: rot, blinkt
   B->>GH: Logs holen
   B->>AI: gefilterter Log + Verlauf
   AI-->>B: JSON {Kategorie, Ursache, Fix}

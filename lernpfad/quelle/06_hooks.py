@@ -89,7 +89,7 @@ Es gibt noch das Ereignis `Notification` mit dem Feld `notification_type`:
 - `permission_prompt`: Claude braucht deine Erlaubnis
 - `idle_prompt`: kommt etwa **60 Sekunden nach** `Stop`, wenn du nichts tippst
 
-Würden wir bei `idle_prompt` lila atmen, stünde das Licht fast immer auf „braucht dich“. Dann gewöhnt man sich daran und schaut nicht mehr hin. Das nennt man **Alarmmüdigkeit**. Ein Signal ist nur so gut, wie es selten ist.
+Würden wir bei `idle_prompt` lila blitzen, stünde das Licht fast immer auf „braucht dich“. Dann gewöhnt man sich daran und schaut nicht mehr hin. Das nennt man **Alarmmüdigkeit**. Ein Signal ist nur so gut, wie es selten ist.
 
 Schreib `benachrichtigung`: bei `permission_prompt` wartet der Agent, alles andere ignorieren.
 
@@ -109,13 +109,13 @@ def benachrichtigung(nachricht):
 n = lambda t: {"hook_event_name": "Notification", "notification_type": t}  # noqa: E731
 pruefe("Erlaubnis = lila", benachrichtigung(n("permission_prompt")) == ("agent_waiting", True))
 pruefe("idle_prompt ignorieren", benachrichtigung(n("idle_prompt")) == (None, False),
-       "Sonst atmet das Licht dauerhaft lila.")
+       "Sonst blitzt das Licht dauerhaft lila.")
 pruefe("passt zur Bridge", benachrichtigung(n("idle_prompt")) == claude_hooks.to_state(n("idle_prompt")))
 
 # %% md
 ## Ein Agent, ein Licht
 
-Deine Lampe zeigt im Moment **einen** Agenten: Egal aus welchem Claude-Fenster eine Meldung kommt, sie landet bei derselben Quelle `agent:claude`. Mit einem Fenster ist das genau richtig. Hast du zwei offen, überschreibt das eine das andere: Fragt Fenster B nach einer Erlaubnis und Fenster A arbeitet danach weiter, hört das Lila auf zu atmen, obwohl B noch wartet.
+Deine Lampe zeigt im Moment **einen** Agenten: Egal aus welchem Claude-Fenster eine Meldung kommt, sie landet bei derselben Quelle `agent:claude`. Mit einem Fenster ist das genau richtig. Hast du zwei offen, überschreibt das eine das andere: Fragt Fenster B nach einer Erlaubnis und Fenster A arbeitet danach weiter, hört das Lila auf zu blitzen, obwohl B noch wartet.
 
 Wie man das löst, ist deine Abschlussaufgabe in Notebook 8. Die Zutaten hast du schon: `session_id` aus der Tabelle oben und `wichtigster()` aus Notebook 1.
 
@@ -141,6 +141,7 @@ ANTWORT: Eine verpasste Frage blockiert die Arbeit, bis man sie bemerkt, also da
 Starte die Bridge in einem **zweiten Terminal** (`start.bat` bzw. `sh start.sh` im Hauptordner) und lass es offen. Dann kannst du selbst so tun, als wärst du Claude. Öffne den Simulator unter http://127.0.0.1:8787 und führe die Zelle aus.
 
 # %% code
+import time
 import urllib.error
 import urllib.request
 
@@ -152,11 +153,15 @@ def klingeln(ereignis, session="notebook1"):
     try:
         with urllib.request.urlopen(anfrage, timeout=1) as antwort:
             print(ereignis, "→ HTTP", antwort.status, "| Antwort:", repr(antwort.read()))
+            return True
     except (ConnectionError, TimeoutError, urllib.error.URLError):
         print("Bridge läuft nicht. Kein Problem, der Rest des Notebooks klappt trotzdem.")
+        return False
 
 
-klingeln("PermissionRequest")   # im Simulator atmet jetzt Lila. Danach: klingeln("Stop")
+if klingeln("PermissionRequest"):   # im Simulator blitzt jetzt Lila
+    time.sleep(6)
+    klingeln("SessionEnd")           # aufräumen, sonst blitzt es bis zu zwei Stunden weiter
 
 # %% md
 Die Antwort ist **leer**. Das ist Absicht: Bei unserem curl-Hook wird sie zwar ohnehin verworfen. Hängt man die Bridge aber direkt als HTTP-Hook ein, könnte Claude Code eine JSON-Antwort als Entscheidung lesen (zum Beispiel „Werkzeug blockieren“). Unser Licht soll nur zuschauen, nie eingreifen.

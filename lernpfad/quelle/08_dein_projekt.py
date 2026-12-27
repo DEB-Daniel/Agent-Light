@@ -5,13 +5,13 @@ Bis hierhin war alles vorgegeben: Aufgabe, Prüfzelle, grüner Haken. Jetzt komm
 
 ## Das Problem
 
-Deine Lampe kennt im Moment nur **einen** Agenten (Notebook 6). Linus arbeitet aber gern mit zwei Claude-Fenstern: eins schreibt Tests, das andere baut ein Feature. Fragt Fenster B nach einer Erlaubnis und meldet Fenster A danach „arbeite“, hört das Lila auf zu atmen. Linus merkt nichts, und B wartet für immer.
+Deine Lampe kennt im Moment nur **einen** Agenten (Notebook 6). Linus arbeitet aber gern mit zwei Claude-Fenstern: eins schreibt Tests, das andere baut ein Feature. Fragt Fenster B nach einer Erlaubnis und meldet Fenster A danach „arbeite“, hört das Lila auf zu blitzen. Linus merkt nichts, und B wartet für immer.
 
 **Deine Aufgabe:** Bring Agent Light bei, mehrere Agenten gleichzeitig zu verstehen. Danach entscheidest du selbst, wie die Lampe zeigt, dass mehrere arbeiten.
 
 **Fertig ist es, wenn:**
 
-1. die Lampe weiter lila atmet, solange **irgendein** Fenster auf dich wartet, egal was die anderen melden,
+1. die Lampe weiter lila blitzt, solange **irgendein** Fenster auf dich wartet, egal was die anderen melden,
 2. ein Test in `bridge/tests/` genau das prüft und in der CI grün ist,
 3. du eine eigene Idee umgesetzt hast, wie man mehrere Agenten auf einen Blick erkennt (Schritt 3),
 4. `PROJEKT.md` erklärt, was du gebaut hast, mit einem kurzen Video oder GIF vom Simulator oder der echten Lampe,
@@ -66,7 +66,7 @@ for n in ablauf:
 pruefe("8 Zeichen", quelle({"session_id": "3f9a1c2e-7b4d"}) == "agent:claude:3f9a1c2e",
        f"Du hast {quelle({'session_id': '3f9a1c2e-7b4d'})!r}. Nimm sid[:8] (die ersten 8), nicht sid[8] (nur das 9. Zeichen).")
 pruefe("Zwei Quellen", len(licht.snapshot()) == 2, "Beide Fenster landen noch in derselben Quelle.")
-pruefe("Lila atmet weiter", licht.frame()["light"]["state"] == "agent_waiting",
+pruefe("Lila blitzt weiter", licht.frame()["light"]["state"] == "agent_waiting",
        "Fenster A hat die Frage von Fenster B überschrieben.")
 zeige([licht.frame()["light"]["state"]])
 

@@ -10,7 +10,7 @@ Ein Bausatz zum Selbermachen, gebaut von Studierenden im Studiengang **[Digital 
 
 <a href="https://deb-daniel.github.io/Agent-Light/"><img src="docs/img/lampe.webp" width="720" alt="Die Lampe leuchtet lila, solange der Agent arbeitet, und wird grün, wenn er fertig ist."></a>
 
-Lila atmet sie, wenn dein Agent auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
+Lila blitzt sie, wenn dein Agent auf deine Freigabe wartet. Rot blinkt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/Agent-Light/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/Agent-Light/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
@@ -25,14 +25,24 @@ Elektronik, Firmware, Web-Schnittstellen und KI in einem Projekt für zu Hause. 
 
 Ohne KI-Agent funktioniert alles andere trotzdem: Demo, Builds von GitHub, KI-Analyse, und jedes eigene Skript kann das Licht über `POST /events` steuern.
 
+## Das brauchst du
+
+Zum Ausprobieren reicht ein Browser. Für die echte Lampe kommt Folgendes dazu, die vollständige Liste mit Kauflinks und Schaltplänen steht in der [Bauanleitung, Schritt 4](docs/ANLEITUNG.md#4-hardware).
+
+| | Was | Gut zu wissen |
+|---|---|---|
+| **Hardware** | Ein Board (ESP32 30-Pin empfohlen, ESP32-C3 oder ESP8266 gehen auch), Grove-LED-Ring mit 20 LEDs, Adapterkabel Grove auf Dupont, USB-C-Kabel, das Daten überträgt | Löten musst du nur beim ESP8266 (Stiftleisten) |
+| **Software** | PC mit Windows, Linux oder macOS, [uv](https://docs.astral.sh/uv/getting-started/installation/) oder [Python 3.11+](https://www.python.org/downloads/), Chrome oder Edge zum Flashen im Browser | Optional: ein KI-Agent im Terminal und [Ollama](https://ollama.com) für die lokale KI |
+| **3D-Drucker** | Für das Gehäuse mit Sockel und Diffusor | Optional. Die Druckdateien folgen, bis dahin leuchtet der Ring auch ohne Gehäuse |
+
 Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Commits. Wie wir es gestalten: [Richtlinien](docs/GUIDELINES.md) · [Farben und Schrift](docs/brand/BRAND.md) · [Architektur-Canvas](docs/ARCHITECTURE_CANVAS.md).
 
 ## Lichtsprache
 
 | Licht | Muster | Bedeutung | Quelle |
 |---|---|---|---|
-| Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
-| Rot | blitzt doppelt | Build kaputt | GitHub + KI |
+| Lila | blitzt zweimal, dann Pause | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
+| Rot | blinkt gleichmäßig | Build kaputt | GitHub + KI |
 | Grün | blitzt einmal, dann ruhig | Fertig (Agent fertig oder Build grün) | Hook / GitHub |
 | Gelb | Lauflicht | Build läuft | GitHub Actions |
 | Lila | dunkles Lauflicht | Agent arbeitet | Hook des Agenten |

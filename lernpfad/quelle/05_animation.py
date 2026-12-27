@@ -1,7 +1,7 @@
 # %% md
 # 5 · Licht in Bewegung
 
-Eine LED kann nur heller oder dunkler werden. Trotzdem erkennst du sofort, ob sie **ruhig atmet** oder **hektisch blinkt**, und das löst ganz unterschiedliche Gefühle aus. Genau das nutzen wir: Bewegung heißt „läuft“, Atmen heißt „wartet auf dich“, Blinken heißt „Achtung“.
+Eine LED kann nur heller oder dunkler werden. Trotzdem erkennst du sofort, ob sie **ruhig atmet** oder **hektisch blinkt**, und das löst ganz unterschiedliche Gefühle aus. Genau das nutzen wir: Bewegung heißt „läuft“, zwei kurze Blitze heißen „wartet auf dich“, gleichmäßiges Blinken heißt „Achtung“.
 
 Eine Animation ist bei uns eine Funktion: Sie bekommt die **Phase** `p` (0 = Anfang, 1 = Ende einer Periode) und gibt einen Helligkeitsfaktor von 0 bis 1 zurück. Die Firmware ruft sie 50-mal pro Sekunde auf.
 
@@ -41,7 +41,7 @@ vorschau(blink, "#FFFFFF", 1000)
 # %% md
 ## Aufgabe 2: Atmen ist eine Schwingung
 
-Lila atmet, wenn dein Agent auf dich wartet. Atmen ist weich, ohne Sprünge, wie ein Pendel. Physikalisch ist das eine **harmonische Schwingung**, und die beschreibt der Kosinus: `0.5 - 0.5 * cos(2π·p)` läuft sanft von 0 hoch auf 1 und wieder zurück.
+Weiß atmet, wenn die Lampe deinen PC noch nicht gefunden hat. Atmen ist weich, ohne Sprünge, wie ein Pendel. Physikalisch ist das eine **harmonische Schwingung**, und die beschreibt der Kosinus: `0.5 - 0.5 * cos(2π·p)` läuft sanft von 0 hoch auf 1 und wieder zurück.
 
 Bau damit `breathe`: unten 0,15, oben 1,0.
 
@@ -59,17 +59,17 @@ pruefe("Startet dunkel", abs(breathe(0) - 0.15) < 0.01)
 pruefe("Hell in der Mitte", abs(breathe(0.5) - 1.0) < 0.01)
 spruenge = max(abs(breathe((i + 1) / 100) - breathe(i / 100)) for i in range(100))
 pruefe("Keine Sprünge", spruenge < 0.05, "Atmen ist weich. Nutze den Kosinus.")
-kurve(breathe, "breathe")
-vorschau(breathe, "#8B2BE2", 1500)
+kurve(breathe, "breathe", "#FFFFFF")
+vorschau(breathe, "#FFFFFF", 3000)
 
 # %% md
 > **Im Studium:** Harmonische Schwingungen (frei, gedämpft, erzwungen) und Wellen sind ein großer Teil von **Physik** (2. Semester). Dort ist es ein Pendel oder eine Feder, hier ein Licht. Die Mathematik ist dieselbe.
 
 ## Wahrnehmung: Wie schnell darf es sein?
 
-- **Ruhiges Atmen** liegt bei etwa 12 bis 20 Atemzügen pro Minute, also 3 bis 5 Sekunden pro Atemzug. So langsam wirkt Licht entspannt. `agent_waiting` atmet mit 1,5 Sekunden bewusst schneller: Es soll freundlich, aber spürbar drängeln, weil jemand auf dich wartet.
+- **Ruhiges Atmen** liegt bei etwa 12 bis 20 Atemzügen pro Minute, also 3 bis 5 Sekunden pro Atemzug. So langsam wirkt Licht entspannt. Unser weißes Atmen dauert 3 Sekunden. `agent_waiting` darf nicht entspannt wirken, weil jemand auf dich wartet: Es blitzt zweimal kurz und macht dann Pause.
 - **Mehr als 3 Blitze in irgendeiner Sekunde** können bei Menschen mit Epilepsie Anfälle auslösen (Richtlinie WCAG 2.3.1). Darum blinkt bei uns nichts schneller.
-- Rot-Grün-Schwäche haben rund 8 % der Männer. Darum unterscheiden sich unsere Zustände auch im **Muster**, nicht nur in der Farbe: Rot blitzt doppelt, Grün leuchtet kurz auf und wird ruhig.
+- Rot-Grün-Schwäche haben rund 8 % der Männer. Darum unterscheiden sich unsere Zustände auch im **Muster**, nicht nur in der Farbe: Lila blitzt zweimal und macht Pause, Rot blinkt gleichmäßig, Grün leuchtet kurz auf und wird ruhig.
 
 ## Aufgabe 3: Dein Herzschlag
 
@@ -109,7 +109,7 @@ vorschau(herzschlag, "#FF1E1E", periode_ms)
 # %% md
 ## Frage: Für welchen Zustand würdest du den Herzschlag nehmen?
 
-ANTWORT: Etwas, das lebendig wirken, aber nicht stören soll, zum Beispiel „Agent arbeitet seit langem ohne Rückmeldung“. Für Fehler ist er zu freundlich, für „nichts los“ zu unruhig. Eine gute Begründung zählt mehr als die Wahl.
+ANTWORT: Er ähnelt `agent_waiting` (zweimal kurz, dann Pause), nur weicher. Er passt also zu etwas, das dich freundlich ruft. Für einen anderen Zustand würde man die beiden leicht verwechseln, für „nichts los“ ist er zu unruhig. Eine gute Begründung zählt mehr als die Wahl.
 
 ## Vom Notebook auf die Lampe
 
