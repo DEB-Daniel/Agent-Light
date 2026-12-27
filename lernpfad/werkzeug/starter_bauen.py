@@ -28,10 +28,11 @@ LINKS = {
 }
 
 UEBERNEHMEN = ["bridge", "firmware", "simulator", "protocol", "examples", "docs/brand", "docs/img",
-               "docs/site", "docs/FARBPLAN.md", "docs/farbplan",
+               "docs/site", "docs/FARBPLAN.md", "docs/farbplan", "docs/CLOUD.md",
                "start.bat", "stop.bat", "start.sh", "verbinden.bat", "verbinden.sh",
                "pyproject.toml", "uv.lock", "LICENSE",
-               ".gitattributes", ".gitignore", ".github/pull_request_template.md"]
+               ".gitattributes", ".gitignore", ".github/pull_request_template.md",
+               ".github/workflows/pages.yml"]
 # Dateien der fertigen Lösung, die es im Lern-Repo nicht geben soll
 WEGLASSEN: list[str] = []
 
@@ -53,6 +54,8 @@ ANPASSEN = [
      '"README.md": [f\'alt="{a}\' for a in ("Lila, atmet", "Rot, blitzt", "Grün, blitzt", "Gelb, Lauflicht",\n'
      '                                           "Lila, Lauflicht", "Blau, steht", "Weiß, blinkt")],'),
     (".gitignore", "devices.json\n", "devices.json\n.ipynb_checkpoints/\n"),
+    ("docs/CLOUD.md", "[Schritt 2 der Bauanleitung](ANLEITUNG.md#2-einen-agenten-verbinden-optional)",
+     "[Dein KI-Tool verbinden](05_KI_VERBINDEN.md)"),
 ]
 # Alte Adressen des Hauptrepos, die im übernommenen Code noch stehen können
 ALTE_ADRESSEN = {
@@ -78,30 +81,42 @@ def kopieren(von: Path, nach: Path) -> None:
         shutil.copy2(von, nach)
 
 
-def ki_anleitung(ziel: Path) -> None:
-    """Übernimmt „Einen Agenten verbinden“ aus der Bauanleitung des Hauptrepos als eigene Seite."""
-    text = (QUELLE / "docs" / "ANLEITUNG.md").read_text(encoding="utf-8")
-    m = re.search(r"^## 2\. Einen Agenten verbinden.*?\n(.*?)(?=^## )", text, re.S | re.M)
+def abschnitt(text: str, anfang: str, ebene: str, ziel: Path) -> str:
+    """Schneidet einen Abschnitt aus der Bauanleitung des Hauptrepos und passt Überschriften und Links an."""
+    m = re.search(rf"^{ebene} {anfang}.*?\n(.*?)(?=^#{{2,{len(ebene)}}} |\Z)", text, re.S | re.M)
     if not m:
-        sys.exit("docs/ANLEITUNG.md hat sich geändert, ki_anleitung in starter_bauen.py nachziehen.")
-    teil = re.sub(r"^### ", "## ", m.group(1).strip(), flags=re.M)
+        sys.exit(f"docs/ANLEITUNG.md: „{anfang}“ fehlt, abschnitt() in starter_bauen.py nachziehen.")
+    teil = re.sub(rf"^{ebene}# ", "## ", m.group(1).strip(), flags=re.M)
 
     def link(t: re.Match) -> str:
-        ziel_datei = t.group(2).split("#")[0]
-        if t.group(2).startswith(("http", "#")) or (ziel / "docs" / ziel_datei).exists():
+        ziel_datei = t.group(1).split("#")[0]
+        if t.group(1).startswith(("http", "#")) or (ziel / "docs" / ziel_datei).exists():
             return t.group(0)
-        return f"]({LINKS['{{HAUPTREPO}}']}/blob/main/{posixpath.normpath('docs/' + t.group(2))})"
+        return f"]({LINKS['{{HAUPTREPO}}']}/blob/main/{posixpath.normpath('docs/' + t.group(1))})"
 
-    teil = re.sub(r"\]\((([^)]+))\)", link, teil)
-    # Verweise auf andere Schritte der Bauanleitung zeigen auf die Hardware-Seite des Lern-Repos
+    teil = re.sub(r"\]\(([^)]+)\)", link, teil)
+    # Verweise auf andere Schritte der Bauanleitung zeigen auf die passenden Seiten des Lern-Repos
     teil = re.sub(r"\]\(#\d-hardware\)", "](02_HARDWARE.md)", teil)
-    kopf = ("# Dein KI-Tool verbinden\n\n"
-            "Optional. Damit reagiert das Licht auf deinen echten Agenten statt nur auf den Simulator. "
-            "Übernommen aus der [Bauanleitung]({HAUPTREPO}/blob/main/docs/ANLEITUNG.md) der fertigen Lösung.\n\n")
+    return re.sub(r"\]\(#2-einen-agenten-verbinden[^)]*\)", "](05_KI_VERBINDEN.md)", teil)
+
+
+def ki_anleitung(ziel: Path) -> None:
+    """Übernimmt Teile der Bauanleitung des Hauptrepos als eigene Seiten, damit das Lern-Repo allein reicht."""
+    text = (QUELLE / "docs" / "ANLEITUNG.md").read_text(encoding="utf-8")
     fuss = ("\n\nHakt etwas? [Probleme und Lösungen](04_PROBLEME.md) · "
             "Zurück zu den [Ersten Schritten](01_ERSTE_SCHRITTE.md)\n")
     (ziel / "docs" / "05_KI_VERBINDEN.md").write_text(
-        kopf.replace("{HAUPTREPO}", LINKS["{{HAUPTREPO}}"]) + teil + fuss, encoding="utf-8")
+        "# Dein KI-Tool verbinden\n\n"
+        "Optional. Damit reagiert das Licht auf deinen echten Agenten statt nur auf den Simulator.\n\n"
+        + abschnitt(text, r"2\. Einen Agenten verbinden", "##", ziel) + fuss, encoding="utf-8")
+    (ziel / "docs" / "06_EXTRAS.md").write_text(
+        "# Extras: KI-Fehleranalyse, Helligkeit, Nachtmodus\n\n"
+        "Optional, wenn Notebooks und Lampe laufen.\n\n"
+        "## KI-Fehleranalyse mit Ollama (kostenlos, lokal)\n\n"
+        "Notebook 7 zeigt, wie das funktioniert. So schaltest du es in der Bridge ein:\n\n"
+        + abschnitt(text, r"3\. KI-Fehleranalyse", "##", ziel) + "\n\n"
+        "## Helligkeit und Nachtmodus einstellen\n\n"
+        + abschnitt(text, "Helligkeit und Nachtmodus", "###", ziel) + fuss, encoding="utf-8")
 
 
 def bauen_starter(ziel: Path, loesungen: Path | None) -> None:
