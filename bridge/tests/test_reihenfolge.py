@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ZUSTAENDE = ["agent_waiting", "ci_failed", "agent_done", "ci_running", "agent_working", "idle", "offline"]
 # So beginnt die Zeile eines Zustands in der jeweiligen Datei
 ZEILEN = {
-    "README.md": ["| Lila | atmet", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],
+    "README.md": ["| Lila | blitzt", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],
     "docs/site/index.html": [f"['{z}'," for z in ZUSTAENDE],
     "docs/site/nfc/index.html": [
         "'Agent wartet auf dich'", "'Build kaputt'", "'Fertig'", "'Build läuft'",

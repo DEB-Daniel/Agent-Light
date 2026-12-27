@@ -10,7 +10,7 @@ Ein Bausatz zum Selbermachen, gebaut von Studierenden im Studiengang **[Digital 
 
 <a href="https://deb-daniel.github.io/Agent-Light/"><img src="docs/img/lampe.webp" width="720" alt="Die Lampe leuchtet lila, solange der Agent arbeitet, und wird grün, wenn er fertig ist."></a>
 
-Lila atmet sie, wenn dein Agent auf deine Freigabe wartet. Rot blitzt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
+Lila blitzt sie, wenn dein Agent auf deine Freigabe wartet. Rot blinkt sie, wenn auf GitHub ein automatischer Test deines Codes fehlschlägt (der „Build“), und eine KI auf deinem eigenen Rechner erklärt dir, warum (im Simulator).
 
 **[▶ Im Browser ausprobieren](https://deb-daniel.github.io/Agent-Light/simulator/)** (ohne Installation) · **[Projektseite](https://deb-daniel.github.io/Agent-Light/)** · **[Bauanleitung](docs/ANLEITUNG.md)** · **[Lern-Bausatz in 3 Stufen](https://github.com/DEB-Daniel/DEB-Agent-Light)** · [Notebooks](notebooks/)
 
@@ -41,8 +41,8 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 
 | Licht | Muster | Bedeutung | Quelle |
 |---|---|---|---|
-| Lila | atmet | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
-| Rot | blitzt doppelt | Build kaputt | GitHub + KI |
+| Lila | blitzt zweimal, dann Pause | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
+| Rot | blinkt gleichmäßig | Build kaputt | GitHub + KI |
 | Grün | blitzt einmal, dann ruhig | Fertig (Agent fertig oder Build grün) | Hook / GitHub |
 | Gelb | Lauflicht | Build läuft | GitHub Actions |
 | Lila | dunkles Lauflicht | Agent arbeitet | Hook des Agenten |

@@ -50,8 +50,8 @@ ANPASSEN = [
     return f"agent:{tool}"'''),
     # Die Lichtsprache-Tabelle im Lern-README sieht anders aus als im Hauptrepo
     ("bridge/tests/test_reihenfolge.py",
-     '"README.md": ["| Lila | atmet", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],',
-     '"README.md": [f\'alt="{a}\' for a in ("Lila, atmet", "Rot, blitzt", "Grün, blitzt", "Gelb, Lauflicht",\n'
+     '"README.md": ["| Lila | blitzt", "| Rot |", "| Grün |", "| Gelb |", "| Lila | dunkles", "| Blau |", "| Weiß |"],',
+     '"README.md": [f\'alt="{a}\' for a in ("Lila, blitzt", "Rot, blinkt", "Grün, blitzt", "Gelb, Lauflicht",\n'
      '                                           "Lila, Lauflicht", "Blau, steht", "Weiß, blinkt")],'),
     (".gitignore", "devices.json\n", "devices.json\n.ipynb_checkpoints/\n"),
     ("docs/CLOUD.md", "[Schritt 2 der Bauanleitung](ANLEITUNG.md#2-einen-agenten-verbinden-optional)",

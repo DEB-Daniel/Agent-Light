@@ -73,7 +73,7 @@ Das solltest du sehen, auf der Lampe und im Simulator auf http://localhost:8787:
 | Moment | Licht |
 |---|---|
 | Das Tool arbeitet | läuft gedimmt lila |
-| Es fragt dich um Erlaubnis | atmet hell lila |
+| Es fragt dich um Erlaubnis | blitzt zweimal hell lila, dann Pause |
 | Es ist fertig | blitzt grün |
 
 Alle Farben stehen im [Farbplan](FARBPLAN.md). Mehrere Tools gleichzeitig sind kein Problem, jede Sitzung zählt für sich.
@@ -91,7 +91,7 @@ Deine bisherigen Einstellungen bleiben erhalten, vorher wird eine Sicherung `.ba
 3. `claude` eintippen und mit deinem Claude-Konto anmelden.
 4. Agent Light starten, `verbinden.bat` doppelklicken, Claude Code neu starten.
 
-Das gilt im Terminal und in der Desktop-App. Hast du etwas erlaubt, atmet das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
+Das gilt im Terminal und in der Desktop-App. Hast du etwas erlaubt, blitzt das Licht weiter, bis dieser Schritt fertig ist: Claude Code meldet das Erlauben selbst nicht.
 
 **Bonus:** Claude soll dich selbst rufen können, wenn es eine Entscheidung braucht? `verbinden.bat` gibt dafür am Ende einen fertigen Befehl aus (`claude mcp add …`). Einfach ins Terminal kopieren.
 
@@ -140,7 +140,7 @@ Codex, Antigravity und Gemini CLI prüft ein [automatischer Test](../.github/wor
 | Nichts passiert | Das KI-Tool ganz beenden und neu starten. Bei Codex `/hooks` prüfen |
 | Claude Code unter Windows: nichts passiert | Git for Windows fehlt. Installieren, dann Claude Code neu starten |
 | Simulator leuchtet, Lampe nicht | Es liegt an der Lampe, weiter mit [Schritt 4](#4-hardware) |
-| Atmet weiter lila, obwohl nichts offen ist | Eine abgebrochene Frage meldet nicht jedes Tool. Die nächste Aufgabe oder „Licht zurücksetzen“ im Simulator (Taste 0) räumt auf |
+| Blitzt weiter lila, obwohl nichts offen ist | Eine abgebrochene Frage meldet nicht jedes Tool. Die nächste Aufgabe oder „Licht zurücksetzen“ im Simulator (Taste 0) räumt auf |
 | Ordner von Agent Light verschoben | `verbinden.bat` nochmal doppelklicken |
 
 ### Wieder trennen

@@ -26,7 +26,7 @@ Daraus folgt: **professionell, aber nie abschreckend.** Er soll in 30 Sekunden e
 ## 5. Licht und Farbe (Fach NutzerInnenverhalten)
 - **Lila gehört dem Agenten.** Keine andere Bedeutung bekommt Lila.
 - Bewegung = läuft, ruhiges Licht = Ergebnis, Blinken nur bei Handlungsbedarf.
-- Muster statt nur Farbe (Rot-Grün-Schwäche): Rot blitzt doppelt, Grün blitzt einmal kurz und wird dann ruhig.
+- Muster statt nur Farbe (Rot-Grün-Schwäche): Lila blitzt zweimal und macht Pause, Rot blinkt gleichmäßig, Grün blitzt einmal kurz und wird dann ruhig.
 - Nicht nerven: nur der wichtigste Zustand leuchtet, Arbeit ist gedimmt, volle Helligkeit nur bei Handlungsbedarf und kurz beim Fertigwerden.
 - Kein Taster, keine Einstellungen am Gerät: Die Lampe zeigt nur an.
 
