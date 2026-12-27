@@ -25,6 +25,16 @@ Elektronik, Firmware, Web-Schnittstellen und KI in einem Projekt für zu Hause. 
 
 Ohne KI-Agent funktioniert alles andere trotzdem: Demo, Builds von GitHub, KI-Analyse, und jedes eigene Skript kann das Licht über `POST /events` steuern.
 
+## Das brauchst du
+
+Zum Ausprobieren reicht ein Browser. Für die echte Lampe kommt Folgendes dazu, die vollständige Liste mit Kauflinks und Schaltplänen steht in der [Bauanleitung, Schritt 4](docs/ANLEITUNG.md#4-hardware).
+
+| | Was | Gut zu wissen |
+|---|---|---|
+| **Hardware** | Ein Board (ESP32 30-Pin empfohlen, ESP32-C3 oder ESP8266 gehen auch), Grove-LED-Ring mit 20 LEDs, Adapterkabel Grove auf Dupont, USB-C-Kabel, das Daten überträgt | Löten musst du nur beim ESP8266 (Stiftleisten) |
+| **Software** | PC mit Windows, Linux oder macOS, [uv](https://docs.astral.sh/uv/getting-started/installation/) oder [Python 3.11+](https://www.python.org/downloads/), Chrome oder Edge zum Flashen im Browser | Optional: ein KI-Agent im Terminal und [Ollama](https://ollama.com) für die lokale KI |
+| **3D-Drucker** | Für das Gehäuse mit Sockel und Diffusor | Optional. Die Druckdateien folgen, bis dahin leuchtet der Ring auch ohne Gehäuse |
+
 Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Commits. Wie wir es gestalten: [Richtlinien](docs/GUIDELINES.md) · [Farben und Schrift](docs/brand/BRAND.md) · [Architektur-Canvas](docs/ARCHITECTURE_CANVAS.md).
 
 ## Lichtsprache
