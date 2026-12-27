@@ -141,6 +141,7 @@ ANTWORT: Eine verpasste Frage blockiert die Arbeit, bis man sie bemerkt, also da
 Starte die Bridge in einem **zweiten Terminal** (`start.bat` bzw. `sh start.sh` im Hauptordner) und lass es offen. Dann kannst du selbst so tun, als wärst du Claude. Öffne den Simulator unter http://127.0.0.1:8787 und führe die Zelle aus.
 
 # %% code
+import time
 import urllib.error
 import urllib.request
 
@@ -152,11 +153,15 @@ def klingeln(ereignis, session="notebook1"):
     try:
         with urllib.request.urlopen(anfrage, timeout=1) as antwort:
             print(ereignis, "→ HTTP", antwort.status, "| Antwort:", repr(antwort.read()))
+            return True
     except (ConnectionError, TimeoutError, urllib.error.URLError):
         print("Bridge läuft nicht. Kein Problem, der Rest des Notebooks klappt trotzdem.")
+        return False
 
 
-klingeln("PermissionRequest")   # im Simulator blitzt jetzt Lila. Danach: klingeln("Stop")
+if klingeln("PermissionRequest"):   # im Simulator blitzt jetzt Lila
+    time.sleep(6)
+    klingeln("SessionEnd")           # aufräumen, sonst blitzt es bis zu zwei Stunden weiter
 
 # %% md
 Die Antwort ist **leer**. Das ist Absicht: Bei unserem curl-Hook wird sie zwar ohnehin verworfen. Hängt man die Bridge aber direkt als HTTP-Hook ein, könnte Claude Code eine JSON-Antwort als Entscheidung lesen (zum Beispiel „Werkzeug blockieren“). Unser Licht soll nur zuschauen, nie eingreifen.
