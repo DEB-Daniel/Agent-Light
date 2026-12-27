@@ -123,7 +123,7 @@ Jetzt weiß die Bridge von mehreren Agenten, aber die Lampe zeigt immer noch nur
 
 ### Beispielaufgabe: Jeder Agent bekommt sein Stück vom Ring
 
-Teil den Ring in so viele Stücke, wie Agenten laufen. Bei zwei Agenten bekommt jeder eine Hälfte. Jedes Stück zeigt den Zustand seines Agenten: Wartet einer auf dich, atmet sein Stück lila, die anderen laufen ruhig weiter.
+Teil den Ring in so viele Stücke, wie Agenten laufen. Bei zwei Agenten bekommt jeder eine Hälfte. Jedes Stück zeigt den Zustand seines Agenten: Wartet einer auf dich, blitzt sein Stück zweimal lila, die anderen laufen ruhig weiter.
 
 Fertig ist die Beispielaufgabe, wenn
 - ein Test prüft, dass bei zwei Agenten jeder seine eigene Hälfte bekommt,
@@ -134,7 +134,7 @@ Damit machst du im Kleinen, was im Studium dran ist: Daten und Tests (Informatik
 
 ### Oder deine eigene Aufgabe
 
-Du hast eine bessere Idee? Dann nimm die. Zum Beispiel kurz aufblitzen, einmal pro Agent, oder ein weiteres Werkzeug mit Hooks anbinden (Codex und Antigravity sind schon eingebaut, zum Abschauen). Es muss nur zur Frage oben passen, und du schreibst in `PROJEKT.md`, woran man sieht, dass es funktioniert.
+Du hast eine bessere Idee? Dann nimm die. Zum Beispiel die Zahl der laufenden Agenten anzeigen oder ein weiteres Werkzeug mit Hooks anbinden (Codex und Antigravity sind schon eingebaut, zum Abschauen). Es muss nur zur Frage oben passen, und du schreibst in `PROJEKT.md`, woran man sieht, dass es funktioniert.
 
 Denk dabei an Notebook 1 und 5: Ein Signal ist nur gut, wenn man es sofort versteht und sich nicht daran gewöhnt. Teste deine Idee an einer anderen Person: Versteht sie ohne Erklärung, was die Lampe zeigt?
 
