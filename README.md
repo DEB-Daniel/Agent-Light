@@ -105,6 +105,8 @@ Hardware mit Schaltplänen für LED-Ring (Standard) und RGB-LED: siehe [Bauanlei
 
 ## Was hat das mit einem Studium zu tun?
 
+<a href="https://www.hs-esslingen.de/"><img src="docs/brand/logo/hs-esslingen.svg" width="168" alt="Hochschule Esslingen"></a>
+
 Du programmierst gern, willst aber auch, dass am Ende etwas auf dem Tisch steht? Dafür ist **[Digital Engineering (B.Eng.)](https://www.hs-esslingen.de/wirtschaft-und-technik/studienangebot/bachelorstudiengaenge/digital-engineering-b-eng)** da: Informatik, Elektrotechnik und Mechatronik in einem Studium. Vieles, was in Agent Light steckt, kommt dort dran:
 
 | Im Bausatz | Im Studium | Fächer |
