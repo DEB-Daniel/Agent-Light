@@ -1,5 +1,12 @@
 # Lernpfad: Quellen für das Lern-Repo DEB-Agent-Light
 
+> **Umgezogen (28.12.2026).** Das Lern-Repo steht jetzt auf eigenen Füßen. Bitte hier nichts mehr ändern und `starter_bauen.py` nicht mehr ausführen, sonst geht der neuere Stand dort verloren.
+>
+> - Notebooks: Branch [`loesungen`](https://github.com/DEB-Daniel/DEB-Agent-Light/tree/loesungen), Ordner `quelle/`, Anleitung in `PFLEGE.md`
+> - Code, Anleitungen und Seiten: direkt in [DEB-Agent-Light](https://github.com/DEB-Daniel/DEB-Agent-Light) per Pull Request
+>
+> Der Rest dieser Seite beschreibt den alten Weg.
+
 Aus diesem Ordner entsteht das Lern-Repo [DEB-Agent-Light](https://github.com/DEB-Daniel/DEB-Agent-Light) zum Forken: Notebooks mit Lücken in drei Stufen, Anleitungen und der Code aus diesem Repo.
 
 | Ordner | Inhalt |
