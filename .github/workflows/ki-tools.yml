@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu, windows]
+        os: [ubuntu, windows, macos]
         tool: [codex, antigravity, gemini]
     env: {PYTHONUTF8: "1"}
     steps:
@@ -33,7 +33,7 @@ jobs:
         run: npm install -g @openai/codex && codex --version
       - if: matrix.tool == 'gemini'
         run: npm install -g @google/gemini-cli && gemini --version
-      - if: matrix.tool == 'antigravity' && matrix.os == 'ubuntu'
+      - if: matrix.tool == 'antigravity' && matrix.os != 'windows'
         run: |
           curl -fsSL https://antigravity.google/cli/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
