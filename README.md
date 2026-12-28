@@ -43,6 +43,7 @@ Gebaut mit KI: Das Projekt entsteht zusammen mit Claude Code, sichtbar in den Co
 |---|---|---|---|
 | Lila | blitzt zweimal, dann Pause | Agent wartet auf dich (Frage / Freigabe) | Hook des Agenten |
 | Rot | blinkt gleichmäßig | Build kaputt | GitHub + KI |
+| Rot | leuchtet einmal kurz, dann aus | Nutzungslimit erreicht, du musst nichts tun | Hook des Agenten |
 | Grün | blitzt einmal, dann ruhig | Fertig (Agent fertig oder Build grün) | Hook / GitHub |
 | Gelb | Lauflicht | Build läuft | GitHub Actions |
 | Lila | dunkles Lauflicht | Agent arbeitet | Hook des Agenten |
