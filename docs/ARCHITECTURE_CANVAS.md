@@ -7,12 +7,12 @@ Nach dem [Architecture Communication Canvas](https://canvas.arc42.org/) (arc42).
 | **Wertversprechen** | Du merkst sofort, wenn dein KI-Agent dich braucht oder dein Build kaputt ist, ohne ständig auf den Bildschirm zu schauen. Bei rotem Build sagt dir eine lokale KI, warum. |
 | **Stakeholder** | Linus (Hobby-Entwickler, nutzt Claude Code und GitHub), DEB-Team (baut und betreut den Bausatz), Studieninteressierte, die den Bausatz allein zu Hause nachbauen, Hochschule (will DEB bekannter machen) |
 | **Kernfunktionen** | Agent-Status anzeigen (arbeitet, wartet, fertig) · Build-Status anzeigen (läuft, grün, rot) · KI-Fehleranalyse mit festem Antwortformat |
-| **Qualitätsziele** | 1. Einfach: erstes Leuchten in 5 Minuten, ohne Hardware und ohne API-Key · 2. Kostenlos: Standard ist Ollama lokal · 3. Verständlich: eindeutige Lichtsprache, auch bei Rot-Grün-Schwäche · 4. Sicher: keine Schlüssel auf dem Mikrocontroller, Bridge greift nie in Claude Code ein |
+| **Qualitätsziele** | 1. Einfach: erstes Leuchten in 5 Minuten, ohne Hardware und ohne API-Key · 2. Kostenlos: Standard ist Ollama lokal · 3. Verständlich: eindeutige Lichtsprache, auch bei Rot-Grün-Schwäche · 4. Sicher: keine API-Schlüssel auf dem Mikrocontroller, Bridge greift nie in Claude Code ein |
 | **Kontext** | Eingänge: Claude Code, Codex, Antigravity und Gemini CLI (Hooks), GitHub Actions (REST-API). Ausgänge: LED am ESP, Web-Simulator. KI: Ollama / Gemini / OpenAI / Claude |
 | **Kernentscheidungen** | Logik auf dem PC, ESP zeigt nur an (ESP8266 hat zu wenig Speicher für HTTPS) · GitHub per Polling statt Webhook (funktioniert hinter jedem Router) · WebSocket im Heimnetz · Bridge schickt Zustände, das Gerät rendert die Animation selbst · KI-Anbieter austauschbar |
-| **Technologien** | Python 3.12, FastAPI, httpx, pydantic, pytest, ruff · C++ mit Arduino-Framework, PlatformIO, ArduinoJson, WebSockets, Adafruit NeoPixel · ESP32 (Standard), ESP32-C3, ESP8266 · GitHub Actions |
+| **Technologien** | Python ab 3.11, FastAPI, httpx, pydantic, pytest, ruff · C++ mit Arduino-Framework, PlatformIO, ArduinoJson, WebSockets, Adafruit NeoPixel · ESP32 (Standard), ESP32-C3, ESP8266 · GitHub Actions |
 | **Bausteine** | `engine` (Prioritäten, Ablaufzeiten) · `sources` (Claude-Hooks, GitHub) · `ai` (Log-Filter, Analyse, Anbieter) · `sinks` (USB-Kabel zur Lampe) · `server` (HTTP + WebSocket) · `simulator` · `firmware` (LED-Treiber, Animationen) · `protocol` (JSON-Schema) |
-| **Risiken / offen** | Firmware läuft auf dem ESP32 mit 20er-Ring, ESP32-C3 und ESP8266 sind noch nicht auf echter Hardware getestet (#6, #7) · Hürden beim Selbermachen zu Hause: Flashen, WLAN, feste IP der Bridge · kleine lokale Modelle treffen nicht immer (Laptop-Test: 19 von 20 mit qwen2.5:7b, qwen2.5:3b noch nicht gemessen, #5) · WS2812 am ESP8266 kann bei WLAN-Last flackern |
+| **Risiken / offen** | Firmware läuft auf dem ESP32 mit 20er-Ring, ESP32-C3 und ESP8266 sind noch nicht auf echter Hardware getestet (#6, #7) · Hürden beim Selbermachen zu Hause: Flashen, WLAN, Router, die mDNS blockieren (dann feste IP in `config.h`) · kleine lokale Modelle treffen nicht immer (Laptop-Test: 19 von 20 mit qwen2.5:7b, qwen2.5:3b noch nicht gemessen, #5) · WS2812 am ESP8266 kann bei WLAN-Last flackern |
 
 ## Überblick
 
@@ -35,7 +35,7 @@ sequenceDiagram
   participant B as Bridge
   participant AI as Ollama
   participant L as LED
-  B->>GH: Läuft ein Build? (alle 30–90 s)
+  B->>GH: Läuft ein Build? (mit Token alle 30 s, sonst alle 90 s)
   GH-->>B: failure
   B->>L: rot, blinkt
   B->>GH: Logs holen
