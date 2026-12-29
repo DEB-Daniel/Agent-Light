@@ -191,7 +191,9 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
    ```
    AGENT_LIGHT_REPOS=dein-name/dein-repo
    OLLAMA_MODEL=qwen2.5:3b
+   GITHUB_TOKEN=dein-token
    ```
+   Den Token brauchst du, sonst gibt GitHub das Log nicht heraus und die KI sieht nur, welcher Schritt fehlgeschlagen ist: GitHub → Settings → Developer settings → Fine-grained tokens, nur dein Repo auswählen, Berechtigung „Actions: Read-only“. Er bleibt in `.env` auf deinem PC.
 3. Bridge neu starten. Wird ein Build rot, holt die Bridge das Log, lässt es von der KI erklären und zeigt die Erklärung im Simulator.
 4. Wie gut ist dein Modell? `uv run python -m agent_light.eval` prüft typische CI-Fehler und zeigt die Trefferquote.
    Zum Vergleich: `qwen2.5:7b` hat auf einem Laptop mit 4-GB-Grafikkarte 19 von 20 Fällen richtig erkannt (Dezember 2026) und braucht etwa 20 Sekunden pro Log, beim ersten Mal rund eine Minute. Für das kleinere `qwen2.5:3b` haben wir noch keine Messung.
@@ -208,7 +210,7 @@ Mit `"state":"idle"` geht es wieder aus. Alle Zustände stehen in [`states.py`](
 
 Standard ist der **Grove-LED-Ring** mit 20 LEDs: ein Stecker, kein Löten, er passt ins gedruckte Gehäuse. Die einzelne RGB-LED ist die Minimal-Variante ohne Gehäuse.
 
-> **Zum Gehäuse:** Die Druckdateien sind noch nicht veröffentlicht. Bis dahin leuchtet der Ring auch ohne. Ein Blatt weißes Papier davor macht das Licht weich.
+> **Zum Gehäuse:** Druckdateien (3MF) und CAD (STEP) liegen im [Lern-Repo](https://github.com/DEB-Daniel/DEB-Agent-Light/tree/main/gehaeuse). Der Ring leuchtet auch ohne Gehäuse, ein Blatt weißes Papier davor macht das Licht weich.
 
 Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, im Gehäuse sitzt es in einer passenden Kassette.
 
@@ -218,7 +220,7 @@ Hast du etwas schon zu Hause, musst du es nicht kaufen. Ein Board reicht, im Geh
 | **Board B:** Bambu Lab Multi-Function Controller Core (ESP32-C3) | 1 | | [Bambu Store](https://eu.store.bambulab.com/de/products/multi-function-controller-core-1pcs) | |
 | **Board C:** D1 mini ESP8266, USB-C | 1 | [AZDelivery D1 Mini V4](https://www.amazon.de/-/en/AZDelivery-D1-Mini-Connection-Compatible/dp/B0D8WHG48C) | [BerryBase](https://www.berrybase.de/en/d1-mini-esp8266-development-board-usb-c) | Stiftleisten müssen gelötet werden |
 | Seeed Grove RGB LED Ring, 20× WS2813 Mini | 1 | | [BerryBase](https://www.berrybase.de/en/seeed-grove-rgb-led-ring-20x-ws2813) | Grove-Kabel liegt bei |
-| *alternativ zum Ring:* LED-Band WS2812B, 60 LED/m, 10 mm breit | 1 m | [BTF-Lighting IP30](https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B01CDTED80) | | für den Band-Träger, 10 LEDs abschneiden. Kabel selbst anlöten oder Jumperkabel nehmen (hat man meist zu Hause) |
+| *alternativ zum Ring:* LED-Band WS2812B, 60 LED/m, 10 mm breit | 1 m | [BTF-Lighting IP30](https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B01CDTED80) | | für den Band-Träger, 10 LEDs abschneiden. Kabel selbst anlöten oder Jumperkabel nehmen (hat man meist zu Hause). Zwei Bänder parallel (außen und innen): `strom_ma` halbieren |
 | Adapterkabel Grove → 4× Dupont-Buchse | 1 (5er-Pack) | [Seeed 5er-Pack](https://www.amazon.de/Bluetooth-Grove-4-polige-Buchse-Konvertierungskabel/dp/B01AD62W56) | [BerryBase](https://www.berrybase.de/seeed-grove-adapterkabel-4-pin-dupont-female-4-pin-grove-stecker-5er-pack) | verbindet Ring und Board ohne Löten |
 | USB-C-Kabel | 1 | hast du wahrscheinlich | | muss **Daten** übertragen, nicht nur laden |
 | *optional:* NFC-Sticker NTAG215, Ø 25 mm | 1 | [11er-Pack](https://amazon.de/NFC-Tag-NFC-Tag-Aufkleber-Speicher-kompatibel-NFC-Telefonen/dp/B07Q3763MT) | [BerryBase](https://www.berrybase.de/en/rfid/nfc-tags-ntag215-25mm-selbstklebend-weiss-10-stueck?c=88) | klebt innen an der Sockelwand |
