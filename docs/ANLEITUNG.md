@@ -258,7 +258,7 @@ Das längste Bein der LED ist die gemeinsame Kathode und kommt an GND. Hast du e
 
 ### Flashen
 
-**Am einfachsten: im Browser.** Auf der [Flash-Seite](https://deb-daniel.github.io/Agent-Light/flash/) Board einstecken, Variante wählen, auf „Auf das Board spielen“ klicken und danach WLAN-Name und Passwort eingeben. Dann die Bridge starten und im Simulator das neue Gerät **erlauben**. Keine Installation, kein `config.h`, keine IP.
+**Am einfachsten: im Browser.** Auf der [Flash-Seite](https://deb-daniel.github.io/Agent-Light/flash/) Board einstecken, Variante wählen, auf „Auf den Mikrocontroller spielen“ klicken und danach WLAN-Name und Passwort eingeben. Dann die Bridge starten und im Simulator das neue Gerät **erlauben**. Keine Installation, kein `config.h`, keine IP.
 
 **Selbst bauen** (wenn du die Firmware ändern willst):
 

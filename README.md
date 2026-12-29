@@ -35,7 +35,7 @@ Zum Ausprobieren reicht ein Browser. Für die echte Lampe kommt Folgendes dazu, 
 | **Software** | PC mit Windows, Linux oder macOS, [uv](https://docs.astral.sh/uv/getting-started/installation/) oder [Python 3.11+](https://www.python.org/downloads/), Chrome oder Edge zum Flashen im Browser | Optional: ein KI-Agent im Terminal und [Ollama](https://ollama.com) für die lokale KI |
 | **3D-Drucker** | Für das Gehäuse mit Sockel und Diffusor | Optional. Druckdateien (3MF) und CAD (STEP) liegen im [Lern-Repo](https://github.com/DEB-Daniel/DEB-Agent-Light/tree/main/gehaeuse). Der Ring leuchtet auch ohne Gehäuse |
 
-<img src="docs/img/explosion.webp" width="720" alt="Die Lampe in Einzelteilen: Diffusor, LED-Ring, Sockel, Kassette mit dem Board, Boden.">
+<img src="docs/img/explosion.webp" width="720" alt="Die Lampe in Einzelteilen: Diffusor, LED-Ring, Sockel, Kassette mit dem Mikrocontroller, Boden.">
 
 Der Bausatz ist modular: drei Boards, Ring, LED-Band oder einzelne RGB-LED, mit oder ohne Gehäuse. **Und dein Betriebssystem ist egal:** Alles läuft auf Windows, macOS und Linux. Start, KI-Tools, Tests und Firmware-Build prüft GitHub automatisch auf allen drei Systemen. Mit echter Lampe am USB-Kabel haben wir es bisher unter Windows ausprobiert, auf dem Mac noch nicht.
 
